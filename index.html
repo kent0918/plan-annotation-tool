@@ -92,7 +92,7 @@ button{cursor:pointer;border:0;background:none;min-height:40px}
 
 /* sliders */
 .slider-row{display:flex;align-items:center;gap:10px;padding:7px 0}
-.slider-row label{width:52px;font-size:13px;font-weight:600;flex:none}
+.slider-row label{min-width:52px;font-size:13px;font-weight:600;flex:none;white-space:nowrap}
 .slider-row output{width:38px;text-align:right;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
 input[type=range]{flex:1;appearance:none;-webkit-appearance:none;height:5px;border-radius:99px;background:var(--line);outline:none;min-height:36px;background-clip:content-box;padding:15px 0}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid var(--orange);box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer}
@@ -178,7 +178,7 @@ select.text-input{appearance:none}
 .count-box button{background:var(--chip);border-radius:99px;padding:7px 13px;font-weight:700;font-size:12.5px;min-height:36px}
 .symbol-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .symbol-btn{display:flex;align-items:center;gap:9px;padding:9px 11px;background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;font-size:13px;font-weight:700;text-align:left;min-height:52px}
-.symbol-btn .glyph{width:30px;height:30px;flex:none;display:grid;place-items:center;color:#000;font-weight:900;font-size:17px;line-height:1}
+.symbol-btn .glyph{width:30px;height:30px;flex:none;display:grid;place-items:center;color:#000;font-weight:900;font-size:17px;line-height:1;transform:scale(var(--symbol-preview,0.6));transition:transform .12s}
 .symbol-btn .glyph.circle{border-radius:50%}
 .symbol-btn .cnt{margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .symbol-btn.on{border-color:#e11d1d;background:rgba(225,29,29,.07)}
@@ -255,7 +255,9 @@ body.fs-tools-collapsed .fs-body{display:none}
 .fs-brush input[type=range]{width:110px;flex:none}
 .fs-symbols{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .fs-symbol{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);color:#fff;border-radius:12px;padding:6px 10px;min-height:40px;font-size:12px;font-weight:700;border:1.5px solid transparent}
-.fs-symbol .glyph{width:24px;height:24px;flex:none;display:grid;place-items:center;color:#000;font-weight:900;font-size:14px;line-height:1}
+.fs-symbol .glyph{width:24px;height:24px;flex:none;display:grid;place-items:center;color:#000;font-weight:900;font-size:14px;line-height:1;transform:scale(var(--symbol-preview,0.6));transition:transform .12s}
+.fs-symbol-size output{min-width:40px;text-align:right;font-variant-numeric:tabular-nums}
+.fs-symbol-size input[type=range]{width:88px}
 .fs-symbol .glyph.circle{border-radius:50%}
 .fs-symbol .cnt{font-variant-numeric:tabular-nums;opacity:.75}
 .fs-symbol.on{border-color:#ff5a5a;background:rgba(225,29,29,.28)}
@@ -274,6 +276,8 @@ body.fs-tools-collapsed .fs-body{display:none}
  .fs-color{width:26px;height:26px;min-height:26px;font-size:10px}
  .fs-brush{gap:5px;font-size:12px}
  .fs-brush input[type=range]{width:48px}
+ .fs-symbol-size input[type=range]{width:58px}
+ .fs-symbol-size output{min-width:35px}
  .fs-symbols{flex-wrap:nowrap;flex:1 1 auto;min-width:0;gap:4px}
  .fs-symbol{flex:1;min-width:0;justify-content:center;gap:3px;padding:5px 1px;min-height:36px}
  .fs-symbol .glyph{width:20px;height:20px;font-size:12px}
@@ -369,6 +373,7 @@ body.fs-tools-collapsed .fs-body{display:none}
         <div class="fs-row">
           <div class="fs-colors" id="fsColors" aria-label="快速顏色"></div>
           <label class="fs-brush">筆粗 <input type="range" id="fsBrushSize" min="1" max="16" step="0.5" value="2.5" aria-label="全螢幕筆粗"></label>
+          <label class="fs-brush fs-symbol-size">符號大小 <input type="range" id="fsSymbolSize" min="25" max="200" step="5" value="60" aria-label="全螢幕符號大小"><output id="fsSymbolSizeOut">60%</output></label>
           <div class="fs-symbols" id="fsSymbols" aria-label="固定符號"></div>
           <button class="fs-mini" id="fsFit">適應畫面</button>
           <button class="fs-mini fs-optional" id="fsExport">匯出</button>
@@ -485,6 +490,8 @@ body.fs-tools-collapsed .fs-body{display:none}
         <div class="slider-row"><label>字大小</label><input type="range" id="annoTextSize" min="10" max="64" value="18"><output id="annoTextSizeOut">18</output></div>
         <div class="slider-row"><label>透明</label><input type="range" id="brushAlpha" min="20" max="100" value="100"><output id="brushAlphaOut">100</output></div>
         <h3>固定符號（選好後點圖面放置）</h3>
+        <div class="slider-row"><label>符號大小</label><input type="range" id="symbolSize" min="25" max="200" step="5" value="60" aria-label="符號大小"><output id="symbolSizeOut">60%</output></div>
+        <p class="hint" style="margin-top:0">符號太遮住房間格局時往左調小（最小 25%）；調整時，已放置的符號會即時一起縮放。</p>
         <div class="symbol-grid" id="symbolGrid"></div>
         <div class="symbol-total" id="symbolTotal"></div>
         <h3>擴充白邊（寫計算式）</h3>
@@ -693,6 +700,24 @@ const SYMBOLS=[
 ];
 let selectedSymbol="panel1";
 function symbolDef(id){return SYMBOLS.find(x=>x.id===id)||SYMBOLS[0]}
+/* Panel-symbol size, as a percentage of the original radius
+   (1.05% of the drawing height). One global scale drives every placed
+   symbol — current page, other PDF pages, draft preview, eraser hit
+   area and export — so dragging the slider rescales symbols already on
+   the plan immediately, and new symbols use the current size. Default
+   60% (smaller than before, so symbols fit room layouts); the user's
+   last setting is remembered. */
+const SYMBOL_SIZE_KEY="plan-symbol-size";
+const SYMBOL_BASE_R=0.0105;
+let symbolScale=60;
+try{
+  const saved=parseFloat(localStorage.getItem(SYMBOL_SIZE_KEY));
+  if(isFinite(saved))symbolScale=clamp(Math.round(saved/5)*5,25,200);
+}catch(err){}
+function symbolRadius(L){return L.h*SYMBOL_BASE_R*symbolScale/100}
+function saveSymbolScale(){
+  try{localStorage.setItem(SYMBOL_SIZE_KEY,String(symbolScale))}catch(err){}
+}
 let history=[], redoStack=[];
 const view={zoom:1,panX:0,panY:0};
 /* Touch gesture state for the stage. One pointer annotates; as soon as a
@@ -706,7 +731,7 @@ const GESTURE_COOLDOWN_MS=300;
 
 function cloneState(){
   return JSON.parse(JSON.stringify({
-    annotations,overlays,counter:annoCounter,
+    annotations,overlays,counter:annoCounter,symbolScale,
     edit:{filter:edit.filter,strength:edit.strength,adj:edit.adj,crop:edit.crop,rotation:edit.rotation,flipX:edit.flipX,flipY:edit.flipY,tilt:edit.tilt,frame:edit.frame,radius:edit.radius,margin:edit.margin},
   }));
 }
@@ -717,6 +742,11 @@ function commitHistory(snap){
 function snapshot(){commitHistory(cloneState())}
 function applyState(st){
   annotations=st.annotations||[];overlays=st.overlays||[];annoCounter=st.counter||1;
+  if(st.symbolScale!=null){
+    symbolScale=clamp(+st.symbolScale||60,25,200);
+    saveSymbolScale();
+    if(typeof syncSymbolSizeUI==="function")syncSymbolSizeUI();
+  }
   Object.assign(edit,st.edit);
   if(!edit.margin)edit.margin={top:0,right:0,bottom:0,left:0};
   selectedOverlay=null;
@@ -730,10 +760,12 @@ function applyState(st){
   render();drawOverlays();updateUndoUI();
 }
 function doUndo(){
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();
   if(mode!=="edit"||!history.length){toast("沒有可復原的步驟");return}
   redoStack.push(cloneState());applyState(history.pop());toast("已復原");
 }
 function doRedo(){
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();
   if(mode!=="edit"||!redoStack.length){toast("沒有可重做的步驟");return}
   history.push(cloneState());applyState(redoStack.pop());toast("已重做");
 }
@@ -1439,6 +1471,47 @@ function updateSymbolCounts(){
 $("#brushSize").oninput=e=>{brush.size=+e.target.value;$("#brushSizeOut").textContent=e.target.value;const f=$("#fsBrushSize");if(f)f.value=e.target.value};
 $("#brushAlpha").oninput=e=>{brush.alpha=+e.target.value/100;$("#brushAlphaOut").textContent=e.target.value};
 $("#annoTextSize").oninput=e=>{brush.textSize=+e.target.value;$("#annoTextSizeOut").textContent=e.target.value};
+/* Symbol-size sliders (panel + fullscreen toolbar, kept in sync).
+   Dragging rescales every placed symbol live; one undo step is recorded
+   per adjustment (snapshot taken before the first change, committed on
+   release / after a short pause), so undo/redo restore the size too. */
+let symbolSizeSnap=null,symbolSizeStart=null,symbolSizeTimer=null;
+function syncSymbolSizeUI(){
+  const v=String(symbolScale);
+  const p=$("#symbolSize"),f=$("#fsSymbolSize");
+  if(p)p.value=v;
+  if(f)f.value=v;
+  const po=$("#symbolSizeOut"),fo=$("#fsSymbolSizeOut");
+  if(po)po.textContent=v+"%";
+  if(fo)fo.textContent=v+"%";
+  /* Picker glyphs preview the chosen size (capped so buttons stay tidy). */
+  document.documentElement.style.setProperty("--symbol-preview",String(clamp(symbolScale/100,0.55,1.2)));
+}
+function setSymbolScale(v){
+  symbolScale=clamp(Math.round(v/5)*5,25,200);
+  saveSymbolScale();
+  syncSymbolSizeUI();
+  redrawAnnotations();
+}
+function flushSymbolSizeHistory(){
+  clearTimeout(symbolSizeTimer);symbolSizeTimer=null;
+  if(symbolSizeSnap&&symbolScale!==symbolSizeStart)commitHistory(symbolSizeSnap);
+  symbolSizeSnap=null;symbolSizeStart=null;
+}
+function onSymbolSizeInput(e){
+  if(!symbolSizeSnap){symbolSizeSnap=cloneState();symbolSizeStart=symbolScale}
+  setSymbolScale(+e.target.value);
+  clearTimeout(symbolSizeTimer);
+  symbolSizeTimer=setTimeout(flushSymbolSizeHistory,600);
+  if(fsMode)syncFsBarHeight();
+}
+["#symbolSize","#fsSymbolSize"].forEach(sel=>{
+  const el=$(sel);
+  if(!el)return;
+  el.addEventListener("input",onSymbolSizeInput);
+  el.addEventListener("change",flushSymbolSizeHistory);
+});
+syncSymbolSizeUI();
 $("#clearDoodle").onclick=()=>{
   if(!annotations.length){toast("目前沒有標註");return}
   snapshot();annotations=[];annoCounter=1;redrawAnnotations();updateUndoUI();toast("標註已清除，可復原");
@@ -1509,7 +1582,7 @@ function drawOneAnnotation(g,a,W,H){
     else{g.moveTo(x,y);g.lineTo(x+w,y+h);g.moveTo(x+w,y);g.lineTo(x,y+h)}
     g.stroke();
   }else if(a.type==="number"){
-    const p=annoPx(a,L),r=L.h*0.0105;
+    const p=annoPx(a,L),r=symbolRadius(L);
     const sym=a.symbol?symbolDef(a.symbol):null;
     g.globalAlpha=1;
     g.fillStyle=sym?sym.color:a.color;
@@ -1551,7 +1624,7 @@ function pointSegDist(p,a,b){
 function annotationHit(a,p,thr){
   const W=doodle.width,H=doodle.height,L=docLayout(W,H);
   if(a.type==="number"){
-    const c=annoPx(a,L),r=L.h*0.0105+thr;
+    const c=annoPx(a,L),r=symbolRadius(L)+thr;
     return Math.abs(p.x-c.x)<=r&&Math.abs(p.y-c.y)<=r;
   }
   if(a.type==="text"){
