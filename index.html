@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
-<title>圖片編輯和拼圖</title>
+<meta name="theme-color" content="#ff6900">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="圖面標註">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%23ff6900%22/%3E%3Cellipse%20cx=%2232%22%20cy=%2239%22%20rx=%2219%22%20ry=%2217%22%20fill=%22%23ffffff%22/%3E%3Cpath%20d=%22M15%2034a17%2013%200%200%201%2034%200z%22%20fill=%22%23ffb25e%22/%3E%3Crect%20x=%2212%22%20y=%2232%22%20width=%2240%22%20height=%225.5%22%20rx=%222.75%22%20fill=%22%23ff8a2a%22/%3E%3Crect%20x=%2228%22%20y=%2219%22%20width=%228%22%20height=%2212%22%20rx=%223%22%20fill=%22%23ff8a2a%22%20opacity=%22.55%22/%3E%3Ccircle%20cx=%2225%22%20cy=%2244%22%20r=%222.5%22%20fill=%22%23333333%22/%3E%3Ccircle%20cx=%2239%22%20cy=%2244%22%20r=%222.5%22%20fill=%22%23333333%22/%3E%3Cellipse%20cx=%2219.5%22%20cy=%2249%22%20rx=%223.6%22%20ry=%222.3%22%20fill=%22%23ffb3c2%22/%3E%3Cellipse%20cx=%2244.5%22%20cy=%2249%22%20rx=%223.6%22%20ry=%222.3%22%20fill=%22%23ffb3c2%22/%3E%3Cpath%20d=%22M29%2048q3%203%206%200%22%20fill=%22none%22%20stroke=%22%23333333%22%20stroke-width=%222.2%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%23ff6900%22/%3E%3Cellipse%20cx=%2232%22%20cy=%2239%22%20rx=%2219%22%20ry=%2217%22%20fill=%22%23ffffff%22/%3E%3Cpath%20d=%22M15%2034a17%2013%200%200%201%2034%200z%22%20fill=%22%23ffb25e%22/%3E%3Crect%20x=%2212%22%20y=%2232%22%20width=%2240%22%20height=%225.5%22%20rx=%222.75%22%20fill=%22%23ff8a2a%22/%3E%3Crect%20x=%2228%22%20y=%2219%22%20width=%228%22%20height=%2212%22%20rx=%223%22%20fill=%22%23ff8a2a%22%20opacity=%22.55%22/%3E%3Ccircle%20cx=%2225%22%20cy=%2244%22%20r=%222.5%22%20fill=%22%23333333%22/%3E%3Ccircle%20cx=%2239%22%20cy=%2244%22%20r=%222.5%22%20fill=%22%23333333%22/%3E%3Cellipse%20cx=%2219.5%22%20cy=%2249%22%20rx=%223.6%22%20ry=%222.3%22%20fill=%22%23ffb3c2%22/%3E%3Cellipse%20cx=%2244.5%22%20cy=%2249%22%20rx=%223.6%22%20ry=%222.3%22%20fill=%22%23ffb3c2%22/%3E%3Cpath%20d=%22M29%2048q3%203%206%200%22%20fill=%22none%22%20stroke=%22%23333333%22%20stroke-width=%222.2%22%20stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<title>圖面標註</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
@@ -349,12 +355,12 @@ body.fs-tools-collapsed .fs-body{display:none}
  .fs-optional{display:none}
 }
 </style>
-</head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"></head>
 <body>
 
 <header class="topbar">
   <div class="brand">
-    <div class="brand-mark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></div>
+    <div class="brand-mark"><svg width="30" height="30" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="39" rx="19" ry="17" fill="#fff"/><path d="M15 34a17 13 0 0 1 34 0z" fill="#ffb25e"/><rect x="12" y="32" width="40" height="5.5" rx="2.75" fill="#ff8a2a"/><rect x="28" y="19" width="8" height="12" rx="3" fill="#ff8a2a" opacity=".55"/><circle cx="25" cy="44" r="2.5" fill="#333"/><circle cx="39" cy="44" r="2.5" fill="#333"/><ellipse cx="19.5" cy="49" rx="3.6" ry="2.3" fill="#ffb3c2"/><ellipse cx="44.5" cy="49" rx="3.6" ry="2.3" fill="#ffb3c2"/><path d="M29 48q3 3 6 0" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"/></svg></div>
     <span class="name">圖面標註<small>PLAN MARKUP</small></span>
   </div>
   <nav class="mode-switch" aria-label="模式">
