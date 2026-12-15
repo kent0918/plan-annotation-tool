@@ -203,6 +203,26 @@ select.text-input{appearance:none}
 .text-editor button{border-radius:10px;padding:0 14px;font-weight:800;min-height:42px}
 .text-editor .ok{background:#e11d1d;color:#fff}
 .text-editor .cancel{background:var(--chip)}
+.text-editor{flex-direction:column;width:min(320px,88vw)}
+.te-row{display:flex;align-items:center;gap:8px}
+.te-row label{font-size:12.5px;font-weight:700;white-space:nowrap;flex:none}
+.te-row output{width:34px;text-align:right;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+.te-row .ok,.te-row .cancel,.te-row .te-delete{flex:1}
+.text-editor .te-delete{background:rgba(225,29,29,.1);color:#e11d1d}
+.te-colors{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.te-color{width:32px;height:32px;min-height:32px;border-radius:50%;border:2px solid rgba(0,0,0,.12);padding:0;flex:none}
+.te-color.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4.5px var(--orange)}
+.anno-sel-bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:66;display:none;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);background:rgba(26,26,31,.94);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:7px 9px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.anno-sel-bar.show{display:flex}
+.anno-sel-bar .sel-label{font-size:12.5px;font-weight:900;padding:0 4px;white-space:nowrap}
+.anno-sel-bar button{background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:0 11px;min-height:40px;font-weight:800;font-size:13px;white-space:nowrap;touch-action:manipulation}
+.anno-sel-bar button:active{transform:scale(.96)}
+.anno-sel-bar button.on{background:#e11d1d}
+.anno-sel-bar button.sel-delete{background:rgba(225,29,29,.88)}
+body.fs-mode .anno-sel-bar{top:calc(62px + env(safe-area-inset-top,0px))}
+.door-dir-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.door-dir-grid button{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:9px 2px;font-weight:800;font-size:12.5px;min-height:44px}
+.door-dir-grid button.on{border-color:#e11d1d;color:#e11d1d;background:rgba(225,29,29,.07)}
 
 /* signature */
 .stage-bar{gap:6px;padding:9px 10px}
@@ -309,7 +329,7 @@ body.fs-mode .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 #fsZoomLabel{font-size:12.5px;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 .fs-body{display:flex;flex-direction:column;gap:8px}
 body.fs-tools-collapsed .fs-body{display:none}
-.fs-tools{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+.fs-tools{display:grid;grid-template-columns:repeat(13,1fr);gap:6px}
 .fs-tool{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:12px;background:rgba(255,255,255,.07);color:#e8e8ee;font-size:11.5px;font-weight:700;min-height:50px}
 .fs-tool svg{width:20px;height:20px}
 .fs-tool:hover{background:rgba(255,255,255,.15)}
@@ -335,7 +355,7 @@ body.fs-tools-collapsed .fs-body{display:none}
  .fs-head .fs-exit{padding:0 8px;font-size:12.5px;min-height:40px}
  #fsZoomIn,#fsZoomOut{width:28px;padding:0;flex:none}
  .fs-body{gap:6px}
- .fs-tools{grid-template-columns:repeat(6,1fr);gap:5px}
+ .fs-tools{grid-template-columns:repeat(7,1fr);gap:5px}
  .fs-tool{min-height:42px;font-size:11px;padding:5px 1px}
  .fs-tool svg{width:18px;height:18px}
  .fs-row{gap:8px}
@@ -515,8 +535,24 @@ body.fs-tools-collapsed .fs-body{display:none}
       </div>
       <div class="text-editor" id="textEditor">
         <input id="textEditorInput" placeholder="輸入標註文字，例如：13+21=34" maxlength="60" aria-label="標註文字">
-        <button class="ok" id="textEditorOk">加入</button>
-        <button class="cancel" id="textEditorCancel">取消</button>
+        <div class="te-row"><label for="textEditorSize">字大小</label><input type="range" id="textEditorSize" min="8" max="120" step="1" value="22" aria-label="文字大小"><output id="textEditorSizeOut">22</output></div>
+        <div class="te-row"><label>顏色</label><div class="te-colors" id="textEditorColors" aria-label="文字顏色"></div></div>
+        <div class="te-row">
+          <button class="te-delete hidden" id="textEditorDelete">刪除文字</button>
+          <button class="cancel" id="textEditorCancel">取消</button>
+          <button class="ok" id="textEditorOk">加入</button>
+        </div>
+      </div>
+      <div class="anno-sel-bar" id="annoSelBar" aria-label="所選標註操作">
+        <span class="sel-label" id="annoSelLabel">文字</span>
+        <button type="button" data-doorquad="NW" title="門弧開向左上">↖ 左上</button>
+        <button type="button" data-doorquad="NE" title="門弧開向右上">↗ 右上</button>
+        <button type="button" data-doorquad="SW" title="門弧開向左下">↙ 左下</button>
+        <button type="button" data-doorquad="SE" title="門弧開向右下">↘ 右下</button>
+        <button type="button" data-doorflip title="左右手翻向">⇄ 翻向</button>
+        <button type="button" id="annoSelEdit">✎ 編輯文字</button>
+        <button type="button" class="sel-delete" id="annoSelDelete">刪除</button>
+        <button type="button" id="annoSelDone">完成</button>
       </div>
     </div>
     <div class="pdf-bar hidden" id="pdfBar">
@@ -569,12 +605,14 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button class="fs-tool" data-fstool="cross"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>打叉</button>
           <button class="fs-tool" data-fstool="number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M10 9.5 12 8v8" stroke-linecap="round"/></svg>符號</button>
           <button class="fs-tool" data-fstool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
+          <button class="fs-tool" data-fstool="door" title="90° 門弧：標示門的開啟方向與位置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V5"/><path d="M5 5a15 15 0 0 1 15 15"/><path d="M5 20h15" opacity=".45"/><circle cx="5" cy="20" r="1.5" fill="currentColor" stroke="none"/></svg>門弧</button>
           <button class="fs-tool sig-tool" data-fstool="signature" title="開啟簽名板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 17.5c3-6 5-9 6.5-9 1.2 0 .8 3.4-.4 5.6-.9 1.7-2.3 3-3.6 3.4 2.8.3 6.2-.6 8.5-2.5"/><path d="M3 21h18"/></svg>簽名</button>
           <button class="fs-tool" data-fstool="eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l3.9 3.9a2 2 0 0 1 0 2.8L11 20"/><path d="M7 20h13"/></svg>橡皮擦</button>
         </div>
         <div class="fs-row">
           <div class="fs-colors" id="fsColors" aria-label="快速顏色"></div>
           <label class="fs-brush">筆粗 <input type="range" id="fsBrushSize" min="1" max="16" step="0.5" value="2.5" aria-label="全螢幕筆粗"></label>
+          <label class="fs-brush hidden" id="fsTextSizeWrap">字大小 <input type="range" id="fsTextSize" min="8" max="120" step="1" value="22" aria-label="全螢幕文字大小"><output id="fsTextSizeOut">22</output></label>
           <label class="fs-brush fs-symbol-size">符號大小 <input type="range" id="fsSymbolSize" min="25" max="200" step="5" value="60" aria-label="全螢幕符號大小"><output id="fsSymbolSizeOut">60%</output></label>
           <div class="fs-symbols" id="fsSymbols" aria-label="固定符號"></div>
           <button class="fs-mini" id="fsFit">適應畫面</button>
@@ -683,6 +721,7 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button class="anno-tool" data-atool="cross"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>打叉</button>
           <button class="anno-tool" data-atool="number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M10 9.5 12 8v8" stroke-linecap="round"/></svg>符號</button>
           <button class="anno-tool" data-atool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
+          <button class="anno-tool" data-atool="door" title="90° 門弧：標示門的開啟方向與位置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V5"/><path d="M5 5a15 15 0 0 1 15 15"/><path d="M5 20h15" opacity=".45"/><circle cx="5" cy="20" r="1.5" fill="currentColor" stroke="none"/></svg>門弧</button>
           <button class="anno-tool sig-tool" data-atool="signature" title="開啟簽名板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 17.5c3-6 5-9 6.5-9 1.2 0 .8 3.4-.4 5.6-.9 1.7-2.3 3-3.6 3.4 2.8.3 6.2-.6 8.5-2.5"/><path d="M3 21h18"/></svg>簽名</button>
           <button class="anno-tool" data-atool="eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l3.9 3.9a2 2 0 0 1 0 2.8L11 20"/><path d="M7 20h13"/></svg>橡皮擦</button>
         </div>
@@ -690,8 +729,30 @@ body.fs-tools-collapsed .fs-body{display:none}
         <div class="quick-colors" id="quickColors"></div>
         <h3>筆觸與文字</h3>
         <div class="slider-row"><label>筆粗</label><input type="range" id="brushSize" min="1" max="16" step="0.5" value="2.5"><output id="brushSizeOut">2.5</output></div>
-        <div class="slider-row"><label>字大小</label><input type="range" id="annoTextSize" min="10" max="64" value="18"><output id="annoTextSizeOut">18</output></div>
+        <div class="slider-row"><label>字大小</label><input type="range" id="annoTextSize" min="8" max="120" step="1" value="22" aria-label="標註文字大小"><output id="annoTextSizeOut">22</output></div>
         <div class="slider-row"><label>透明</label><input type="range" id="brushAlpha" min="20" max="100" value="100"><output id="brushAlphaOut">100</output></div>
+        <p class="hint" style="margin-top:0">文字：選「文字」點圖面輸入，可用字大小滑桿調小字註記到大標題（設定會記住）。已放的文字壓住可拖移到正確位置，點一下可編輯內容、大小、顏色或刪除。</p>
+        <div id="annoTextEditBox" class="hidden">
+          <h3>所選標註文字</h3>
+          <input class="text-input" id="annoSelTextContent" maxlength="60" aria-label="所選文字內容">
+          <div class="slider-row"><label>字大小</label><input type="range" id="annoSelTextSize" min="8" max="120" step="1" value="22" aria-label="所選文字大小"><output id="annoSelTextSizeOut">22</output></div>
+          <button class="ghost-btn danger" id="deleteAnnoTextBtn" style="margin-top:2px">刪除所選文字</button>
+        </div>
+        <div id="doorEditBox" class="hidden">
+          <h3>所選門弧（90° 開門方向）</h3>
+          <div class="door-dir-grid">
+            <button type="button" data-doorquad="NW">↖ 左上</button>
+            <button type="button" data-doorquad="NE">↗ 右上</button>
+            <button type="button" data-doorquad="SW">↙ 左下</button>
+            <button type="button" data-doorquad="SE">↘ 右下</button>
+          </div>
+          <div class="slider-row"><label>門寬</label><input type="range" id="doorSize" min="3" max="45" step="0.5" value="9" aria-label="門弧大小（門寬）"><output id="doorSizeOut">9%</output></div>
+          <div class="anno-actions">
+            <button type="button" data-doorflip>⇄ 左右手翻向</button>
+            <button type="button" id="deleteDoorBtn" class="danger">刪除所選門弧</button>
+          </div>
+          <p class="hint">壓住門弧可拖移位置，拖弧線兩端的橘色把手可拉大小與轉方向；上方方向按鈕切換四個開門象限。</p>
+        </div>
         <h3>固定符號（選好後點圖面放置）</h3>
         <div class="slider-row"><label>符號大小</label><input type="range" id="symbolSize" min="25" max="200" step="5" value="60" aria-label="符號大小"><output id="symbolSizeOut">60%</output></div>
         <p class="hint" style="margin-top:0">符號太遮住房間格局時往左調小（最小 25%）；調整時，已放置的符號會即時一起縮放。符號位置稍偏時，選符號工具後壓住已放置的符號拖動，就能移到正確位置（不會新增符號）。</p>
@@ -721,7 +782,7 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button id="annoRedo">↪ 重做</button>
           <button id="clearDoodle" class="danger">清除標註</button>
         </div>
-        <p class="hint">圖面方向不對時，點圖面下方「↺ 向左轉 90°／↻ 向右轉 90°」轉向，已放置的符號、線條與文字會一起轉、位置不跑掉。放大看局部：滾輪或雙指捏合縮放，選「移動」拖曳圖面。雙指捏合只會放大縮小與移動圖面，不會誤放符號或畫到筆畫；放開雙指後，再用單指點圖面放置即可。文字工具點一下圖面位置即可輸入小字；符號只有上面固定 6 種，先選符號再點圖面放置，右邊數字是該符號已放置的數量。所有標註都能復原。點圖面下方「⛶ 全螢幕編輯」可讓圖面填滿螢幕，工具列會浮在下方並可收合。</p>
+        <p class="hint">圖面方向不對時，點圖面下方「↺ 向左轉 90°／↻ 向右轉 90°」轉向，已放置的符號、線條與文字會一起轉、位置不跑掉。放大看局部：滾輪或雙指捏合縮放，選「移動」拖曳圖面。雙指捏合只會放大縮小與移動圖面，不會誤放符號或畫到筆畫；放開雙指後，再用單指點圖面放置即可。文字工具點一下圖面位置即可輸入，壓住已放文字可拖移、點一下可改大小與內容；門弧工具按住門鉸鏈位置往外拉，放開即放置 90° 開門弧線，可再拖把手調大小與方向；符號只有上面固定 6 種，先選符號再點圖面放置，右邊數字是該符號已放置的數量。所有標註都能復原。點圖面下方「⛶ 全螢幕編輯」可讓圖面填滿螢幕，工具列會浮在下方並可收合。</p>
       </div>
       <!-- frame -->
       <div class="pane" data-pane="frame">
@@ -957,6 +1018,43 @@ function symbolRadius(L){return annoRef(L)*SYMBOL_BASE_R*symbolScale/100}
 function saveSymbolScale(){
   try{localStorage.setItem(SYMBOL_SIZE_KEY,String(symbolScale))}catch(err){}
 }
+/* Annotation text size/colour and door-arc defaults are remembered, like
+   the symbol size. Text defaults to a moderate size in near-black so it
+   reads clearly on a white plan; the size range covers small notes (8)
+   up to big titles (120). A door arc stores its hinge (x/y), radius `r`
+   as a fraction of annoRef(), the closed-leaf angle `ang` and the swing
+   direction `sweep` (+1 clockwise / -1 counter-clockwise, always 90°). */
+const TEXT_SIZE_KEY="plan-text-size",TEXT_COLOR_KEY="plan-text-color",DOOR_KEY="plan-door-arc";
+let savedTextSize=22,savedTextColor="#111111",doorDefaults={r:0.09,ang:0,sweep:1};
+try{
+  const ts=parseFloat(localStorage.getItem(TEXT_SIZE_KEY));
+  if(isFinite(ts))savedTextSize=clamp(Math.round(ts),8,120);
+  const tc=localStorage.getItem(TEXT_COLOR_KEY);
+  if(tc&&/^#[0-9a-f]{6}$/i.test(tc))savedTextColor=tc;
+  const dd=JSON.parse(localStorage.getItem(DOOR_KEY)||"null");
+  if(dd&&isFinite(dd.r))doorDefaults={r:clamp(dd.r,0.025,0.6),ang:isFinite(dd.ang)?dd.ang:0,sweep:dd.sweep<0?-1:1};
+}catch(err){}
+let brush={color:"#e11d1d",size:2.5,alpha:1,textSize:savedTextSize};
+let textColor=savedTextColor;
+function saveTextPrefs(){
+  try{
+    localStorage.setItem(TEXT_SIZE_KEY,String(brush.textSize));
+    localStorage.setItem(TEXT_COLOR_KEY,textColor);
+  }catch(err){}
+}
+function saveDoorDefaults(){
+  try{localStorage.setItem(DOOR_KEY,JSON.stringify(doorDefaults))}catch(err){}
+}
+/* Selected text / door annotation (signatures keep their own selection),
+   plus the in-progress drag / door-placement gesture state. */
+let selectedAnnoId=null,annoIdSeq=0,annoDrag=null,doorPlace=null;
+function ensureAnnoId(a){
+  if(a&&!a.id)a.id="a"+Date.now().toString(36)+(++annoIdSeq);
+  return a?a.id:null;
+}
+function selectedAnno(){
+  return annotations.find(a=>a.id&&a.id===selectedAnnoId&&(a.type==="text"||a.type==="door"))||null;
+}
 let history=[], redoStack=[];
 const view={zoom:1,panX:0,panY:0};
 /* Touch gesture state for the stage. One pointer annotates; as soon as a
@@ -970,7 +1068,7 @@ const GESTURE_COOLDOWN_MS=300;
 
 function cloneState(){
   return JSON.parse(JSON.stringify({
-    annotations,overlays,counter:annoCounter,symbolScale,
+    annotations,overlays,counter:annoCounter,symbolScale,textSize:brush.textSize,textColor,doorDefaults:{...doorDefaults},
     edit:{filter:edit.filter,strength:edit.strength,adj:edit.adj,crop:edit.crop,rotation:edit.rotation,flipX:edit.flipX,flipY:edit.flipY,tilt:edit.tilt,frame:edit.frame,radius:edit.radius,margin:edit.margin},
   }));
 }
@@ -986,6 +1084,12 @@ function applyState(st){
     saveSymbolScale();
     if(typeof syncSymbolSizeUI==="function")syncSymbolSizeUI();
   }
+  if(st.textSize!=null)brush.textSize=clamp(+st.textSize||22,8,120);
+  if(st.textColor)textColor=st.textColor;
+  if(st.doorDefaults&&isFinite(st.doorDefaults.r))doorDefaults={...st.doorDefaults};
+  saveTextPrefs();saveDoorDefaults();
+  selectedAnnoId=null;annoDrag=null;doorPlace=null;
+  if(typeof hideTextEditor==="function")hideTextEditor();
   Object.assign(edit,st.edit);
   if(!edit.margin)edit.margin={top:0,right:0,bottom:0,left:0};
   selectedOverlay=null;
@@ -997,14 +1101,16 @@ function applyState(st){
   $$("#frameGrid .frame-item").forEach((c,i)=>c.classList.toggle("on",Object.keys(FRAMES)[i]===edit.frame));
   $("#textEditBox").classList.add("hidden");$("#stickerEditBox").classList.add("hidden");
   render();drawOverlays();updateUndoUI();
+  if(typeof syncTextSizeUI==="function")syncTextSizeUI();
+  if(typeof syncQuickColorUI==="function")syncQuickColorUI();
 }
 function doUndo(){
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
   if(mode!=="edit"||!history.length){toast("沒有可復原的步驟");return}
   redoStack.push(cloneState());applyState(history.pop());toast("已復原");
 }
 function doRedo(){
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
   if(mode!=="edit"||!redoStack.length){toast("沒有可重做的步驟");return}
   history.push(cloneState());applyState(redoStack.pop());toast("已重做");
 }
@@ -1017,6 +1123,7 @@ function updateUndoUI(){
   if(fu)fu.disabled=!u;if(fr2)fr2.disabled=!r;
   updateSymbolCounts();
   if(typeof updateSignatureUI==="function")updateSignatureUI();
+  if(typeof updateAnnoSelUI==="function")updateAnnoSelUI();
 }
 
 function filterCSS(){
@@ -1544,7 +1651,7 @@ CROPS.forEach(([label,val],i)=>{
    only, so other pages keep their own direction and annotations. */
 function rotatePlan(dir){
   if(mode!=="edit"||!edit.img)return;
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
   snapshot();
   const rotPt=pt=>dir>0?{x:1-pt.y,y:pt.x}:{x:pt.y,y:1-pt.x};
   annotations.forEach(a=>{
@@ -1553,6 +1660,9 @@ function rotatePlan(dir){
     /* A signature is ink on the plan: its orientation turns with the
        plan (unlike symbol digits / text, which stay upright). */
     if(a.type==="signature")a.rot=((a.rot||0)+dir*90+360)%360;
+    /* A door arc is drawn on the plan: its swing direction turns too.
+       Text stays upright (only its position rotates), like symbols. */
+    if(a.type==="door")a.ang=((a.ang||0)+dir*Math.PI/2)%(Math.PI*2);
   });
   overlays.forEach(o=>{
     const q=rotPt({x:o.x/100,y:o.y/100});o.x=q.x*100;o.y=q.y*100;
@@ -1588,6 +1698,9 @@ $$("#toolTabs .tool-tab").forEach(tab=>{
     overlayLayer.style.pointerEvents=currentTool==="annotate"?"none":"auto";
     $("#quickAnnotate").classList.toggle("on",currentTool==="annotate"&&annoTool!=="pan");
     $("#quickPan").classList.toggle("on",currentTool==="annotate"&&annoTool==="pan");
+    if(currentTool!=="annotate"&&typeof closeTextEditor==="function")closeTextEditor();
+    if(typeof updateAnnoSelUI==="function")updateAnnoSelUI();
+    redrawAnnotations();
   };
 });
 $$("#collagePanel .tool-tab").forEach(tab=>{
@@ -1697,9 +1810,7 @@ $("#selStickerRot").oninput=e=>{const o=sel();if(o){o.rot=+e.target.value;$("#se
 
 /* ---------- annotation engine (vector, undoable, resolution-independent) ---------- */
 let annoTool="pen";
-let brush={color:"#e11d1d",size:2.5,alpha:1,textSize:18};
 let annoDraft=null, annoSnap=null, panning=null, erasing=false, eraseSnap=null, erasedAny=false, annoPointerId=null;
-let pendingTextPoint=null;
 /* Symbol/text placement is a tap: recorded on pointerdown, committed on
    pointerup. If a second finger lands first (pinch), it is cancelled, so
    zooming can never drop a symbol or open the text editor. */
@@ -1725,22 +1836,46 @@ const QUICK_COLORS=[["#e11d1d","紅"],["#00a651","綠"],["#2456e6","藍"],["#111
   picker.oninput=()=>setBrushColor(picker.value,true);
   wrap.appendChild(picker);
 })();
+function syncQuickColorUI(){
+  /* The quick-colour row edits the text colour while the text tool is
+     active, and the pen/door colour otherwise; highlight accordingly. */
+  const effective=annoTool==="text"?textColor:brush.color;
+  $$("#quickColors .qcolor").forEach(b=>b.classList.toggle("on",b.dataset.color===effective));
+  $$("#fsColors .fs-color").forEach(b=>b.classList.toggle("on",b.dataset.color===effective));
+}
 function setBrushColor(c,custom){
-  brush.color=c;
-  $$("#quickColors .qcolor").forEach(b=>b.classList.toggle("on",!custom&&b.dataset.color===c));
-  $$("#fsColors .fs-color").forEach(b=>b.classList.toggle("on",!custom&&b.dataset.color===c));
+  if(annoTool==="text"){
+    textColor=c;saveTextPrefs();
+    const a=selectedAnno();
+    if(a&&a.type==="text"&&a.color!==c){
+      const snap=cloneState();a.color=c;commitHistory(snap);redrawAnnotations();
+    }
+  }else{
+    brush.color=c;
+  }
+  syncQuickColorUI();
 }
 function setAnnoTool(tool){
+  if(tool!==annoTool&&typeof closeTextEditor==="function")closeTextEditor();
   annoTool=tool;
+  const selA=selectedAnno();
+  if(selA&&selA.type!==tool)selectedAnnoId=null;
   $$("#annoTools .anno-tool").forEach(b=>b.classList.toggle("on",b.dataset.atool===tool));
   $$("#fsTools .fs-tool").forEach(b=>b.classList.toggle("on",b.dataset.fstool===tool));
   doodle.style.cursor=tool==="pan"?"grab":tool==="text"?"text":"crosshair";
   $("#quickAnnotate").classList.toggle("on",currentTool==="annotate"&&tool!=="pan");
   $("#quickPan").classList.toggle("on",currentTool==="annotate"&&tool==="pan");
+  syncQuickColorUI();
+  if(typeof updateAnnoSelUI==="function")updateAnnoSelUI();
+  redrawAnnotations();
 }
 $$("#annoTools .anno-tool").forEach(b=>b.onclick=()=>{
   if(b.dataset.atool==="signature"){setAnnoTool("signature");openSignaturePad()}
-  else setAnnoTool(b.dataset.atool);
+  else{
+    setAnnoTool(b.dataset.atool);
+    if(b.dataset.atool==="door")toast("門弧：按住門鉸鏈位置往外拉，決定大小與開門方向，放開放置");
+    if(b.dataset.atool==="text")toast("文字：點圖面輸入；壓住已放文字可拖移，點一下可編輯");
+  }
 });
 function updateSymbolCounts(){
   let total=0;
@@ -1774,7 +1909,7 @@ function updateSymbolCounts(){
 })();
 $("#brushSize").oninput=e=>{brush.size=+e.target.value;$("#brushSizeOut").textContent=e.target.value;const f=$("#fsBrushSize");if(f)f.value=e.target.value};
 $("#brushAlpha").oninput=e=>{brush.alpha=+e.target.value/100;$("#brushAlphaOut").textContent=e.target.value};
-$("#annoTextSize").oninput=e=>{brush.textSize=+e.target.value;$("#annoTextSizeOut").textContent=e.target.value};
+/* annoTextSize handled with the shared text-size sliders below. */
 /* Symbol-size sliders (panel + fullscreen toolbar, kept in sync).
    Dragging rescales every placed symbol live; one undo step is recorded
    per adjustment (snapshot taken before the first change, committed on
@@ -1818,7 +1953,7 @@ function onSymbolSizeInput(e){
 syncSymbolSizeUI();
 $("#clearDoodle").onclick=()=>{
   if(!annotations.length){toast("目前沒有標註");return}
-  snapshot();annotations=[];annoCounter=1;redrawAnnotations();updateUndoUI();toast("標註與簽名已清除，可復原");
+  snapshot();annotations=[];annoCounter=1;selectedAnnoId=null;selectedSignatureId=null;redrawAnnotations();updateUndoUI();toast("標註與簽名已清除，可復原");
 };
 $("#annoUndo").onclick=()=>doUndo();
 $("#annoRedo").onclick=()=>doRedo();
@@ -1917,6 +2052,24 @@ function drawOneAnnotation(g,a,W,H){
       }
       g.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);g.stroke();
     });
+  }else if(a.type==="door"){
+    /* Standard plan door symbol: hinge dot, solid open leaf, 90° swing
+       arc, and a lighter closed-position line. Colour/weight follow the
+       brush settings captured when the arc was placed. */
+    const H=annoPx(a,L),r=Math.max(4,(a.r||0.09)*annoRef(L));
+    const ang=a.ang||0,sweep=a.sweep<0?-1:1,ang2=ang+sweep*Math.PI/2;
+    const A={x:H.x+r*Math.cos(ang),y:H.y+r*Math.sin(ang)};
+    const B={x:H.x+r*Math.cos(ang2),y:H.y+r*Math.sin(ang2)};
+    g.strokeStyle=a.color;g.fillStyle=a.color;
+    g.globalAlpha=(a.alpha==null?1:a.alpha)*0.55;
+    g.lineWidth=Math.max(1,width*0.8);
+    g.beginPath();g.moveTo(H.x,H.y);g.lineTo(A.x,A.y);g.stroke();
+    g.globalAlpha=a.alpha==null?1:a.alpha;
+    g.lineWidth=Math.max(1.2,width*0.95);
+    g.beginPath();g.arc(H.x,H.y,r,ang,ang2,sweep<0);g.stroke();
+    g.lineWidth=Math.max(1.6,width*1.7);
+    g.beginPath();g.moveTo(H.x,H.y);g.lineTo(B.x,B.y);g.stroke();
+    g.beginPath();g.arc(H.x,H.y,Math.max(2,width*1.15),0,7);g.fill();
   }else if(a.type==="text"){
     const p=annoPx(a,L);
     const px=(a.size||22)/1100*annoRef(L);
@@ -1947,7 +2100,282 @@ function redrawAnnotations(){
     dctx.restore();
   }
   if(typeof drawSignatureSelection==="function")drawSignatureSelection();
+  drawAnnoSelection();
 }
+/* ---------- text & door-arc selection, dragging, sizing ---------- */
+function doorGeom(a,L){
+  const H=annoPx(a,L),r=Math.max(4,(a.r||0.09)*annoRef(L));
+  const ang=a.ang||0,sweep=a.sweep<0?-1:1,ang2=ang+sweep*Math.PI/2;
+  return{H,r,ang,sweep,ang2,
+    A:{x:H.x+r*Math.cos(ang),y:H.y+r*Math.sin(ang)},
+    B:{x:H.x+r*Math.cos(ang2),y:H.y+r*Math.sin(ang2)}};
+}
+function textAnnoRect(a,L){
+  const p=annoPx(a,L),px=(a.size||22)/1100*annoRef(L);
+  dctx.save();
+  dctx.font=`700 ${px}px "Noto Sans TC",sans-serif`;
+  const w=Math.max(px*0.6,dctx.measureText(a.text||"").width);
+  dctx.restore();
+  return{x:p.x,y:p.y-px*0.62,w,h:px*1.24,px,cx:p.x,cy:p.y};
+}
+function handleRadiusPx(){
+  const rect=doodle.getBoundingClientRect();
+  const L=docLayout(doodle.width,doodle.height);
+  return clamp(11*doodle.width/Math.max(1,rect.width),7,annoRef(L)*0.03);
+}
+function drawAnnoSelection(){
+  if(mode!=="edit"||currentTool!=="annotate")return;
+  const a=selectedAnno();
+  if(!a||a.type!==annoTool)return;
+  const L=docLayout(doodle.width,doodle.height),hr=handleRadiusPx();
+  dctx.save();
+  dctx.strokeStyle="#ff6900";dctx.lineWidth=Math.max(2,annoRef(L)*0.0032);
+  const handle=(x,y)=>{
+    dctx.beginPath();dctx.arc(x,y,hr,0,7);
+    dctx.fillStyle="#ff6900";dctx.fill();
+    dctx.lineWidth=Math.max(2,hr*0.22);dctx.strokeStyle="#fff";dctx.stroke();
+    dctx.strokeStyle="#ff6900";dctx.lineWidth=Math.max(2,annoRef(L)*0.0032);
+  };
+  if(a.type==="text"){
+    const t=textAnnoRect(a,L),pad=Math.max(5,t.px*0.16);
+    dctx.setLineDash([Math.max(6,t.px*0.32),Math.max(4,t.px*0.22)]);
+    dctx.strokeRect(t.x-pad,t.y-pad,t.w+pad*2,t.h+pad*2);
+    dctx.setLineDash([]);
+    handle(t.x+t.w+pad,t.y+t.h+pad);
+  }else{
+    const g=doorGeom(a,L);
+    const ox=g.A.x+g.B.x-g.H.x,oy=g.A.y+g.B.y-g.H.y;
+    dctx.globalAlpha=0.65;
+    dctx.setLineDash([Math.max(6,g.r*0.09),Math.max(4,g.r*0.06)]);
+    dctx.strokeRect(Math.min(g.H.x,ox),Math.min(g.H.y,oy),Math.abs(ox-g.H.x),Math.abs(oy-g.H.y));
+    dctx.setLineDash([]);dctx.globalAlpha=1;
+    dctx.beginPath();dctx.arc(g.H.x,g.H.y,hr*0.85,0,7);dctx.stroke();
+    handle(g.A.x,g.A.y);
+    handle(g.B.x,g.B.y);
+  }
+  dctx.restore();
+}
+function textAtPoint(e){
+  const pt=docPoint(e),L=docLayout(doodle.width,doodle.height);
+  const rect=doodle.getBoundingClientRect();
+  const pad=Math.max(12*doodle.width/Math.max(1,rect.width),6);
+  for(let i=annotations.length-1;i>=0;i--){
+    const a=annotations[i];
+    if(a.type!=="text")continue;
+    const t=textAnnoRect(a,L);
+    if(pt.px>=t.x-pad&&pt.px<=t.x+t.w+pad&&pt.py>=t.y-pad&&pt.py<=t.y+t.h+pad)return a;
+  }
+  return null;
+}
+function doorAtPoint(e,sector){
+  const pt=docPoint(e),L=docLayout(doodle.width,doodle.height);
+  const rect=doodle.getBoundingClientRect();
+  const thr=Math.max(16*doodle.width/Math.max(1,rect.width),10);
+  for(let i=annotations.length-1;i>=0;i--){
+    const a=annotations[i];
+    if(a.type!=="door")continue;
+    const g=doorGeom(a,L),p={x:pt.px,y:pt.py};
+    const dist=Math.hypot(p.x-g.H.x,p.y-g.H.y);
+    let diff=(Math.atan2(p.y-g.H.y,p.x-g.H.x)-g.ang)*g.sweep;
+    diff=((diff%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+    const inSwing=diff<=Math.PI/2+0.12;
+    if(dist<=thr)return a;
+    if(pointSegDist(p,g.H,g.A)<=thr||pointSegDist(p,g.H,g.B)<=thr)return a;
+    if(inSwing&&Math.abs(dist-g.r)<=thr)return a;
+    if(sector&&inSwing&&dist<=g.r)return a;
+  }
+  return null;
+}
+function annoHandleAt(e){
+  const a=selectedAnno();
+  if(!a||a.type!==annoTool)return null;
+  const pt=docPoint(e),L=docLayout(doodle.width,doodle.height);
+  const rect=doodle.getBoundingClientRect();
+  const r=Math.max(23*doodle.width/Math.max(1,rect.width),handleRadiusPx()*1.4);
+  if(a.type==="text"){
+    const t=textAnnoRect(a,L),pad=Math.max(5,t.px*0.16);
+    if(Math.hypot(pt.px-(t.x+t.w+pad),pt.py-(t.y+t.h+pad))<=r)return"resize";
+    return null;
+  }
+  const g=doorGeom(a,L);
+  if(Math.hypot(pt.px-g.A.x,pt.py-g.A.y)<=r)return"a";
+  if(Math.hypot(pt.px-g.B.x,pt.py-g.B.y)<=r)return"b";
+  return null;
+}
+const DOOR_QUADS={
+  NW:{ang:Math.PI,sweep:1},NE:{ang:0,sweep:-1},
+  SW:{ang:Math.PI,sweep:-1},SE:{ang:0,sweep:1},
+};
+function doorQuadrantOf(a){
+  const mid=(a.ang||0)+(a.sweep<0?-1:1)*Math.PI/4;
+  return (Math.sin(mid)>=0?"S":"N")+(Math.cos(mid)>=0?"E":"W");
+}
+function rememberDoor(a){
+  doorDefaults={r:a.r,ang:a.ang||0,sweep:a.sweep<0?-1:1};
+  saveDoorDefaults();
+}
+function selectAnno(id){
+  selectedAnnoId=id;
+  if(id){selectedOverlay=null;drawOverlays()}
+  updateAnnoSelUI();
+  redrawAnnotations();
+}
+function updateAnnoSelUI(){
+  const a=selectedAnno();
+  const show=mode==="edit"&&currentTool==="annotate"&&!!a&&a.type===annoTool;
+  const bar=$("#annoSelBar");
+  if(bar){
+    bar.classList.toggle("show",show);
+    if(show){
+      $("#annoSelLabel").textContent=a.type==="door"?"門弧 90°":"文字";
+      $$("#annoSelBar [data-doorquad],#annoSelBar [data-doorflip]").forEach(b=>b.classList.toggle("hidden",a.type!=="door"));
+      $("#annoSelEdit").classList.toggle("hidden",a.type!=="text");
+    }
+  }
+  const textBox=$("#annoTextEditBox"),doorBox=$("#doorEditBox");
+  if(textBox)textBox.classList.toggle("hidden",!(a&&a.type==="text"));
+  if(doorBox)doorBox.classList.toggle("hidden",!(a&&a.type==="door"));
+  if(a&&a.type==="text"){
+    const inp=$("#annoSelTextContent");
+    if(inp&&document.activeElement!==inp)inp.value=a.text;
+  }
+  if(a&&a.type==="door"){
+    const q=doorQuadrantOf(a);
+    $$("[data-doorquad]").forEach(b=>b.classList.toggle("on",b.dataset.doorquad===q));
+    const slider=$("#doorSize");
+    if(slider&&document.activeElement!==slider){
+      const pct=clamp(Math.round(a.r*1000)/10,3,45);
+      slider.value=pct;$("#doorSizeOut").textContent=pct+"%";
+    }
+  }
+  const fsWrap=$("#fsTextSizeWrap");
+  if(fsWrap)fsWrap.classList.toggle("hidden",!(annoTool==="text"||(a&&a.type==="text")));
+  syncTextSizeUI();
+  if(typeof fsMode!=="undefined"&&fsMode)requestAnimationFrame(syncFsBarHeight);
+}
+function setDoorQuadrant(q){
+  const a=selectedAnno(),def=DOOR_QUADS[q];
+  if(!a||a.type!=="door"||!def)return;
+  if(Math.abs(((a.ang||0)-def.ang+Math.PI*3)%(Math.PI*2)-Math.PI)<0.001&&(a.sweep<0?-1:1)===def.sweep)return;
+  const snap=cloneState();
+  a.ang=def.ang;a.sweep=def.sweep;
+  commitHistory(snap);rememberDoor(a);
+  updateAnnoSelUI();redrawAnnotations();
+}
+function flipSelectedDoor(){
+  const a=selectedAnno();
+  if(!a||a.type!=="door")return;
+  const snap=cloneState();
+  a.sweep=(a.sweep<0?1:-1);
+  commitHistory(snap);rememberDoor(a);
+  updateAnnoSelUI();redrawAnnotations();
+  toast("門弧已翻向（左右手互換）");
+}
+function deleteSelectedAnno(){
+  const a=selectedAnno();
+  if(!a)return;
+  const snap=cloneState();
+  annotations=annotations.filter(x=>x!==a);
+  selectedAnnoId=null;
+  commitHistory(snap);
+  updateAnnoSelUI();redrawAnnotations();
+  toast(a.type==="door"?"門弧已刪除，可復原":"文字已刪除，可復原");
+}
+$$("[data-doorquad]").forEach(b=>b.onclick=()=>setDoorQuadrant(b.dataset.doorquad));
+$$("[data-doorflip]").forEach(b=>b.onclick=flipSelectedDoor);
+$("#annoSelDelete").onclick=deleteSelectedAnno;
+$("#deleteAnnoTextBtn").onclick=deleteSelectedAnno;
+$("#deleteDoorBtn").onclick=deleteSelectedAnno;
+$("#annoSelDone").onclick=()=>selectAnno(null);
+$("#annoSelEdit").onclick=()=>{
+  const a=selectedAnno();
+  if(a&&a.type==="text")openTextEditorForAnno(a);
+};
+/* Selected-text content field in the panel: live edit, one undo step. */
+let annoTextContentSnap=null,annoTextContentStart=null;
+$("#annoSelTextContent").addEventListener("focus",()=>{
+  const a=selectedAnno();
+  annoTextContentSnap=a?cloneState():null;
+  annoTextContentStart=a?a.text:null;
+});
+$("#annoSelTextContent").addEventListener("input",e=>{
+  const a=selectedAnno();
+  if(a&&a.type==="text"){a.text=e.target.value;redrawAnnotations()}
+});
+$("#annoSelTextContent").addEventListener("change",e=>{
+  const a=selectedAnno();
+  if(a&&a.type==="text"){
+    a.text=e.target.value.trim()||annoTextContentStart||a.text;
+    e.target.value=a.text;
+    if(annoTextContentSnap&&a.text!==annoTextContentStart)commitHistory(annoTextContentSnap);
+    redrawAnnotations();
+  }
+  annoTextContentSnap=null;annoTextContentStart=null;
+});
+/* Text-size sliders (panel / fullscreen / selected-text box share one
+   handler): they set the size for the next text and, when a text is
+   selected, resize it live. One undo step per adjustment. */
+let textSizeSnap=null,textSizeStart=null,textSizeTimer=null;
+function syncTextSizeUI(){
+  const a=selectedAnno();
+  const v=String(Math.round(a&&a.type==="text"?a.size:brush.textSize));
+  [["#annoTextSize","#annoTextSizeOut"],["#fsTextSize","#fsTextSizeOut"],["#annoSelTextSize","#annoSelTextSizeOut"]].forEach(([sel,out])=>{
+    const el=$(sel),o=$(out);
+    if(el&&document.activeElement!==el)el.value=v;
+    if(o)o.textContent=v;
+  });
+}
+function flushTextSizeHistory(){
+  clearTimeout(textSizeTimer);textSizeTimer=null;
+  const a=selectedAnno();
+  if(textSizeSnap&&a&&a.type==="text"&&a.size!==textSizeStart)commitHistory(textSizeSnap);
+  textSizeSnap=null;textSizeStart=null;
+}
+function onTextSizeInput(e){
+  const v=clamp(Math.round(+e.target.value),8,120);
+  const a=selectedAnno();
+  if(a&&a.type==="text"&&!textSizeSnap){textSizeSnap=cloneState();textSizeStart=a.size}
+  brush.textSize=v;saveTextPrefs();
+  if(a&&a.type==="text")a.size=v;
+  syncTextSizeUI();
+  const ed=$("#textEditorSize");
+  if(ed&&$("#textEditor").classList.contains("show")){
+    ed.value=v;$("#textEditorSizeOut").textContent=v;
+    if(typeof textEditorState!=="undefined"&&textEditorState)textEditorState.size=v;
+  }
+  redrawAnnotations();
+  clearTimeout(textSizeTimer);
+  textSizeTimer=setTimeout(flushTextSizeHistory,600);
+}
+["#annoTextSize","#fsTextSize","#annoSelTextSize"].forEach(sel=>{
+  const el=$(sel);
+  if(!el)return;
+  el.addEventListener("input",onTextSizeInput);
+  el.addEventListener("change",flushTextSizeHistory);
+});
+syncTextSizeUI();
+/* Door-width slider in the panel (selected door): live resize, one
+   undo step per adjustment, remembered as the next door's size. */
+let doorSizeSnap=null,doorSizeStart=null,doorSizeTimer=null;
+function flushDoorSizeHistory(){
+  clearTimeout(doorSizeTimer);doorSizeTimer=null;
+  const a=selectedAnno();
+  if(doorSizeSnap&&a&&a.type==="door"&&a.r!==doorSizeStart)commitHistory(doorSizeSnap);
+  doorSizeSnap=null;doorSizeStart=null;
+}
+$("#doorSize").addEventListener("input",e=>{
+  const a=selectedAnno();
+  if(!a||a.type!=="door")return;
+  if(!doorSizeSnap){doorSizeSnap=cloneState();doorSizeStart=a.r}
+  a.r=clamp((+e.target.value)/100,0.025,0.6);
+  $("#doorSizeOut").textContent=e.target.value+"%";
+  rememberDoor(a);
+  redrawAnnotations();
+  clearTimeout(doorSizeTimer);
+  doorSizeTimer=setTimeout(flushDoorSizeHistory,600);
+});
+$("#doorSize").addEventListener("change",flushDoorSizeHistory);
+
 function symbolAtPoint(e){
   const pt=docPoint(e);
   const L=docLayout(doodle.width,doodle.height);
@@ -1985,8 +2413,16 @@ function annotationHit(a,p,thr){
     return Math.abs(lx)<=wPx/2+thr&&Math.abs(ly)<=hPx/2+thr;
   }
   if(a.type==="text"){
-    const c=annoPx(a,L),px=(a.size||22)/1100*annoRef(L);
-    return p.x>=c.x-thr&&p.x<=c.x+a.text.length*px*0.95+thr&&Math.abs(p.y-c.y)<=px*0.75+thr;
+    const t=textAnnoRect(a,L);
+    return p.x>=t.x-thr&&p.x<=t.x+t.w+thr&&p.y>=t.y-thr&&p.y<=t.y+t.h+thr;
+  }
+  if(a.type==="door"){
+    const g=doorGeom(a,L);
+    if(Math.hypot(p.x-g.H.x,p.y-g.H.y)<=thr)return true;
+    if(pointSegDist(p,g.H,g.A)<=thr||pointSegDist(p,g.H,g.B)<=thr)return true;
+    let diff=(Math.atan2(p.y-g.H.y,p.x-g.H.x)-g.ang)*g.sweep;
+    diff=((diff%(Math.PI*2))+Math.PI*2)%(Math.PI*2);
+    return diff<=Math.PI/2+0.12&&Math.abs(Math.hypot(p.x-g.H.x,p.y-g.H.y)-g.r)<=thr;
   }
   const pts=a.points.map(pt=>annoPx(pt,L));
   if(a.type==="ellipse"||a.type==="rect"||a.type==="cross"){
@@ -2009,26 +2445,139 @@ function eraseAt(e){
   }
   return false;
 }
-function openTextEditor(clientX,clientY,pt){
-  pendingTextPoint={x:pt.x,y:pt.y};
+/* Text editor popup: used both for new text (tap empty plan) and for
+   editing a placed text (tap it, or the floating bar's 編輯文字).
+   Size slider + colour swatches apply live with an on-plan preview;
+   cancelling an edit restores the original text/size/colour. The chosen
+   size and colour are remembered for the next text. */
+let textEditorState=null;
+const TEXT_EDITOR_COLORS=[["#111111","黑"],["#e11d1d","紅"],["#2456e6","藍"],["#0a8a3c","綠"],["#ff6900","橘"],["#8b2fc9","紫"],["#ffffff","白"]];
+(function buildTextEditorColors(){
+  const wrap=$("#textEditorColors");
+  TEXT_EDITOR_COLORS.forEach(([c,label])=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="te-color";b.style.background=c;b.dataset.color=c;
+    b.title=label;b.setAttribute("aria-label","文字顏色 "+label);
+    b.onclick=()=>{
+      if(!textEditorState)return;
+      textEditorState.color=c;
+      textColor=c;saveTextPrefs();syncQuickColorUI();
+      updateTextEditorPreview();
+    };
+    wrap.appendChild(b);
+  });
+})();
+function positionTextEditor(clientX,clientY){
   const stage=$("#stage"),sr=stage.getBoundingClientRect(),ed=$("#textEditor");
   ed.classList.add("show");
-  const w=Math.min(300,sr.width*0.86);
+  const w=Math.min(320,sr.width*0.88),h=ed.offsetHeight||210;
   ed.style.left=clamp(clientX-sr.left,6,Math.max(6,sr.width-w-6))+"px";
-  ed.style.top=clamp(clientY-sr.top+14,6,Math.max(6,sr.height-70))+"px";
-  const input=$("#textEditorInput");input.value="";
+  ed.style.top=clamp(clientY-sr.top+14,6,Math.max(6,sr.height-h-6))+"px";
+}
+function updateTextEditorPreview(){
+  if(!textEditorState)return;
+  const st=textEditorState,input=$("#textEditorInput");
+  $$("#textEditorColors .te-color").forEach(b=>b.classList.toggle("on",b.dataset.color===st.color));
+  $("#textEditorSize").value=st.size;
+  $("#textEditorSizeOut").textContent=st.size;
+  if(st.mode==="edit"&&st.anno){
+    st.anno.text=input.value;
+    st.anno.size=st.size;
+    st.anno.color=st.color;
+  }else{
+    annoDraft={type:"text",x:st.point.x,y:st.point.y,
+      text:input.value||"文字",color:st.color,size:st.size};
+  }
+  redrawAnnotations();
+}
+function openTextEditor(clientX,clientY,pt){
+  selectAnno(null);
+  textEditorState={mode:"new",point:{x:pt.x,y:pt.y},size:brush.textSize,color:textColor};
+  const input=$("#textEditorInput");
+  input.value="";
+  $("#textEditorOk").textContent="加入";
+  $("#textEditorDelete").classList.add("hidden");
+  positionTextEditor(clientX,clientY);
+  updateTextEditorPreview();
   setTimeout(()=>input.focus(),30);
 }
-function closeTextEditor(){$("#textEditor").classList.remove("show");pendingTextPoint=null}
+function openTextEditorForAnno(a){
+  ensureAnnoId(a);
+  selectAnno(a.id);
+  textEditorState={mode:"edit",anno:a,size:a.size||22,color:a.color||"#111111",
+    orig:{text:a.text,size:a.size||22,color:a.color||"#111111"},snap:cloneState()};
+  const input=$("#textEditorInput");
+  input.value=a.text;
+  $("#textEditorOk").textContent="儲存";
+  $("#textEditorDelete").classList.remove("hidden");
+  const rect=doodle.getBoundingClientRect(),L=docLayout(doodle.width,doodle.height);
+  const p=annoPx(a,L);
+  positionTextEditor(rect.left+p.x/doodle.width*rect.width,rect.top+p.y/doodle.height*rect.height);
+  updateTextEditorPreview();
+  setTimeout(()=>{input.focus();input.select()},30);
+}
+function hideTextEditor(){
+  $("#textEditor").classList.remove("show");
+  textEditorState=null;
+  if(annoDraft&&annoDraft.type==="text")annoDraft=null;
+}
+function closeTextEditor(){
+  /* Cancel: an edit in progress reverts to its original values. */
+  const st=textEditorState;
+  if(st&&st.mode==="edit"&&st.anno){
+    st.anno.text=st.orig.text;st.anno.size=st.orig.size;st.anno.color=st.orig.color;
+  }
+  hideTextEditor();
+  redrawAnnotations();
+  if(typeof updateAnnoSelUI==="function")updateAnnoSelUI();
+}
 function confirmTextEditor(){
+  const st=textEditorState;
+  if(!st){hideTextEditor();return}
   const text=$("#textEditorInput").value.trim();
-  if(!text||!pendingTextPoint){closeTextEditor();return}
-  const snap=cloneState();
-  annotations.push({type:"text",x:pendingTextPoint.x,y:pendingTextPoint.y,text,color:brush.color,size:brush.textSize});
-  commitHistory(snap);closeTextEditor();redrawAnnotations();
+  if(!text){toast("先輸入文字");$("#textEditorInput").focus();return}
+  brush.textSize=st.size;textColor=st.color;saveTextPrefs();syncQuickColorUI();
+  if(st.mode==="edit"&&st.anno){
+    const changed=st.anno.text!==st.orig.text||st.size!==st.orig.size||st.color!==st.orig.color;
+    st.anno.text=text;st.anno.size=st.size;st.anno.color=st.color;
+    const id=st.anno.id,snap=st.snap;
+    hideTextEditor();
+    if(changed)commitHistory(snap);
+    selectAnno(id);
+    toast("文字已更新，壓住可拖移");
+  }else{
+    const snap=cloneState();
+    const anno={type:"text",x:st.point.x,y:st.point.y,text,color:st.color,size:st.size};
+    ensureAnnoId(anno);
+    annotations.push(anno);
+    hideTextEditor();
+    commitHistory(snap);
+    selectAnno(anno.id);
+    toast("文字已加入：壓住可拖移，點一下可編輯");
+  }
+  syncTextSizeUI();redrawAnnotations();
 }
 $("#textEditorOk").onclick=confirmTextEditor;
 $("#textEditorCancel").onclick=closeTextEditor;
+$("#textEditorDelete").onclick=()=>{
+  const st=textEditorState;
+  if(!st||st.mode!=="edit"||!st.anno)return;
+  const anno=st.anno,snap=st.snap;
+  annotations=annotations.filter(x=>x!==anno);
+  selectedAnnoId=null;
+  hideTextEditor();
+  commitHistory(snap);
+  updateAnnoSelUI();redrawAnnotations();
+  toast("文字已刪除，可復原");
+};
+$("#textEditorInput").addEventListener("input",updateTextEditorPreview);
+$("#textEditorSize").addEventListener("input",e=>{
+  if(!textEditorState)return;
+  textEditorState.size=clamp(Math.round(+e.target.value),8,120);
+  brush.textSize=textEditorState.size;saveTextPrefs();
+  syncTextSizeUI();
+  updateTextEditorPreview();
+});
 $("#textEditorInput").addEventListener("keydown",e=>{
   if(e.key==="Enter"){e.preventDefault();confirmTextEditor()}
   if(e.key==="Escape"){e.preventDefault();closeTextEditor()}
@@ -2041,6 +2590,14 @@ $("#textEditorInput").addEventListener("keydown",e=>{
    committed and no history entry is created. */
 function cancelInProgressAnnotation(){
   tapPending=null;
+  if(annoDrag){
+    const a=annoDrag.anno;
+    a.x=annoDrag.origX;a.y=annoDrag.origY;
+    if(a.type==="text")a.size=annoDrag.origSize;
+    if(a.type==="door"){a.r=annoDrag.origR;a.ang=annoDrag.origAng;a.sweep=annoDrag.origSweep}
+    annoDrag=null;
+  }
+  doorPlace=null;
   if(symbolDrag){
     symbolDrag.anno.x=symbolDrag.origX;symbolDrag.anno.y=symbolDrag.origY;
     symbolDrag=null;
@@ -2069,6 +2626,7 @@ doodle.addEventListener("pointerdown",e=>{
   if(performance.now()<gestureCooldownUntil)return;
   if(activePointers.size>1)return;
   if(annoPointerId!==null&&e.pointerId!==annoPointerId)return;
+  if(textEditorState){closeTextEditor();return}
   annoPointerId=e.pointerId;
   e.preventDefault();
   try{doodle.setPointerCapture(e.pointerId)}catch(err){}
@@ -2101,8 +2659,57 @@ doodle.addEventListener("pointerdown",e=>{
     selectSignature(null);redrawAnnotations();return;
   }
   if(annoTool==="text"){
+    /* Corner handle of the selected text resizes it; pressing a placed
+       text grabs it for dragging (a plain tap opens the editor instead
+       of adding another text); empty plan starts a new text. */
+    if(annoHandleAt(e)==="resize"){
+      const a=selectedAnno(),L=docLayout(doodle.width,doodle.height),c=annoPx(a,L);
+      annoDrag={anno:a,pointerId:e.pointerId,mode:"text-resize",
+        origX:a.x,origY:a.y,origSize:a.size||22,
+        startDist:Math.max(10,Math.hypot(pt.px-c.x,pt.py-c.y)),
+        startClientX:e.clientX,startClientY:e.clientY,moved:false,snap:cloneState()};
+      doodle.style.cursor="nwse-resize";redrawAnnotations();return;
+    }
+    const hit=textAtPoint(e);
+    if(hit){
+      ensureAnnoId(hit);selectAnno(hit.id);
+      annoDrag={anno:hit,pointerId:e.pointerId,mode:"move",
+        origX:hit.x,origY:hit.y,origSize:hit.size||22,
+        offX:pt.x-hit.x,offY:pt.y-hit.y,
+        startClientX:e.clientX,startClientY:e.clientY,moved:false,snap:cloneState()};
+      doodle.style.cursor="grabbing";redrawAnnotations();return;
+    }
+    selectAnno(null);
     tapPending={pointerId:e.pointerId,tool:"text",x:pt.x,y:pt.y,clientX:e.clientX,clientY:e.clientY};
     return;
+  }
+  if(annoTool==="door"){
+    /* Handles of the selected door resize/rotate it; pressing a placed
+       door drags it; otherwise press-and-drag from the hinge places a
+       new 90° arc sized and aimed by the drag. */
+    const handle=annoHandleAt(e);
+    if(handle==="a"||handle==="b"){
+      const a=selectedAnno();
+      annoDrag={anno:a,pointerId:e.pointerId,mode:"door-handle",handle,
+        origX:a.x,origY:a.y,origR:a.r,origAng:a.ang||0,origSweep:a.sweep<0?-1:1,
+        startClientX:e.clientX,startClientY:e.clientY,moved:false,snap:cloneState()};
+      doodle.style.cursor="grabbing";redrawAnnotations();return;
+    }
+    const hit=doorAtPoint(e,true);
+    if(hit){
+      ensureAnnoId(hit);selectAnno(hit.id);
+      annoDrag={anno:hit,pointerId:e.pointerId,mode:"move",
+        origX:hit.x,origY:hit.y,origR:hit.r,origAng:hit.ang||0,origSweep:hit.sweep<0?-1:1,
+        offX:pt.x-hit.x,offY:pt.y-hit.y,
+        startClientX:e.clientX,startClientY:e.clientY,moved:false,snap:cloneState()};
+      doodle.style.cursor="grabbing";redrawAnnotations();return;
+    }
+    selectAnno(null);
+    annoSnap=cloneState();
+    annoDraft={type:"door",x:pt.x,y:pt.y,r:doorDefaults.r,ang:doorDefaults.ang,
+      sweep:doorDefaults.sweep,color:brush.color,size:brush.size,alpha:brush.alpha};
+    doorPlace={pointerId:e.pointerId,startPx:pt.px,startPy:pt.py};
+    redrawAnnotations();return;
   }
   if(annoTool==="number"){
     const hit=symbolAtPoint(e);
@@ -2157,6 +2764,46 @@ doodle.addEventListener("pointermove",e=>{
     symbolDrag.anno.x=clamp(pt.x-symbolDrag.offX,-m.left,1+m.right);
     symbolDrag.anno.y=clamp(pt.y-symbolDrag.offY,-m.top,1+m.bottom);
     if(Math.hypot(e.clientX-symbolDrag.startClientX,e.clientY-symbolDrag.startClientY)>3)symbolDrag.moved=true;
+    redrawAnnotations();return;
+  }
+  if(annoDrag&&annoDrag.pointerId===e.pointerId){
+    const pt=docPoint(e),a=annoDrag.anno;
+    const L=docLayout(doodle.width,doodle.height);
+    if(annoDrag.mode==="move"){
+      const m=edit.margin||{top:0,right:0,bottom:0,left:0};
+      a.x=clamp(pt.x-annoDrag.offX,-m.left,1+m.right);
+      a.y=clamp(pt.y-annoDrag.offY,-m.top,1+m.bottom);
+      if(Math.hypot(e.clientX-annoDrag.startClientX,e.clientY-annoDrag.startClientY)>4)annoDrag.moved=true;
+    }else if(annoDrag.mode==="text-resize"){
+      const c=annoPx(a,L);
+      const dist=Math.hypot(pt.px-c.x,pt.py-c.y);
+      a.size=clamp(Math.round(annoDrag.origSize*dist/annoDrag.startDist),8,140);
+      brush.textSize=clamp(a.size,8,120);saveTextPrefs();syncTextSizeUI();
+      if(a.size!==annoDrag.origSize)annoDrag.moved=true;
+    }else if(annoDrag.mode==="door-handle"){
+      const H=annoPx(a,L);
+      const dx=pt.px-H.x,dy=pt.py-H.y;
+      a.r=clamp(Math.hypot(dx,dy)/annoRef(L),0.025,0.6);
+      /* Snap direction to 15° steps so axis-aligned doors are exact,
+         while still allowing angled walls. */
+      const step=Math.PI/12;
+      const snapped=Math.round(Math.atan2(dy,dx)/step)*step;
+      if(annoDrag.handle==="a")a.ang=snapped;
+      else a.ang=snapped-(a.sweep<0?-1:1)*Math.PI/2;
+      if(Math.abs(a.r-annoDrag.origR)>0.001||Math.abs(a.ang-annoDrag.origAng)>0.001)annoDrag.moved=true;
+      updateAnnoSelUI();
+    }
+    redrawAnnotations();return;
+  }
+  if(doorPlace&&doorPlace.pointerId===e.pointerId&&annoDraft&&annoDraft.type==="door"){
+    const pt=docPoint(e),L=docLayout(doodle.width,doodle.height);
+    const dx=pt.px-doorPlace.startPx,dy=pt.py-doorPlace.startPy;
+    if(Math.hypot(dx,dy)>8){
+      const q=(dy>=0?"S":"N")+(dx>=0?"E":"W");
+      const def=DOOR_QUADS[q];
+      annoDraft.ang=def.ang;annoDraft.sweep=def.sweep;
+      annoDraft.r=clamp(Math.max(Math.abs(dx),Math.abs(dy))/annoRef(L),0.025,0.6);
+    }
     redrawAnnotations();return;
   }
   if(tapPending&&tapPending.pointerId===e.pointerId){
@@ -2223,6 +2870,40 @@ function finishAnnotation(e){
     }
     redrawAnnotations();return;
   }
+  if(annoDrag&&(!e||annoDrag.pointerId===e.pointerId)){
+    const drag=annoDrag;annoDrag=null;
+    doodle.style.cursor=annoTool==="text"?"text":"crosshair";
+    if(!e||e.type==="pointercancel"){
+      const a=drag.anno;
+      a.x=drag.origX;a.y=drag.origY;
+      if(a.type==="text")a.size=drag.origSize;
+      if(a.type==="door"){a.r=drag.origR;a.ang=drag.origAng;a.sweep=drag.origSweep}
+      redrawAnnotations();return;
+    }
+    if(drag.moved){
+      commitHistory(drag.snap);
+      if(drag.anno.type==="door")rememberDoor(drag.anno);
+      updateAnnoSelUI();redrawAnnotations();return;
+    }
+    /* Plain tap on a placed text opens its editor; a plain tap on a
+       door just keeps it selected (direction bar is already shown). */
+    redrawAnnotations();
+    if(drag.mode==="move"&&drag.anno.type==="text")openTextEditorForAnno(drag.anno);
+    return;
+  }
+  if(doorPlace&&(!e||doorPlace.pointerId===e.pointerId)){
+    doorPlace=null;
+    const draft=annoDraft,snap=annoSnap;
+    annoDraft=null;annoSnap=null;
+    if(!e||e.type==="pointercancel"||!draft||draft.type!=="door"){redrawAnnotations();return}
+    ensureAnnoId(draft);
+    annotations.push(draft);
+    commitHistory(snap);
+    rememberDoor(draft);
+    selectAnno(draft.id);
+    toast("門弧已放置：壓住可拖移，拖把手調大小/方向，上方按鈕切換開門象限");
+    redrawAnnotations();return;
+  }
   if(wasTap){
     tapPending=null;
     if(e&&e.type==="pointercancel"){annoDraft=null;annoSnap=null;redrawAnnotations();return}
@@ -2238,7 +2919,9 @@ function finishAnnotation(e){
   if(erasing){
     erasing=false;
     if(erasedAny)commitHistory(eraseSnap);
-    eraseSnap=null;erasedAny=false;return;
+    eraseSnap=null;erasedAny=false;
+    if(selectedAnnoId&&!selectedAnno())selectedAnnoId=null;
+    updateAnnoSelUI();redrawAnnotations();return;
   }
   if(!annoDraft)return;
   const draft=annoDraft,snap=annoSnap;
@@ -2282,6 +2965,7 @@ function signatures(){return annotations.filter(a=>a.type==="signature")}
 function selectedSignature(){return annotations.find(a=>a.type==="signature"&&a.id===selectedSignatureId)||null}
 function selectSignature(id){
   selectedSignatureId=id;
+  if(id){selectedAnnoId=null;if(typeof updateAnnoSelUI==="function")updateAnnoSelUI()}
   if(id){selectedOverlay=null;drawOverlays()}
   updateSignatureUI();
 }
@@ -2576,7 +3260,7 @@ function pinchBaseline(){
   };
 }
 stageEl.addEventListener("pointerdown",e=>{
-  if(e.target.closest&&e.target.closest(".text-editor"))return;
+  if(e.target.closest&&e.target.closest(".text-editor,.anno-sel-bar"))return;
   activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(activePointers.size>=2){
     if(!pinchActive){
@@ -2949,6 +3633,8 @@ $$("#fsTools .fs-tool").forEach(b=>b.onclick=()=>{
   if(b.dataset.fstool==="signature"){if(currentTool!=="annotate")activateTool("annotate","signature");else setAnnoTool("signature");openSignaturePad();return}
   if(currentTool!=="annotate")activateTool("annotate",b.dataset.fstool);
   else setAnnoTool(b.dataset.fstool);
+  if(b.dataset.fstool==="door")toast("門弧：按住門鉸鏈位置往外拉，決定大小與開門方向，放開放置");
+  if(b.dataset.fstool==="text")toast("文字：點圖面輸入；壓住已放文字可拖移，點一下可編輯");
 });
 (function buildFsColors(){
   const wrap=$("#fsColors");
@@ -2999,6 +3685,8 @@ function resetEditState(announce=true,clearHistory=false){
   edit.margin={top:0,right:0,bottom:0,left:0};
   overlays=[];selectedOverlay=null;
   annotations=[];annoCounter=1;annoDraft=null;
+  selectedAnnoId=null;annoDrag=null;doorPlace=null;
+  if(typeof hideTextEditor==="function")hideTextEditor();
   if(clearHistory){history=[];redoStack=[]}
   fitView();drawOverlays();redrawAnnotations();updateUndoUI();
   $$("#cropChips .chip").forEach((c,i)=>c.classList.toggle("on",i===0));
@@ -3021,6 +3709,7 @@ addEventListener("keydown",e=>{
   }
   if((e.key==="Delete"||e.key==="Backspace")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
     if(selectedOverlay)deleteSelected();
+    else if(selectedAnno())deleteSelectedAnno();
     else if(typeof selectedSignatureId!=="undefined"&&selectedSignatureId)deleteSelectedSignature();
   }
 });
@@ -3058,7 +3747,7 @@ function refreshExport(){
   $("#exportPreview").src=exportCanvas.toDataURL("image/png");
   $("#exportMeta").textContent=`${mode==="edit"?"圖面標註":"拼圖"} · ${exportCanvas.width} × ${exportCanvas.height} px · ${exportFmt.toUpperCase()}`;
 }
-$("#exportBtn").onclick=()=>{savePdfAnnotation();$("#exportAllPdfBtn").classList.toggle("hidden",!pdfState.doc);refreshExport();$("#exportModal").classList.add("show")};
+$("#exportBtn").onclick=()=>{if(typeof closeTextEditor==="function")closeTextEditor();savePdfAnnotation();$("#exportAllPdfBtn").classList.toggle("hidden",!pdfState.doc);refreshExport();$("#exportModal").classList.add("show")};
 $("#closeExport").onclick=()=>$("#exportModal").classList.remove("show");
 $("#exportModal").addEventListener("click",e=>{if(e.target.id==="exportModal")e.target.classList.remove("show")});
 $$("#formatSeg button").forEach(b=>b.onclick=()=>{exportFmt=b.dataset.fmt;$$("#formatSeg button").forEach(x=>x.classList.toggle("on",x===b));refreshExport()});
