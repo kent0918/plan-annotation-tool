@@ -219,32 +219,21 @@ body.fs-mode .anno-sel-bar{top:calc(62px + env(safe-area-inset-top,0px))}
 .door-dir-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .door-dir-grid button{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:9px 2px;font-weight:800;font-size:12.5px;min-height:44px}
 .door-dir-grid button.on{border-color:#e11d1d;color:#e11d1d;background:rgba(225,29,29,.07)}
-/* furniture / equipment plan symbols */
-.furniture-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.furniture-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px 7px;background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;font-size:12px;font-weight:700;color:var(--muted);min-height:66px}
-.furniture-btn svg{height:36px;width:auto;max-width:58px;color:var(--furniture-color,#263238);filter:drop-shadow(0 0 1px rgba(0,0,0,.4))}
-.furniture-btn.on{border-color:#e11d1d;color:#e11d1d;background:rgba(225,29,29,.07)}
-.furniture-actions{display:flex;gap:8px;margin-top:8px}
-.furniture-actions button{flex:1;background:var(--chip);border-radius:13px;padding:10px 4px;font-weight:800;font-size:13px;min-height:44px}
-.furniture-actions button:active{transform:scale(.97)}
-.fs-furniture-bar{display:none;border-top:1px solid rgba(255,255,255,.12);padding-top:8px}
-/* In furniture mode the panel-symbol row is irrelevant; hiding it gives
-   the plan more height on phones. */
-.fs-toolbar.furniture-active .fs-symbols,.fs-toolbar.furniture-active .fs-symbol-size{display:none}
-.fs-furniture-bar.show{display:block}
-.fs-furniture-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
-.fs-furniture-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 1px;border-radius:11px;background:rgba(255,255,255,.07);color:#e8e8ee;font-size:10.5px;font-weight:700;min-height:46px;border:1.5px solid transparent}
-.fs-furniture-btn svg{height:24px;width:auto;max-width:42px;color:#fff}
-.fs-furniture-btn svg [fill="#ffffff"]{fill:rgba(255,255,255,.10)}
-.fs-furniture-btn.on{border-color:#ff5a5a;background:rgba(225,29,29,.28);color:#fff}
-.fs-furniture-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:7px}
-.fs-furniture-row .fs-brush input[type=range]{width:96px}
-@media(max-width:760px){
- .fs-furniture-btn{min-height:42px;font-size:10px}
- .fs-furniture-btn svg{height:20px}
- .fs-furniture-row{gap:7px}
- .fs-furniture-row .fs-brush input[type=range]{width:64px}
-}
+/* continuous polyline (point-to-point) floating controls */
+.poly-bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:67;display:none;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 16px);background:rgba(26,26,31,.94);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:7px 9px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.poly-bar.show{display:flex}
+.poly-bar .poly-label{font-size:12.5px;font-weight:900;padding:0 4px;white-space:nowrap}
+.poly-bar button{background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:0 11px;min-height:40px;font-weight:800;font-size:13px;white-space:nowrap;touch-action:manipulation}
+.poly-bar button:active{transform:scale(.96)}
+.poly-bar button.poly-done{background:#e11d1d}
+.poly-bar button:disabled{opacity:.38}
+body.fs-mode .poly-bar{top:calc(62px + env(safe-area-inset-top,0px))}
+.anno-tool.img-tool{border-color:rgba(0,150,90,.55);color:#067a3d;background:rgba(0,166,81,.07)}
+.fs-tool.img-tool{background:rgba(0,166,81,.22);color:#7fe3b2;font-weight:900}
+.fs-tool.img-tool.on{background:#e11d1d;color:#fff}
+.stage-bar button.insert-img-btn{background:rgba(0,166,81,.16);color:#7fe3b2;font-weight:900;min-height:44px;padding:8px 13px;border:1.5px solid rgba(0,200,110,.6);touch-action:manipulation}
+.stage-bar button.insert-img-btn:hover{background:rgba(0,166,81,.34);color:#fff}
+.stage-bar button.insert-img-btn:active{transform:scale(.96)}
 
 /* signature */
 .stage-bar{gap:6px;padding:9px 10px}
@@ -351,7 +340,7 @@ body.fs-mode .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 #fsZoomLabel{font-size:12.5px;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 .fs-body{display:flex;flex-direction:column;gap:8px}
 body.fs-tools-collapsed .fs-body{display:none}
-.fs-tools{display:grid;grid-template-columns:repeat(14,1fr);gap:6px}
+.fs-tools{display:grid;grid-template-columns:repeat(15,1fr);gap:6px}
 .fs-tool{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:12px;background:rgba(255,255,255,.07);color:#e8e8ee;font-size:11.5px;font-weight:700;min-height:50px}
 .fs-tool svg{width:20px;height:20px}
 .fs-tool:hover{background:rgba(255,255,255,.15)}
@@ -377,9 +366,9 @@ body.fs-tools-collapsed .fs-body{display:none}
  .fs-head .fs-exit{padding:0 8px;font-size:12.5px;min-height:40px}
  #fsZoomIn,#fsZoomOut{width:28px;padding:0;flex:none}
  .fs-body{gap:6px}
- .fs-tools{grid-template-columns:repeat(7,1fr);gap:5px}
- .fs-tool{min-height:42px;font-size:11px;padding:5px 1px}
- .fs-tool svg{width:18px;height:18px}
+ .fs-tools{grid-template-columns:repeat(8,1fr);gap:5px}
+ .fs-tool{min-height:42px;font-size:10px;padding:5px 0}
+ .fs-tool svg{width:17px;height:17px}
  .fs-row{gap:8px}
  .fs-colors{gap:4px}
  .fs-color{width:26px;height:26px;min-height:26px;font-size:10px}
@@ -572,11 +561,18 @@ body.fs-tools-collapsed .fs-body{display:none}
         <button type="button" data-doorquad="SW" title="門弧開向左下">↙ 左下</button>
         <button type="button" data-doorquad="SE" title="門弧開向右下">↘ 右下</button>
         <button type="button" data-doorflip title="左右手翻向">⇄ 翻向</button>
-        <button type="button" data-furniture-action="rotate" title="家具圖案旋轉 90°">⟳ 旋轉 90°</button>
-        <button type="button" data-furniture-action="flip" title="家具圖案左右翻向">⇄ 翻向</button>
+        <button type="button" data-image-action="rotate90" title="插入圖片旋轉 90°">⟳ 旋轉 90°</button>
+        <button type="button" data-image-action="rotL" title="插入圖片逆時針微調 5°">↺ 5°</button>
+        <button type="button" data-image-action="rotR" title="插入圖片順時針微調 5°">↻ 5°</button>
         <button type="button" id="annoSelEdit">✎ 編輯文字</button>
         <button type="button" class="sel-delete" id="annoSelDelete">刪除</button>
         <button type="button" id="annoSelDone">完成</button>
+      </div>
+      <div class="poly-bar" id="polyBar" aria-label="連續直線操作">
+        <span class="poly-label" id="polyLabel">連續直線</span>
+        <button type="button" id="polyUndoPoint">↩ 退回上一點</button>
+        <button type="button" id="polyFinish" class="poly-done">✓ 完成</button>
+        <button type="button" id="polyCancel">取消</button>
       </div>
     </div>
     <div class="pdf-bar hidden" id="pdfBar">
@@ -598,6 +594,7 @@ body.fs-tools-collapsed .fs-body{display:none}
       <button type="button" id="rotateLeftBtn" class="rotate-btn" title="圖面向左轉 90°（標註一起轉）" aria-label="圖面向左轉 90 度">↺ 向左轉 90°</button>
       <button type="button" id="rotateRightBtn" class="rotate-btn" title="圖面向右轉 90°（標註一起轉）" aria-label="圖面向右轉 90 度">↻ 向右轉 90°</button>
       <button type="button" id="sigBtn" class="sig-enter-btn" title="開啟簽名板，簽完放到圖面上拖移">✍ 簽名</button>
+      <button type="button" id="insertImageBtn" class="insert-img-btn" title="插入原有底稿圖片（logo／簽名圖片），放到圖面上拖移">🖼 插入圖片</button>
       <button id="openBtn">開啟圖片 / PDF</button>
       <button type="button" id="fullscreenBtn" class="fs-enter-btn" title="全螢幕編輯（快捷鍵 F）">⛶ 全螢幕編輯</button>
       <button id="compareBtn">按住看原圖</button>
@@ -630,8 +627,9 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button class="fs-tool" data-fstool="number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M10 9.5 12 8v8" stroke-linecap="round"/></svg>符號</button>
           <button class="fs-tool" data-fstool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
           <button class="fs-tool" data-fstool="door" title="90° 門弧：標示門的開啟方向與位置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V5"/><path d="M5 5a15 15 0 0 1 15 15"/><path d="M5 20h15" opacity=".45"/><circle cx="5" cy="20" r="1.5" fill="currentColor" stroke="none"/></svg>門弧</button>
-          <button class="fs-tool" data-fstool="furniture" title="家具/設備標識：L 型辦公桌、椅子、機櫃等"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 4h16v6H11v10H4Z"/><path d="M7 14h2.5M14.5 7h3"/></svg>家具</button>
+          <button class="fs-tool" data-fstool="polyline" title="連續直線：依序點轉角點，點對點連成直線（可畫 L 型辦公桌）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 9 10l5 4 6-10"/><circle cx="4" cy="20" r="1.6" fill="currentColor" stroke="none"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><circle cx="14" cy="14" r="1.6" fill="currentColor" stroke="none"/><circle cx="20" cy="4" r="1.6" fill="currentColor" stroke="none"/></svg>連續直線</button>
           <button class="fs-tool sig-tool" data-fstool="signature" title="開啟簽名板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 17.5c3-6 5-9 6.5-9 1.2 0 .8 3.4-.4 5.6-.9 1.7-2.3 3-3.6 3.4 2.8.3 6.2-.6 8.5-2.5"/><path d="M3 21h18"/></svg>簽名</button>
+          <button class="fs-tool img-tool" data-fstool="image" title="插入原有底稿圖片（logo／簽名圖片）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>插入圖片</button>
           <button class="fs-tool" data-fstool="eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l3.9 3.9a2 2 0 0 1 0 2.8L11 20"/><path d="M7 20h13"/></svg>橡皮擦</button>
         </div>
         <div class="fs-row">
@@ -645,15 +643,6 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button class="fs-mini hidden" id="fsPdfPrev">‹ 上一頁</button>
           <span id="fsPdfInfo" class="fs-pdf-info hidden"></span>
           <button class="fs-mini hidden" id="fsPdfNext">下一頁 ›</button>
-        </div>
-        <div class="fs-furniture-bar" id="fsFurnitureBar" aria-label="家具/設備標識">
-          <div class="fs-furniture-grid" id="fsFurnitureGrid"></div>
-          <div class="fs-furniture-row">
-            <label class="fs-brush">家具大小 <input type="range" id="fsFurnitureSize" min="20" max="350" step="5" value="100" aria-label="全螢幕家具大小"><output id="fsFurnitureSizeOut">100%</output></label>
-            <button type="button" class="fs-mini" data-furniture-action="rotate">⟳ 旋轉 90°</button>
-            <button type="button" class="fs-mini" data-furniture-action="flip">⇄ 翻向</button>
-            <span style="font-size:12px;opacity:.8">選圖案後點圖面放置，壓住已放圖案可拖移</span>
-          </div>
         </div>
       </div>
     </div>
@@ -743,8 +732,9 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button class="anno-tool" data-atool="number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M10 9.5 12 8v8" stroke-linecap="round"/></svg>符號</button>
           <button class="anno-tool" data-atool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
           <button class="anno-tool" data-atool="door" title="90° 門弧：標示門的開啟方向與位置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V5"/><path d="M5 5a15 15 0 0 1 15 15"/><path d="M5 20h15" opacity=".45"/><circle cx="5" cy="20" r="1.5" fill="currentColor" stroke="none"/></svg>門弧</button>
-          <button class="anno-tool" data-atool="furniture" title="家具/設備標識：L 型辦公桌、椅子、機櫃等"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 4h16v6H11v10H4Z"/><path d="M7 14h2.5M14.5 7h3"/></svg>家具</button>
+          <button class="anno-tool" data-atool="polyline" title="連續直線：依序點轉角點，點對點連成直線（可畫 L 型辦公桌）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 9 10l5 4 6-10"/><circle cx="4" cy="20" r="1.6" fill="currentColor" stroke="none"/><circle cx="9" cy="10" r="1.6" fill="currentColor" stroke="none"/><circle cx="14" cy="14" r="1.6" fill="currentColor" stroke="none"/><circle cx="20" cy="4" r="1.6" fill="currentColor" stroke="none"/></svg>連續直線</button>
           <button class="anno-tool sig-tool" data-atool="signature" title="開啟簽名板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 17.5c3-6 5-9 6.5-9 1.2 0 .8 3.4-.4 5.6-.9 1.7-2.3 3-3.6 3.4 2.8.3 6.2-.6 8.5-2.5"/><path d="M3 21h18"/></svg>簽名</button>
+          <button class="anno-tool img-tool" data-atool="image" title="插入原有底稿圖片（logo／簽名圖片）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>插入圖片</button>
           <button class="anno-tool" data-atool="eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l3.9 3.9a2 2 0 0 1 0 2.8L11 20"/><path d="M7 20h13"/></svg>橡皮擦</button>
         </div>
         <h3>快速顏色</h3>
@@ -780,17 +770,21 @@ body.fs-tools-collapsed .fs-body{display:none}
         <p class="hint" style="margin-top:0">符號太遮住房間格局時往左調小（最小 25%）；調整時，已放置的符號會即時一起縮放。符號位置稍偏時，選符號工具後壓住已放置的符號拖動，就能移到正確位置（不會新增符號）。</p>
         <div class="symbol-grid" id="symbolGrid"></div>
         <div class="symbol-total" id="symbolTotal"></div>
-        <h3>家具 / 設備標識（選好後點圖面放置）</h3>
-        <div class="slider-row"><label>家具大小</label><input type="range" id="furnitureSize" min="20" max="350" step="5" value="100" aria-label="家具圖案大小"><output id="furnitureSizeOut">100%</output></div>
-        <div class="furniture-grid" id="furnitureGrid"></div>
-        <div class="furniture-actions">
-          <button type="button" data-furniture-action="rotate">⟳ 旋轉 90°</button>
-          <button type="button" data-furniture-action="flip">⇄ 左右翻向</button>
+        <h3>連續直線（點對點）</h3>
+        <p class="hint" style="margin-top:0">選「連續直線」後，在圖面上依序點每個轉角點，點與點之間會即時連成直線並預覽下一段，很適合自己點出 L 型辦公桌、牆面或櫃體輪廓。接近水平或垂直時會自動吸附成正水平／正垂直（上方會顯示吸附提示），點回起點附近可閉合。畫完按圖面上方的「✓ 完成」或雙擊結束，「↩ 退回上一點」可修正上一點，「取消」放棄目前這條；可連續畫多條，顏色跟隨快速顏色、粗細跟隨筆粗。完成後整條線壓住可拖移位置，上方按鈕可刪除，也可用橡皮擦擦掉。</p>
+        <h3>插入圖片（logo／簽名圖片）</h3>
+        <button class="primary-btn" id="addImageBtn" style="margin-top:0">🖼 插入圖片（從裝置選圖）</button>
+        <div class="symbol-total" id="imageCount">尚未插入圖片</div>
+        <div id="imageEditBox" class="hidden">
+          <div class="slider-row"><label>圖片大小</label><input type="range" id="imageSize" min="5" max="100" step="1" value="32" aria-label="所選插入圖片大小"><output id="imageSizeOut">32%</output></div>
+          <div class="slider-row"><label>旋轉角度</label><input type="range" id="imageRot" min="-180" max="180" step="1" value="0" aria-label="所選插入圖片旋轉角度"><output id="imageRotOut">0°</output></div>
+          <div class="anno-actions">
+            <button type="button" data-image-action="rotate90">⟳ 旋轉 90°</button>
+            <button type="button" id="deleteImageBtn" class="danger">刪除所選圖片</button>
+          </div>
         </div>
-        <div id="furnitureEditBox" class="hidden">
-          <button class="ghost-btn danger" id="deleteFurnitureBtn">刪除所選家具圖案</button>
-        </div>
-        <p class="hint">先選圖案（L 型辦公桌在第一個），再點圖面放置，可連續放多個。壓住已放圖案可拖移到正確位置，拖右下角橘色圓點或用大小滑桿調整大小；「旋轉 90°」可轉四個方向，「左右翻向」可換 L 角朝向。顏色跟隨上方快速顏色（預設深色線條），選取已放圖案後點顏色即可改色。</p>
+        <button class="ghost-btn" id="imageMoveBtn">移動 / 調整已插入的圖片</button>
+        <p class="hint">把原有底稿的 logo 或簽名圖片插入圖面（PNG／JPG 等，透明 PNG 會保留透明背景，不會被壓糊）。插入後圖片會放到圖面中央，壓住可拖移位置，拖右下角橘色圓點可調整大小（保持比例），拖上方圓點或用上方滑桿可微調旋轉角度，上方按鈕可旋轉 90°，點右上角 ✕ 可刪除；可插入多張（例如 logo 一張、簽名一張）。圖面轉向時圖片會跟著一起轉，匯出圖片／PDF 也會包含插入的圖片。</p>
         <h3>單位簽名</h3>
         <button class="primary-btn" id="addSignatureBtn" style="margin-top:0">✍ 新增簽名（開啟簽名板）</button>
         <div class="symbol-total" id="signatureCount">尚未放置簽名</div>
@@ -815,7 +809,7 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button id="annoRedo">↪ 重做</button>
           <button id="clearDoodle" class="danger">清除標註</button>
         </div>
-        <p class="hint">圖面方向不對時，點圖面下方「↺ 向左轉 90°／↻ 向右轉 90°」轉向，已放置的符號、線條與文字會一起轉、位置不跑掉。放大看局部：滾輪或雙指捏合縮放，選「移動」拖曳圖面。雙指捏合只會放大縮小與移動圖面，不會誤放符號或畫到筆畫；放開雙指後，再用單指點圖面放置即可。文字工具點一下圖面位置即可輸入，壓住已放文字可拖移、點一下可改大小與內容；門弧工具按住門鉸鏈位置往外拉，放開即放置 90° 開門弧線，可再拖把手調大小與方向；家具工具可放置 L 型辦公桌、椅子、機櫃等標識，壓住可拖移、拖角落把手改大小，上方按鈕可旋轉 90° 與翻向；符號只有上面固定 6 種，先選符號再點圖面放置，右邊數字是該符號已放置的數量。所有標註都能復原。點圖面下方「⛶ 全螢幕編輯」可讓圖面填滿螢幕，工具列會浮在下方並可收合。</p>
+        <p class="hint">圖面方向不對時，點圖面下方「↺ 向左轉 90°／↻ 向右轉 90°」轉向，已放置的符號、線條與文字會一起轉、位置不跑掉。放大看局部：滾輪或雙指捏合縮放，選「移動」拖曳圖面。雙指捏合只會放大縮小與移動圖面，不會誤放符號或畫到筆畫；放開雙指後，再用單指點圖面放置即可。文字工具點一下圖面位置即可輸入，壓住已放文字可拖移、點一下可改大小與內容；門弧工具按住門鉸鏈位置往外拉，放開即放置 90° 開門弧線，可再拖把手調大小與方向；連續直線工具依序點轉角點即可點對點連成直線（接近水平／垂直會自動吸附），按「✓ 完成」或雙擊結束，適合自己畫 L 型辦公桌與牆面輪廓；「插入圖片」可把 logo 或簽名圖片放上圖面，壓住可拖移、拖角落把手改大小、可旋轉與刪除；符號只有上面固定 6 種，先選符號再點圖面放置，右邊數字是該符號已放置的數量。所有標註都能復原。點圖面下方「⛶ 全螢幕編輯」可讓圖面填滿螢幕，工具列會浮在下方並可收合。</p>
       </div>
       <!-- frame -->
       <div class="pane" data-pane="frame">
@@ -886,6 +880,7 @@ body.fs-tools-collapsed .fs-body{display:none}
 
 <input type="file" id="fileInput" accept="image/*,application/pdf,.pdf" class="hidden">
 <input type="file" id="multiFileInput" accept="image/*,application/pdf,.pdf" multiple class="hidden">
+<input type="file" id="insertImageInput" accept="image/*" multiple class="hidden">
 <div class="drop-veil" id="dropVeil">放開以開啟圖片或 PDF</div>
 <div class="toast" id="toast"></div>
 
@@ -1051,10 +1046,10 @@ function symbolRadius(L){return annoRef(L)*SYMBOL_BASE_R*symbolScale/100}
 function saveSymbolScale(){
   try{localStorage.setItem(SYMBOL_SIZE_KEY,String(symbolScale))}catch(err){}
 }
-/* ---------- furniture / equipment plan symbols ----------
+/* ---------- legacy furniture / equipment plan symbols ----------
    Vector line symbols in architectural plan style, drawn from primitive
-   lists so the canvas rendering (screen + export) and the picker-button
-   SVG previews always match. Coordinates are in width units: x in
+   lists so canvas rendering (screen + export) always matches.
+   Coordinates are in width units: x in
    [-0.5, 0.5], y in [-0.5/aspect, 0.5/aspect]. `baseW` is the placed
    width as a fraction of annoRef() at 100% size, sized so an office desk
    sits at a believable proportion of a room layout. A placed item stores
@@ -1148,25 +1143,9 @@ const FURNITURE=[
    {t:"rect",x:-.31,y:-.31,w:.62,h:.62,fill:"none",stroke:"bg",thin:1}]},
 ];
 function furnitureDef(id){return FURNITURE.find(x=>x.id===id)||FURNITURE[0]}
-const FURNITURE_KEY="plan-furniture-v1";
-let furnitureDefaults={kind:"ldesk",scale:100,color:"#263238",rot:0,flip:1};
-try{
-  const fd=JSON.parse(localStorage.getItem(FURNITURE_KEY)||"null");
-  if(fd){
-    furnitureDefaults={
-      kind:FURNITURE.some(x=>x.id===fd.kind)?fd.kind:"ldesk",
-      scale:clamp(Math.round((+fd.scale||100)/5)*5,20,350),
-      color:/^#[0-9a-f]{6}$/i.test(fd.color||"")?fd.color:"#263238",
-      rot:[0,90,180,270].includes(fd.rot)?fd.rot:0,
-      flip:fd.flip<0?-1:1,
-    };
-  }
-}catch(err){}
-function saveFurnitureDefaults(){
-  try{localStorage.setItem(FURNITURE_KEY,JSON.stringify(furnitureDefaults))}catch(err){}
-  document.documentElement.style.setProperty("--furniture-color",furnitureDefaults.color);
-}
-document.documentElement.style.setProperty("--furniture-color",furnitureDefaults.color);
+/* (The furniture picker tool was removed at the user's request; the
+   definitions above stay only so furniture already placed on an old
+   plan still renders, rotates, erases and exports correctly.) */
 /* Annotation text size/colour and door-arc defaults are remembered, like
    the symbol size. Text defaults to a moderate size in near-black so it
    reads clearly on a white plan; the size range covers small notes (8)
@@ -1202,12 +1181,21 @@ function saveDoorDefaults(){
 /* Selected text / door annotation (signatures keep their own selection),
    plus the in-progress drag / door-placement gesture state. */
 let selectedAnnoId=null,annoIdSeq=0,annoDrag=null,doorPlace=null;
+/* Continuous polyline (點對點連續直線) in progress: points already tapped,
+   the live hover/preview point, and the history snapshot taken before
+   the first point. Inserted images (logo / signature pictures) keep
+   their bitmap in this registry keyed by imgId, so history snapshots
+   and per-PDF-page storage only carry the small annotation record. */
+let polyState=null,polyTap=null,lastPolyTapAt=0,lastPolyTapPos=null;
+const insertedImages=new Map();
+let imageSeq=0;
+function normRot180(v){return ((v+180)%360+360)%360-180}
 function ensureAnnoId(a){
   if(a&&!a.id)a.id="a"+Date.now().toString(36)+(++annoIdSeq);
   return a?a.id:null;
 }
 function selectedAnno(){
-  return annotations.find(a=>a.id&&a.id===selectedAnnoId&&(a.type==="text"||a.type==="door"||a.type==="furniture"))||null;
+  return annotations.find(a=>a.id&&a.id===selectedAnnoId&&(a.type==="text"||a.type==="door"||a.type==="polyline"||a.type==="image"))||null;
 }
 let history=[], redoStack=[];
 const view={zoom:1,panX:0,panY:0};
@@ -1222,7 +1210,7 @@ const GESTURE_COOLDOWN_MS=300;
 
 function cloneState(){
   return JSON.parse(JSON.stringify({
-    annotations,overlays,counter:annoCounter,symbolScale,textSize:brush.textSize,textColor,doorDefaults:{...doorDefaults},furnitureDefaults:{...furnitureDefaults},
+    annotations,overlays,counter:annoCounter,symbolScale,textSize:brush.textSize,textColor,doorDefaults:{...doorDefaults},
     edit:{filter:edit.filter,strength:edit.strength,adj:edit.adj,crop:edit.crop,rotation:edit.rotation,flipX:edit.flipX,flipY:edit.flipY,tilt:edit.tilt,frame:edit.frame,radius:edit.radius,margin:edit.margin},
   }));
 }
@@ -1241,9 +1229,9 @@ function applyState(st){
   if(st.textSize!=null)brush.textSize=clamp(+st.textSize||22,8,120);
   if(st.textColor)textColor=st.textColor;
   if(st.doorDefaults&&isFinite(st.doorDefaults.r))doorDefaults={...st.doorDefaults};
-  if(st.furnitureDefaults&&FURNITURE.some(x=>x.id===st.furnitureDefaults.kind))furnitureDefaults={...st.furnitureDefaults};
-  saveTextPrefs();saveDoorDefaults();saveFurnitureDefaults();
+  saveTextPrefs();saveDoorDefaults();
   selectedAnnoId=null;annoDrag=null;doorPlace=null;
+  if(typeof cancelPolyline==="function")cancelPolyline(true);
   if(typeof hideTextEditor==="function")hideTextEditor();
   Object.assign(edit,st.edit);
   if(!edit.margin)edit.margin={top:0,right:0,bottom:0,left:0};
@@ -1260,12 +1248,14 @@ function applyState(st){
   if(typeof syncQuickColorUI==="function")syncQuickColorUI();
 }
 function doUndo(){
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof flushFurnitureSizeHistory==="function")flushFurnitureSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof flushImageEditHistory==="function")flushImageEditHistory();if(typeof closeTextEditor==="function")closeTextEditor();
+  if(polyState&&polyState.points.length){undoPolyPoint();return}
   if(mode!=="edit"||!history.length){toast("沒有可復原的步驟");return}
   redoStack.push(cloneState());applyState(history.pop());toast("已復原");
 }
 function doRedo(){
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof flushFurnitureSizeHistory==="function")flushFurnitureSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof flushImageEditHistory==="function")flushImageEditHistory();if(typeof closeTextEditor==="function")closeTextEditor();
+  if(polyState&&polyState.points.length){toast("連續直線進行中：按「✓ 完成」或「取消」後再重做");return}
   if(mode!=="edit"||!redoStack.length){toast("沒有可重做的步驟");return}
   history.push(cloneState());applyState(redoStack.pop());toast("已重做");
 }
@@ -1558,6 +1548,7 @@ function render(){mode==="edit"?renderEdit():renderCollage()}
 
 /* ---------- mode switch ---------- */
 function setMode(m){
+  if(m!=="edit"&&typeof finishPolyline==="function")finishPolyline(true);
   mode=m;
   $("#modeEdit").classList.toggle("on",m==="edit");
   $("#modeCollage").classList.toggle("on",m==="collage");
@@ -1679,6 +1670,7 @@ async function buildPdfThumbs(){
   }
 }
 function savePdfAnnotation(){
+  if(typeof finishPolyline==="function")finishPolyline(true);
   if(!pdfState.doc)return;
   pdfState.annotations[pdfState.page]={
     annotations:JSON.parse(JSON.stringify(annotations)),
@@ -1806,7 +1798,8 @@ CROPS.forEach(([label,val],i)=>{
    only, so other pages keep their own direction and annotations. */
 function rotatePlan(dir){
   if(mode!=="edit"||!edit.img)return;
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof flushFurnitureSizeHistory==="function")flushFurnitureSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof flushImageEditHistory==="function")flushImageEditHistory();if(typeof closeTextEditor==="function")closeTextEditor();
+  if(typeof finishPolyline==="function")finishPolyline(true);
   snapshot();
   const rotPt=pt=>dir>0?{x:1-pt.y,y:pt.x}:{x:pt.y,y:1-pt.x};
   annotations.forEach(a=>{
@@ -1818,8 +1811,10 @@ function rotatePlan(dir){
     /* A door arc is drawn on the plan: its swing direction turns too.
        Text stays upright (only its position rotates), like symbols. */
     if(a.type==="door")a.ang=((a.ang||0)+dir*Math.PI/2)%(Math.PI*2);
-    /* Furniture is drawn on the plan too: its facing turns with it. */
+    /* Legacy furniture and inserted images are on the plan too:
+       their facing turns with it. Polyline points already rotated. */
     if(a.type==="furniture")a.rot=((a.rot||0)+dir*90+360)%360;
+    if(a.type==="image")a.rot=normRot180((a.rot||0)+dir*90);
   });
   overlays.forEach(o=>{
     const q=rotPt({x:o.x/100,y:o.y/100});o.x=q.x*100;o.y=q.y*100;
@@ -1830,8 +1825,6 @@ function rotatePlan(dir){
     :{top:m.right,right:m.bottom,bottom:m.left,left:m.top};
   if(edit.crop)edit.crop=1/edit.crop;
   edit.rotation=(edit.rotation+dir*90+360)%360;
-  furnitureDefaults.rot=((furnitureDefaults.rot||0)+dir*90+360)%360;saveFurnitureDefaults();
-  if(typeof updateFurnitureUI==="function")updateFurnitureUI();
   fitView();render();
   if(pdfState.doc)savePdfAnnotation();
   if(fsMode){syncFsBarHeight();requestAnimationFrame(()=>{fitView();drawOverlays()})}
@@ -1984,18 +1977,12 @@ const QUICK_COLORS=[["#e11d1d","紅"],["#00a651","綠"],["#2456e6","藍"],["#111
 function syncQuickColorUI(){
   /* The quick-colour row edits the text colour while the text tool is
      active, and the pen/door colour otherwise; highlight accordingly. */
-  const effective=annoTool==="text"?textColor:annoTool==="furniture"?furnitureDefaults.color:brush.color;
+  const effective=annoTool==="text"?textColor:brush.color;
   $$("#quickColors .qcolor").forEach(b=>b.classList.toggle("on",b.dataset.color===effective));
   $$("#fsColors .fs-color").forEach(b=>b.classList.toggle("on",b.dataset.color===effective));
 }
 function setBrushColor(c,custom){
-  if(annoTool==="furniture"){
-    furnitureDefaults.color=c;saveFurnitureDefaults();
-    const a=selectedAnno();
-    if(a&&a.type==="furniture"&&a.color!==c){
-      const snap=cloneState();a.color=c;commitHistory(snap);redrawAnnotations();
-    }
-  }else if(annoTool==="text"){
+  if(annoTool==="text"){
     textColor=c;saveTextPrefs();
     const a=selectedAnno();
     if(a&&a.type==="text"&&a.color!==c){
@@ -2003,10 +1990,16 @@ function setBrushColor(c,custom){
     }
   }else{
     brush.color=c;
+    /* A selected continuous line follows the colour choice too. */
+    const a=selectedAnno();
+    if(annoTool==="polyline"&&a&&a.type==="polyline"&&a.color!==c){
+      const snap=cloneState();a.color=c;commitHistory(snap);redrawAnnotations();
+    }
   }
   syncQuickColorUI();
 }
 function setAnnoTool(tool){
+  if(tool!==annoTool&&typeof finishPolyline==="function")finishPolyline(true);
   if(tool!==annoTool&&typeof closeTextEditor==="function")closeTextEditor();
   annoTool=tool;
   const selA=selectedAnno();
@@ -2022,10 +2015,11 @@ function setAnnoTool(tool){
 }
 $$("#annoTools .anno-tool").forEach(b=>b.onclick=()=>{
   if(b.dataset.atool==="signature"){setAnnoTool("signature");openSignaturePad()}
+  else if(b.dataset.atool==="image"){setAnnoTool("image");$("#insertImageInput").click()}
   else{
     setAnnoTool(b.dataset.atool);
     if(b.dataset.atool==="door")toast("門弧：按住門鉸鏈位置往外拉，決定大小與開門方向，放開放置");
-    if(b.dataset.atool==="furniture")toast("家具：選好圖案後點圖面放置，壓住已放圖案可拖移");
+    if(b.dataset.atool==="polyline")toast("連續直線：依序點每個轉角點，接近水平/垂直會自動吸附，按「✓ 完成」或雙擊結束");
     if(b.dataset.atool==="text")toast("文字：點圖面輸入；壓住已放文字可拖移，點一下可編輯");
   }
 });
@@ -2059,7 +2053,7 @@ function updateSymbolCounts(){
   });
   updateSymbolCounts();
 })();
-$("#brushSize").oninput=e=>{brush.size=+e.target.value;$("#brushSizeOut").textContent=e.target.value;const f=$("#fsBrushSize");if(f)f.value=e.target.value};
+$("#brushSize").oninput=e=>{brush.size=+e.target.value;$("#brushSizeOut").textContent=e.target.value;const f=$("#fsBrushSize");if(f)f.value=e.target.value;if(typeof onBrushSizeChanged==="function")onBrushSizeChanged()};
 $("#brushAlpha").oninput=e=>{brush.alpha=+e.target.value/100;$("#brushAlphaOut").textContent=e.target.value};
 /* annoTextSize handled with the shared text-size sliders below. */
 /* Symbol-size sliders (panel + fullscreen toolbar, kept in sync).
@@ -2104,6 +2098,7 @@ function onSymbolSizeInput(e){
 });
 syncSymbolSizeUI();
 $("#clearDoodle").onclick=()=>{
+  if(typeof cancelPolyline==="function")cancelPolyline(true);
   if(!annotations.length){toast("目前沒有標註");return}
   snapshot();annotations=[];annoCounter=1;selectedAnnoId=null;selectedSignatureId=null;redrawAnnotations();updateUndoUI();toast("標註與簽名已清除，可復原");
 };
@@ -2252,6 +2247,33 @@ function drawOneAnnotation(g,a,W,H){
       g.lineWidth=(lwPx/wPx)*(sh.thin?0.62:1);
       g.stroke();
     });
+  }else if(a.type==="polyline"){
+    /* Continuous point-to-point straight lines (e.g. an L-shaped desk
+       outline tapped corner by corner). Sharp joins read like a plan. */
+    const pts=(a.points||[]).map(pt=>annoPx(pt,L));
+    g.lineJoin="miter";g.miterLimit=4;
+    if(pts.length===1){g.beginPath();g.arc(pts[0].x,pts[0].y,Math.max(1,width/2),0,7);g.fill()}
+    else if(pts.length>1){
+      g.beginPath();g.moveTo(pts[0].x,pts[0].y);
+      for(let i=1;i<pts.length;i++)g.lineTo(pts[i].x,pts[i].y);
+      g.stroke();
+    }
+  }else if(a.type==="image"){
+    /* Inserted picture (logo / signature image). The bitmap lives in
+       the insertedImages registry at its original resolution (capped
+       only for very large photos), so export stays crisp and a
+       transparent PNG keeps its transparent background. */
+    const rec=insertedImages.get(a.imgId);
+    if(rec&&rec.img){
+      const c=annoPx(a,L);
+      const wPx=Math.max(2,(a.w||0.3)*annoRef(L)),hPx=wPx/Math.max(0.05,a.aspect||1);
+      g.globalAlpha=1;
+      g.translate(c.x,c.y);
+      g.rotate((a.rot||0)*Math.PI/180);
+      g.imageSmoothingEnabled=true;
+      try{g.imageSmoothingQuality="high"}catch(err){}
+      g.drawImage(rec.img,-wPx/2,-hPx/2,wPx,hPx);
+    }
   }else if(a.type==="text"){
     const p=annoPx(a,L);
     const px=(a.size||22)/1100*annoRef(L);
@@ -2281,6 +2303,7 @@ function redrawAnnotations(){
     dctx.beginPath();dctx.arc(c.x,c.y,r*1.55,0,7);dctx.stroke();
     dctx.restore();
   }
+  if(typeof drawPolyDraft==="function")drawPolyDraft();
   if(typeof drawSignatureSelection==="function")drawSignatureSelection();
   drawAnnoSelection();
 }
@@ -2324,16 +2347,47 @@ function drawAnnoSelection(){
     dctx.strokeRect(t.x-pad,t.y-pad,t.w+pad*2,t.h+pad*2);
     dctx.setLineDash([]);
     handle(t.x+t.w+pad,t.y+t.h+pad);
-  }else if(a.type==="furniture"){
-    const def=furnitureDef(a.kind),c=annoPx(a,L);
-    const wPx=Math.max(4,(a.w||def.baseW)*annoRef(L)),hPx=wPx/def.aspect;
-    dctx.translate(c.x,c.y);
-    dctx.rotate((a.rot||0)*Math.PI/180);
-    dctx.scale(a.flip<0?-1:1,1);
-    dctx.setLineDash([Math.max(6,wPx*0.07),Math.max(4,wPx*0.05)]);
-    dctx.strokeRect(-wPx/2,-hPx/2,wPx,hPx);
+  }else if(a.type==="polyline"){
+    const pts=(a.points||[]).map(pt=>annoPx(pt,L));
+    if(pts.length){
+      const xs=pts.map(q=>q.x),ys=pts.map(q=>q.y);
+      const pad=Math.max(6,annoRef(L)*0.008);
+      dctx.setLineDash([Math.max(6,annoRef(L)*0.01),Math.max(4,annoRef(L)*0.007)]);
+      dctx.strokeRect(Math.min(...xs)-pad,Math.min(...ys)-pad,
+        Math.max(...xs)-Math.min(...xs)+pad*2,Math.max(...ys)-Math.min(...ys)+pad*2);
+      dctx.setLineDash([]);
+      pts.forEach(q=>{
+        dctx.beginPath();dctx.arc(q.x,q.y,hr*0.55,0,7);
+        dctx.fillStyle="#fff";dctx.fill();
+        dctx.lineWidth=Math.max(2,hr*0.2);dctx.stroke();
+        dctx.lineWidth=Math.max(2,annoRef(L)*0.0032);
+      });
+    }
+  }else if(a.type==="image"){
+    const g2=imageGeom(a,L),rect=doodle.getBoundingClientRect();
+    const rotOff=Math.max(24*doodle.width/Math.max(1,rect.width),hr*2.2);
+    dctx.translate(g2.c.x,g2.c.y);
+    dctx.rotate(g2.rot);
+    dctx.setLineDash([Math.max(6,g2.w*0.035),Math.max(4,g2.w*0.025)]);
+    dctx.strokeRect(-g2.w/2,-g2.h/2,g2.w,g2.h);
     dctx.setLineDash([]);
-    handle(wPx/2,hPx/2);
+    /* rotate handle above the top edge */
+    dctx.beginPath();dctx.moveTo(0,-g2.h/2);dctx.lineTo(0,-g2.h/2-rotOff);dctx.stroke();
+    handle(0,-g2.h/2-rotOff);
+    dctx.fillStyle="#fff";dctx.font=`900 ${hr*1.05}px sans-serif`;
+    dctx.textAlign="center";dctx.textBaseline="middle";
+    dctx.fillText("⟳",0,-g2.h/2-rotOff+hr*0.05);
+    /* resize handle, bottom-right */
+    handle(g2.w/2,g2.h/2);
+    /* delete handle, top-right */
+    dctx.beginPath();dctx.arc(g2.w/2,-g2.h/2,hr,0,7);
+    dctx.fillStyle="#e11d1d";dctx.fill();
+    dctx.lineWidth=Math.max(2,hr*0.22);dctx.strokeStyle="#fff";dctx.stroke();
+    dctx.strokeStyle="#fff";dctx.lineWidth=Math.max(1.8,hr*0.24);dctx.lineCap="round";
+    dctx.beginPath();
+    dctx.moveTo(g2.w/2-hr*0.38,-g2.h/2-hr*0.38);dctx.lineTo(g2.w/2+hr*0.38,-g2.h/2+hr*0.38);
+    dctx.moveTo(g2.w/2+hr*0.38,-g2.h/2-hr*0.38);dctx.lineTo(g2.w/2-hr*0.38,-g2.h/2+hr*0.38);
+    dctx.stroke();
   }else{
     const g=doorGeom(a,L);
     const ox=g.A.x+g.B.x-g.H.x,oy=g.A.y+g.B.y-g.H.y;
@@ -2383,29 +2437,6 @@ function furnitureGeom(a,L){
   const wPx=Math.max(4,(a.w||def.baseW)*annoRef(L));
   return{def,c:annoPx(a,L),wPx,hPx:wPx/def.aspect,rot:(a.rot||0)*Math.PI/180,flip:a.flip<0?-1:1};
 }
-function furnitureLocalToPx(a,L,lx,ly){
-  const g=furnitureGeom(a,L),x=g.flip*lx*g.wPx,y=ly*g.wPx;
-  return{x:g.c.x+x*Math.cos(g.rot)-y*Math.sin(g.rot),
-         y:g.c.y+x*Math.sin(g.rot)+y*Math.cos(g.rot)};
-}
-function furnitureLocalPoint(a,e){
-  const pt=docPoint(e),L=docLayout(doodle.width,doodle.height),g=furnitureGeom(a,L);
-  const dx=pt.px-g.c.x,dy=pt.py-g.c.y;
-  const rx=dx*Math.cos(g.rot)+dy*Math.sin(g.rot);
-  const ry=-dx*Math.sin(g.rot)+dy*Math.cos(g.rot);
-  return{pt,L,g,lx:rx/(g.flip*g.wPx),ly:ry/g.wPx};
-}
-function furnitureAtPoint(e){
-  const rect=doodle.getBoundingClientRect();
-  const padPx=Math.max(10*doodle.width/Math.max(1,rect.width),6);
-  for(let i=annotations.length-1;i>=0;i--){
-    const a=annotations[i];
-    if(a.type!=="furniture")continue;
-    const s=furnitureLocalPoint(a,e),pad=padPx/s.g.wPx;
-    if(Math.abs(s.lx)<=0.5+pad&&Math.abs(s.ly)<=0.5/s.g.def.aspect+pad)return a;
-  }
-  return null;
-}
 function annoHandleAt(e){
   const a=selectedAnno();
   if(!a||a.type!==annoTool)return null;
@@ -2417,12 +2448,16 @@ function annoHandleAt(e){
     if(Math.hypot(pt.px-(t.x+t.w+pad),pt.py-(t.y+t.h+pad))<=r)return"resize";
     return null;
   }
-  if(a.type==="furniture"){
-    const def=furnitureDef(a.kind);
-    const h=furnitureLocalToPx(a,L,0.5,0.5/def.aspect);
-    if(Math.hypot(pt.px-h.x,pt.py-h.y)<=r)return"resize";
+  if(a.type==="image"){
+    const s2=imageLocal(a,e);
+    const rect2=doodle.getBoundingClientRect();
+    const rotOff=Math.max(24*doodle.width/Math.max(1,rect2.width),handleRadiusPx()*2.2);
+    if(Math.hypot(s2.lx-s2.g.w/2,s2.ly+s2.g.h/2)<=r)return"delete";
+    if(Math.hypot(s2.lx-s2.g.w/2,s2.ly-s2.g.h/2)<=r)return"resize";
+    if(Math.hypot(s2.lx,s2.ly+s2.g.h/2+rotOff)<=r)return"rotate";
     return null;
   }
+  if(a.type==="polyline")return null;
   const g=doorGeom(a,L);
   const da=Math.hypot(pt.px-g.A.x,pt.py-g.A.y),db=Math.hypot(pt.px-g.B.x,pt.py-g.B.y);
   if(Math.min(da,db)<=r)return da<=db?"a":"b";
@@ -2453,9 +2488,9 @@ function updateAnnoSelUI(){
   if(bar){
     bar.classList.toggle("show",show);
     if(show){
-      $("#annoSelLabel").textContent=a.type==="door"?"門弧 90°":a.type==="furniture"?furnitureDef(a.kind).label:"文字";
+      $("#annoSelLabel").textContent=a.type==="door"?"門弧 90°":a.type==="polyline"?"連續直線":a.type==="image"?"插入圖片":"文字";
       $$("#annoSelBar [data-doorquad],#annoSelBar [data-doorflip]").forEach(b=>b.classList.toggle("hidden",a.type!=="door"));
-      $$("#annoSelBar [data-furniture-action]").forEach(b=>b.classList.toggle("hidden",a.type!=="furniture"));
+      $$("#annoSelBar [data-image-action]").forEach(b=>b.classList.toggle("hidden",a.type!=="image"));
       $("#annoSelEdit").classList.toggle("hidden",a.type!=="text");
     }
   }
@@ -2475,7 +2510,7 @@ function updateAnnoSelUI(){
       slider.value=pct;$("#doorSizeOut").textContent=pct+"%";
     }
   }
-  if(typeof updateFurnitureUI==="function")updateFurnitureUI();
+  if(typeof updateImageUI==="function")updateImageUI();
   const fsWrap=$("#fsTextSizeWrap");
   if(fsWrap)fsWrap.classList.toggle("hidden",!(annoTool==="text"||(a&&a.type==="text")));
   syncTextSizeUI();
@@ -2507,7 +2542,7 @@ function deleteSelectedAnno(){
   selectedAnnoId=null;
   commitHistory(snap);
   updateAnnoSelUI();redrawAnnotations();
-  toast(a.type==="door"?"門弧已刪除，可復原":a.type==="furniture"?furnitureDef(a.kind).label+"已刪除，可復原":"文字已刪除，可復原");
+  toast(a.type==="door"?"門弧已刪除，可復原":a.type==="polyline"?"連續直線已刪除，可復原":a.type==="image"?"插入圖片已刪除，可復原":"文字已刪除，可復原");
 }
 $$("[data-doorquad]").forEach(b=>b.onclick=()=>setDoorQuadrant(b.dataset.doorquad));
 $$("[data-doorflip]").forEach(b=>b.onclick=flipSelectedDoor);
@@ -2604,133 +2639,350 @@ $("#doorSize").addEventListener("input",e=>{
 });
 $("#doorSize").addEventListener("change",flushDoorSizeHistory);
 
-/* Furniture picker previews are generated from the same primitive lists
-   the canvas draws, so buttons match what lands on the plan. */
-function furnitureSvg(def){
-  const H=100/def.aspect,X=x=>(x+0.5)*100,Y=y=>(y+0.5/def.aspect)*100;
-  const parts=def.shapes.map(sh=>{
-    const fill=sh.fill==="bg"?'fill="#ffffff"':sh.fill==="tint"?'fill="currentColor" fill-opacity=".16"':
-      sh.fill==="solid"?'fill="currentColor"':'fill="none"';
-    const stroke=sh.stroke==="bg"?'stroke="#ffffff"':'stroke="currentColor"';
-    const sw='stroke-width="'+(sh.thin?3:4.6)+'"';
-    if(sh.t==="rect")return `<rect x="${X(sh.x)}" y="${Y(sh.y)}" width="${sh.w*100}" height="${sh.h*100}"${sh.r?` rx="${sh.r*100}"`:""} ${fill} ${stroke} ${sw}/>`;
-    if(sh.t==="poly")return `<polygon points="${sh.pts.map(pt=>X(pt[0])+","+Y(pt[1])).join(" ")}" ${fill} ${stroke} ${sw} stroke-linejoin="round"/>`;
-    if(sh.t==="circle")return `<circle cx="${X(sh.cx)}" cy="${Y(sh.cy)}" r="${sh.r*100}" ${fill} ${stroke} ${sw}/>`;
-    if(sh.t==="ellipse")return `<ellipse cx="${X(sh.cx)}" cy="${Y(sh.cy)}" rx="${sh.rx*100}" ry="${sh.ry*100}" ${fill} ${stroke} ${sw}/>`;
-    return `<line x1="${X(sh.x1)}" y1="${Y(sh.y1)}" x2="${X(sh.x2)}" y2="${Y(sh.y2)}" ${stroke} ${sw} stroke-linecap="round"/>`;
-  }).join("");
-  return `<svg viewBox="-3 -3 106 ${H+6}" aria-hidden="true">${parts}</svg>`;
+/* ---------- continuous polyline (連續直線，點對點) ----------
+   Tap each corner in order; segments join point-to-point with a live
+   preview of the next segment. Near-horizontal / near-vertical
+   segments snap to exactly horizontal / vertical (with an on-screen
+   hint), and tapping back near the first point closes the shape —
+   handy for tracing an L-shaped desk or a wall outline. Finish with
+   the floating ✓ button (or double-tap / Enter), ↩ removes the last
+   point, 取消 discards the line. A finished line is an ordinary
+   annotation: press it to drag the whole line, delete it from the
+   floating bar or with the eraser, and undo/redo, plan rotation,
+   per-PDF-page storage and export all carry it. Colour and weight
+   follow the current brush settings. */
+function snapPolyPoint(pt){
+  if(!polyState||!polyState.points.length)return{x:pt.x,y:pt.y,snap:null};
+  const L=docLayout(doodle.width,doodle.height);
+  const rect=doodle.getBoundingClientRect();
+  const thr=Math.max(11*doodle.width/Math.max(1,rect.width),6);
+  const pts=polyState.points,last=pts[pts.length-1];
+  if(pts.length>=3){
+    const f=annoPx(pts[0],L);
+    if(Math.hypot(pt.px-f.x,pt.py-f.y)<=thr*1.5)return{x:pts[0].x,y:pts[0].y,snap:"close"};
+  }
+  const dx=(pt.x-last.x)*L.w,dy=(pt.y-last.y)*L.h;
+  const tan5=Math.tan(5*Math.PI/180);
+  if(Math.abs(dx)>=Math.abs(dy)&&Math.abs(dy)<=Math.max(thr,Math.abs(dx)*tan5))
+    return{x:pt.x,y:last.y,snap:"h"};
+  if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dx)<=Math.max(thr,Math.abs(dy)*tan5))
+    return{x:last.x,y:pt.y,snap:"v"};
+  return{x:pt.x,y:pt.y,snap:null};
 }
-function selectedFurniture(){
+function updatePolyUI(){
+  const bar=$("#polyBar");
+  if(!bar)return;
+  const n=polyState?polyState.points.length:0;
+  bar.classList.toggle("show",n>=1);
+  if(n>=1){
+    const snap=polyState.hover&&polyState.hover.snap;
+    const hint=snap==="h"?" · 水平吸附":snap==="v"?" · 垂直吸附":snap==="close"?" · 回到起點可閉合":"";
+    $("#polyLabel").textContent="連續直線 · 已點 "+n+" 點"+hint;
+    $("#polyFinish").disabled=n<2;
+    $("#polyUndoPoint").disabled=n<1;
+  }
+  if(typeof fsMode!=="undefined"&&fsMode)requestAnimationFrame(syncFsBarHeight);
+}
+function drawPolyDraft(){
+  if(!polyState||mode!=="edit"||currentTool!=="annotate")return;
+  const L=docLayout(doodle.width,doodle.height);
+  const pts=polyState.points.map(pt=>annoPx(pt,L));
+  const width=Math.max(1,brush.size/1000*annoRef(L));
+  const hr=handleRadiusPx();
+  dctx.save();
+  dctx.lineCap="round";dctx.lineJoin="miter";dctx.miterLimit=4;
+  dctx.strokeStyle=brush.color;dctx.fillStyle=brush.color;
+  dctx.globalAlpha=brush.alpha;
+  dctx.lineWidth=width;
+  if(pts.length>1){
+    dctx.beginPath();dctx.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length;i++)dctx.lineTo(pts[i].x,pts[i].y);
+    dctx.stroke();
+  }
+  const hover=polyState.hover?annoPx(polyState.hover,L):null;
+  if(hover&&!pts.length){
+    dctx.beginPath();dctx.arc(hover.x,hover.y,Math.max(3,hr*0.45),0,7);dctx.fill();
+  }
+  if(hover&&pts.length){
+    const last=pts[pts.length-1];
+    if(polyState.hover.snap==="h"||polyState.hover.snap==="v"){
+      /* orange dashed guide through the snapped segment */
+      const ext=Math.max(28,annoRef(L)*0.04);
+      const dx=hover.x-last.x,dy=hover.y-last.y,len=Math.hypot(dx,dy)||1;
+      dctx.save();
+      dctx.globalAlpha=0.85;dctx.strokeStyle="#ff6900";
+      dctx.lineWidth=Math.max(1.6,width*0.7);
+      dctx.setLineDash([Math.max(6,width*3),Math.max(4,width*2)]);
+      dctx.beginPath();
+      dctx.moveTo(last.x-dx/len*ext*0.4,last.y-dy/len*ext*0.4);
+      dctx.lineTo(hover.x+dx/len*ext,hover.y+dy/len*ext);
+      dctx.stroke();dctx.restore();
+    }
+    dctx.globalAlpha=Math.min(1,brush.alpha+0.15);
+    dctx.beginPath();dctx.moveTo(last.x,last.y);dctx.lineTo(hover.x,hover.y);dctx.stroke();
+    dctx.beginPath();dctx.arc(hover.x,hover.y,Math.max(3,hr*0.45),0,7);dctx.fill();
+    if(polyState.hover.snap==="close"&&pts.length>=3){
+      dctx.globalAlpha=1;dctx.strokeStyle="#ff6900";dctx.lineWidth=Math.max(2,hr*0.24);
+      dctx.beginPath();dctx.arc(pts[0].x,pts[0].y,hr*0.95,0,7);dctx.stroke();
+    }
+  }
+  dctx.globalAlpha=1;
+  pts.forEach((q,i)=>{
+    dctx.beginPath();dctx.arc(q.x,q.y,hr*0.55,0,7);
+    dctx.fillStyle=i===0?"#ff6900":"#ffffff";dctx.fill();
+    dctx.lineWidth=Math.max(2,hr*0.22);dctx.strokeStyle=i===0?"#ffffff":brush.color;dctx.stroke();
+  });
+  dctx.restore();
+}
+function undoPolyPoint(){
+  if(!polyState||!polyState.points.length)return;
+  polyState.points.pop();
+  polyState.hover=null;
+  if(!polyState.points.length){polyState=null;polyTap=null}
+  updatePolyUI();redrawAnnotations();
+}
+function cancelPolyline(silent){
+  if(!polyState&&!polyTap){updatePolyUI();return}
+  polyState=null;polyTap=null;
+  updatePolyUI();redrawAnnotations();
+  if(!silent)toast("已取消目前這條連續直線");
+}
+function finishPolyline(silent){
+  if(!polyState)return false;
+  const L=docLayout(doodle.width,doodle.height);
+  const rect=doodle.getBoundingClientRect();
+  const minDist=Math.max(4,5*doodle.width/Math.max(1,rect.width));
+  const pts=[];
+  polyState.points.forEach(pt=>{
+    const prev=pts[pts.length-1];
+    if(prev){
+      const d=Math.hypot((pt.x-prev.x)*L.w,(pt.y-prev.y)*L.h);
+      const closing=pts.length>=3&&pt.x===pts[0].x&&pt.y===pts[0].y;
+      if(d<minDist&&!closing)return;
+    }
+    pts.push({x:pt.x,y:pt.y});
+  });
+  const snap=polyState.snap;
+  polyState=null;polyTap=null;
+  updatePolyUI();
+  if(pts.length<2){
+    redrawAnnotations();
+    if(!silent)toast("連續直線至少要點兩個點，已取消");
+    return false;
+  }
+  const anno={type:"polyline",points:pts,color:brush.color,size:brush.size,alpha:brush.alpha};
+  ensureAnnoId(anno);
+  annotations.push(anno);
+  commitHistory(snap);
+  selectAnno(anno.id);
+  redrawAnnotations();
+  if(!silent)toast("連續直線已完成：壓住整條線可拖移，可再點下一條");
+  return true;
+}
+function polylineAtPoint(e){
+  const pt=docPoint(e),L=docLayout(doodle.width,doodle.height);
+  const rect=doodle.getBoundingClientRect();
+  const thr=Math.max(15*doodle.width/Math.max(1,rect.width),9);
+  for(let i=annotations.length-1;i>=0;i--){
+    const a=annotations[i];
+    if(a.type!=="polyline"||!a.points||a.points.length<2)continue;
+    const pts=a.points.map(q=>annoPx(q,L));
+    for(let j=0;j<pts.length-1;j++)
+      if(pointSegDist({x:pt.px,y:pt.py},pts[j],pts[j+1])<=thr)return a;
+  }
+  return null;
+}
+$("#polyFinish").onclick=()=>finishPolyline(false);
+$("#polyCancel").onclick=()=>cancelPolyline(false);
+$("#polyUndoPoint").onclick=()=>undoPolyPoint();
+/* Brush-size sliders also resize a selected continuous line live
+   (one undo step per adjustment, like the text-size slider). */
+let polySizeSnap=null,polySizeStart=null,polySizeTimer=null;
+function flushPolySizeHistory(){
+  clearTimeout(polySizeTimer);polySizeTimer=null;
   const a=selectedAnno();
-  return a&&a.type==="furniture"?a:null;
+  if(polySizeSnap&&a&&a.type==="polyline"&&a.size!==polySizeStart)commitHistory(polySizeSnap);
+  polySizeSnap=null;polySizeStart=null;
 }
-function furnitureScaleOf(a){
-  return clamp(Math.round((a.w||furnitureDef(a.kind).baseW)/furnitureDef(a.kind).baseW*100/5)*5,20,350);
+function onBrushSizeChanged(){
+  const a=selectedAnno();
+  if(annoTool==="polyline"&&a&&a.type==="polyline"&&!polyState){
+    if(!polySizeSnap){polySizeSnap=cloneState();polySizeStart=a.size}
+    a.size=brush.size;
+    clearTimeout(polySizeTimer);
+    polySizeTimer=setTimeout(flushPolySizeHistory,600);
+  }
+  if(polyState||(a&&a.type==="polyline"))redrawAnnotations();
 }
-function updateFurnitureUI(){
-  $$("#furnitureGrid .furniture-btn").forEach(b=>b.classList.toggle("on",b.dataset.furniture===furnitureDefaults.kind));
-  $$("#fsFurnitureGrid .fs-furniture-btn").forEach(b=>b.classList.toggle("on",b.dataset.furniture===furnitureDefaults.kind));
-  const bar=$("#fsFurnitureBar");
-  if(bar)bar.classList.toggle("show",annoTool==="furniture");
-  const fsBar=$("#fsToolbar");
-  if(fsBar)fsBar.classList.toggle("furniture-active",annoTool==="furniture");
-  const a=selectedFurniture();
-  const box=$("#furnitureEditBox");
+
+/* ---------- inserted images (插入圖片：logo／簽名圖片) ----------
+   The picture is placed by centre (x/y in displayed-plan coordinates),
+   width `w` as a fraction of annoRef() and `aspect` = width/height,
+   exactly like a signature, so drag / corner-resize / rotate, plan
+   rotation, per-PDF-page storage, undo and export behave the same.
+   The bitmap itself stays in the insertedImages registry at original
+   resolution (only photos larger than 2600px on the long edge are
+   scaled down, still well above export size), and a transparent PNG
+   keeps its transparency. */
+function imageGeom(a,L){
+  const w=Math.max(2,(a.w||0.3)*annoRef(L));
+  return{c:annoPx(a,L),w,h:w/Math.max(0.05,a.aspect||1),rot:(a.rot||0)*Math.PI/180};
+}
+function imageLocal(a,e){
+  const pt=docPoint(e),L=docLayout(doodle.width,doodle.height),g=imageGeom(a,L);
+  const dx=pt.px-g.c.x,dy=pt.py-g.c.y;
+  return{pt,L,g,
+    lx:dx*Math.cos(g.rot)+dy*Math.sin(g.rot),
+    ly:-dx*Math.sin(g.rot)+dy*Math.cos(g.rot)};
+}
+function imageAtPoint(e){
+  const rect=doodle.getBoundingClientRect();
+  const pad=Math.max(12*doodle.width/Math.max(1,rect.width),8);
+  for(let i=annotations.length-1;i>=0;i--){
+    const a=annotations[i];
+    if(a.type!=="image")continue;
+    const s2=imageLocal(a,e);
+    if(Math.abs(s2.lx)<=s2.g.w/2+pad&&Math.abs(s2.ly)<=s2.g.h/2+pad)return a;
+  }
+  return null;
+}
+function selectedImage(){
+  const a=selectedAnno();
+  return a&&a.type==="image"?a:null;
+}
+function updateImageUI(){
+  const list=annotations.filter(a=>a.type==="image");
+  const count=$("#imageCount");
+  if(count)count.textContent=list.length?("已插入圖片 "+list.length+" 張（可再插入 logo 或簽名圖片）"):"尚未插入圖片";
+  const a=selectedImage(),box=$("#imageEditBox");
   if(box)box.classList.toggle("hidden",!a);
-  const v=String(a?furnitureScaleOf(a):furnitureDefaults.scale);
-  [["#furnitureSize","#furnitureSizeOut"],["#fsFurnitureSize","#fsFurnitureSizeOut"]].forEach(([sel,out])=>{
-    const el=$(sel),o=$(out);
-    if(el&&document.activeElement!==el)el.value=v;
-    if(o)o.textContent=v+"%";
-  });
-}
-(function buildFurniturePickers(){
-  const panel=$("#furnitureGrid"),fs=$("#fsFurnitureGrid");
-  FURNITURE.forEach(def=>{
-    const b=document.createElement("button");
-    b.type="button";b.className="furniture-btn";b.dataset.furniture=def.id;
-    b.setAttribute("aria-label","放置"+def.label);
-    b.innerHTML=furnitureSvg(def)+"<span>"+def.label+"</span>";
-    b.onclick=()=>{
-      furnitureDefaults.kind=def.id;saveFurnitureDefaults();
-      setAnnoTool("furniture");updateFurnitureUI();
-    };
-    panel.appendChild(b);
-    const fb=document.createElement("button");
-    fb.type="button";fb.className="fs-furniture-btn";fb.dataset.furniture=def.id;
-    fb.title=def.label;fb.setAttribute("aria-label","放置"+def.label);
-    fb.innerHTML=furnitureSvg(def)+"<span>"+def.short+"</span>";
-    fb.onclick=()=>{
-      furnitureDefaults.kind=def.id;saveFurnitureDefaults();
-      if(currentTool!=="annotate")activateTool("annotate","furniture");
-      else setAnnoTool("furniture");
-      updateFurnitureUI();
-      if(fsMode)syncFsBarHeight();
-    };
-    fs.appendChild(fb);
-  });
-  updateFurnitureUI();
-})();
-/* Rotate / flip act on the selected item, or set the orientation of the
-   next item placed when nothing is selected (so an L-desk corner can be
-   aimed before placing). The choice is remembered for repeat placement. */
-function rotateFurniture(){
-  const a=selectedFurniture();
   if(a){
-    const snap=cloneState();
-    a.rot=((a.rot||0)+90)%360;
-    furnitureDefaults.rot=a.rot;furnitureDefaults.flip=a.flip<0?-1:1;
-    commitHistory(snap);
-  }else{
-    furnitureDefaults.rot=((furnitureDefaults.rot||0)+90)%360;
+    const L=docLayout(doodle.width,doodle.height);
+    const pct=clamp(Math.round(a.w*annoRef(L)/Math.max(1,L.w)*100),5,100);
+    const size=$("#imageSize");
+    if(size&&document.activeElement!==size){size.value=pct;$("#imageSizeOut").textContent=pct+"%"}
+    const rot=$("#imageRot"),rv=Math.round(normRot180(a.rot||0));
+    if(rot&&document.activeElement!==rot){rot.value=rv;$("#imageRotOut").textContent=rv+"°"}
   }
-  saveFurnitureDefaults();updateFurnitureUI();redrawAnnotations();
 }
-function flipFurniture(){
-  const a=selectedFurniture();
-  if(a){
-    const snap=cloneState();
-    a.flip=(a.flip<0?1:-1);
-    furnitureDefaults.rot=a.rot||0;furnitureDefaults.flip=a.flip;
-    commitHistory(snap);
-  }else{
-    furnitureDefaults.flip=(furnitureDefaults.flip<0?1:-1);
+function rotateSelectedImage(delta){
+  const a=selectedImage();
+  if(!a){toast("先點選一張已插入的圖片");return}
+  const snap=cloneState();
+  a.rot=normRot180((a.rot||0)+delta);
+  commitHistory(snap);
+  updateImageUI();redrawAnnotations();
+}
+$$("[data-image-action]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.imageAction==="rotate90")rotateSelectedImage(90);
+  else if(b.dataset.imageAction==="rotL")rotateSelectedImage(-5);
+  else rotateSelectedImage(5);
+});
+$("#deleteImageBtn").onclick=deleteSelectedAnno;
+/* Selected-image size / rotation sliders: live edit, one undo step. */
+let imageEditSnap=null,imageEditStart=null,imageEditTimer=null;
+function flushImageEditHistory(){
+  clearTimeout(imageEditTimer);imageEditTimer=null;
+  const a=selectedImage();
+  if(imageEditSnap&&a&&imageEditStart&&(a.w!==imageEditStart.w||(a.rot||0)!==imageEditStart.rot))
+    commitHistory(imageEditSnap);
+  imageEditSnap=null;imageEditStart=null;
+}
+function beginImageEdit(){
+  const a=selectedImage();
+  if(a&&!imageEditSnap){imageEditSnap=cloneState();imageEditStart={w:a.w,rot:a.rot||0}}
+  clearTimeout(imageEditTimer);
+  imageEditTimer=setTimeout(flushImageEditHistory,600);
+}
+$("#imageSize").addEventListener("input",e=>{
+  const a=selectedImage();if(!a)return;
+  beginImageEdit();
+  const L=docLayout(doodle.width,doodle.height);
+  a.w=clamp((+e.target.value)/100*L.w/annoRef(L),0.03,1.8);
+  $("#imageSizeOut").textContent=e.target.value+"%";
+  redrawAnnotations();
+});
+$("#imageSize").addEventListener("change",flushImageEditHistory);
+$("#imageRot").addEventListener("input",e=>{
+  const a=selectedImage();if(!a)return;
+  beginImageEdit();
+  a.rot=clamp(+e.target.value,-180,180);
+  $("#imageRotOut").textContent=e.target.value+"°";
+  redrawAnnotations();
+});
+$("#imageRot").addEventListener("change",flushImageEditHistory);
+async function insertImageFiles(files){
+  const imgs=[...files].filter(f=>f.type.startsWith("image/"));
+  if(!imgs.length){toast("請選擇圖片檔案（PNG／JPG 等）");return}
+  if(mode!=="edit")setMode("edit");
+  activateTool("annotate","image");
+  const snap=cloneState();
+  let added=0,last=null;
+  for(const f of imgs){
+    try{
+      /* Object URL like the main image import: no base64 copy of a
+         large logo/signature file, and the decoded bitmap is what
+         gets drawn at export time. */
+      let src=URL.createObjectURL(f);
+      let img=await loadImg(src);
+      const longEdge=Math.max(img.naturalWidth,img.naturalHeight);
+      if(longEdge>2600){
+        /* Only very large photos are scaled (to 2600px, still crisper
+           than the placed export size); PNG stays PNG so transparency
+           survives, other formats re-encode as high-quality JPEG. */
+        const k=2600/longEdge;
+        const c=document.createElement("canvas");
+        c.width=Math.max(1,Math.round(img.naturalWidth*k));
+        c.height=Math.max(1,Math.round(img.naturalHeight*k));
+        const g=c.getContext("2d");
+        g.imageSmoothingEnabled=true;
+        try{g.imageSmoothingQuality="high"}catch(err){}
+        g.drawImage(img,0,0,c.width,c.height);
+        src=/png/i.test(f.type)?c.toDataURL("image/png"):c.toDataURL("image/jpeg",0.92);
+        img=await loadImg(src);
+      }
+      const aspect=clamp(img.naturalWidth/Math.max(1,img.naturalHeight),0.05,20);
+      const imgId="img"+Date.now().toString(36)+(++imageSeq);
+      insertedImages.set(imgId,{src,img,name:f.name});
+      const L=docLayout(doodle.width,doodle.height);
+      let wPx=0.32*L.w,hPx=wPx/aspect;
+      if(hPx>0.42*L.h){hPx=0.42*L.h;wPx=hPx*aspect}
+      const n=annotations.filter(a=>a.type==="image").length,off=((n+1)%3)-1;
+      const m=edit.margin||{top:0,right:0,bottom:0,left:0};
+      const anno={
+        type:"image",imgId,name:f.name,aspect,rot:0,
+        x:clamp(0.5+off*0.045,-m.left,1+m.right),
+        y:clamp(0.5+off*0.055,-m.top,1+m.bottom),
+        w:clamp(wPx/annoRef(L),0.03,1.8),
+      };
+      ensureAnnoId(anno);
+      annotations.push(anno);
+      last=anno;added++;
+    }catch(err){console.error(err)}
   }
-  saveFurnitureDefaults();updateFurnitureUI();redrawAnnotations();
+  if(!added){toast("無法讀取這張圖片，請換一張再試");return}
+  commitHistory(snap);
+  selectAnno(last.id);
+  updateImageUI();redrawAnnotations();
+  toast(added>1?("已插入 "+added+" 張圖片：壓住可拖移，拖右下角圓點調整大小")
+    :"圖片已插入：壓住可拖移，拖右下角圓點調整大小，拖上方圓點旋轉");
 }
-$$("[data-furniture-action]").forEach(b=>b.onclick=()=>{
-  if(b.dataset.furnitureAction==="rotate")rotateFurniture();
-  else flipFurniture();
+function openImagePicker(){
+  if(mode!=="edit")setMode("edit");
+  activateTool("annotate","image");
+  $("#insertImageInput").click();
+}
+$("#insertImageInput").addEventListener("change",e=>{
+  if(e.target.files.length)insertImageFiles(e.target.files);
+  e.target.value="";
 });
-$("#deleteFurnitureBtn").onclick=deleteSelectedAnno;
-/* Furniture size sliders (panel + fullscreen): set the next item's size
-   and resize the selected item live; one undo step per adjustment. */
-let furnitureSizeSnap=null,furnitureSizeStart=null,furnitureSizeTimer=null;
-function flushFurnitureSizeHistory(){
-  clearTimeout(furnitureSizeTimer);furnitureSizeTimer=null;
-  const a=selectedFurniture();
-  if(furnitureSizeSnap&&a&&a.w!==furnitureSizeStart)commitHistory(furnitureSizeSnap);
-  furnitureSizeSnap=null;furnitureSizeStart=null;
-}
-function onFurnitureSizeInput(e){
-  const v=clamp(Math.round(+e.target.value/5)*5,20,350);
-  const a=selectedFurniture();
-  if(a&&!furnitureSizeSnap){furnitureSizeSnap=cloneState();furnitureSizeStart=a.w}
-  furnitureDefaults.scale=v;saveFurnitureDefaults();
-  if(a)a.w=furnitureDef(a.kind).baseW*v/100;
-  updateFurnitureUI();redrawAnnotations();
-  clearTimeout(furnitureSizeTimer);
-  furnitureSizeTimer=setTimeout(flushFurnitureSizeHistory,600);
-  if(fsMode)syncFsBarHeight();
-}
-["#furnitureSize","#fsFurnitureSize"].forEach(sel=>{
-  const el=$(sel);
-  if(!el)return;
-  el.addEventListener("input",onFurnitureSizeInput);
-  el.addEventListener("change",flushFurnitureSizeHistory);
-});
-updateFurnitureUI();
+$("#addImageBtn").onclick=openImagePicker;
+$("#insertImageBtn").onclick=openImagePicker;
+$("#imageMoveBtn").onclick=()=>{
+  if(!annotations.some(a=>a.type==="image")){openImagePicker();return}
+  activateTool("annotate","image");
+  toast("壓住圖片拖移位置，拖右下角圓點調整大小，拖上方圓點旋轉，點右上角 ✕ 刪除");
+};
 
 function symbolAtPoint(e){
   const pt=docPoint(e);
@@ -2778,6 +3030,12 @@ function annotationHit(a,p,thr){
     const rx=dx*Math.cos(g.rot)+dy*Math.sin(g.rot);
     const ry=-dx*Math.sin(g.rot)+dy*Math.cos(g.rot);
     return Math.abs(rx)<=g.wPx/2+thr&&Math.abs(ry)<=g.hPx/2+thr;
+  }
+  if(a.type==="image"){
+    const g=imageGeom(a,L);
+    const dx=p.x-g.c.x,dy=p.y-g.c.y;
+    const lx=dx*Math.cos(g.rot)+dy*Math.sin(g.rot),ly=-dx*Math.sin(g.rot)+dy*Math.cos(g.rot);
+    return Math.abs(lx)<=g.w/2+thr&&Math.abs(ly)<=g.h/2+thr;
   }
   if(a.type==="door"){
     const g=doorGeom(a,L);
@@ -2953,12 +3211,18 @@ $("#textEditorInput").addEventListener("keydown",e=>{
    committed and no history entry is created. */
 function cancelInProgressAnnotation(){
   tapPending=null;
+  /* A pinch never adds a polyline point: the pending tap is dropped,
+     points already tapped stay so drawing can continue after zooming. */
+  polyTap=null;
+  if(polyState){polyState.hover=null;if(!polyState.points.length)polyState=null;updatePolyUI()}
   if(annoDrag){
     const a=annoDrag.anno;
-    a.x=annoDrag.origX;a.y=annoDrag.origY;
+    if(typeof a.x==="number")a.x=annoDrag.origX;
+    if(typeof a.y==="number")a.y=annoDrag.origY;
     if(a.type==="text")a.size=annoDrag.origSize;
     if(a.type==="door"){a.r=annoDrag.origR;a.ang=annoDrag.origAng;a.sweep=annoDrag.origSweep}
-    if(a.type==="furniture")a.w=annoDrag.origW;
+    if(a.type==="image"){a.w=annoDrag.origW;a.rot=annoDrag.origRot}
+    if(a.type==="polyline"&&annoDrag.origPoints)a.points=annoDrag.origPoints.map(q=>({...q}));
     annoDrag=null;
   }
   doorPlace=null;
@@ -3096,40 +3360,56 @@ doodle.addEventListener("pointerdown",e=>{
     annoDraft={type:"number",symbol:sym.id,x:pt.x,y:pt.y,n:+sym.digit,color:sym.color,size:brush.size};
     redrawAnnotations();return;
   }
-  if(annoTool==="furniture"){
-    /* Corner handle of the selected item resizes it; pressing a placed
-       item grabs it for dragging (never adds a new one); empty plan
-       starts a tap-placement preview, committed on release so a second
-       finger (pinch zoom) can still cancel it. */
-    if(annoHandleAt(e)==="resize"){
-      const a=selectedAnno(),L=docLayout(doodle.width,doodle.height),c=annoPx(a,L);
-      annoDrag={anno:a,pointerId:e.pointerId,mode:"furniture-resize",
-        origX:a.x,origY:a.y,origW:a.w,
-        startDist:Math.max(10,Math.hypot(pt.px-c.x,pt.py-c.y)),
-        startClientX:e.clientX,startClientY:e.clientY,moved:false,snap:cloneState()};
-      doodle.style.cursor="nwse-resize";redrawAnnotations();return;
+  if(annoTool==="polyline"){
+    /* While a line is in progress every tap adds the next corner point
+       (committed on release, so a second finger can still cancel it).
+       With no line in progress, pressing a finished line drags the
+       whole line; pressing empty plan starts a new line. */
+    if(polyState){
+      polyTap={pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY};
+      polyState.hover=snapPolyPoint(pt);
+      updatePolyUI();redrawAnnotations();return;
     }
-    const hit=furnitureAtPoint(e);
+    const hit=polylineAtPoint(e);
     if(hit){
       ensureAnnoId(hit);selectAnno(hit.id);
-      furnitureDefaults.kind=hit.kind;
-      furnitureDefaults.rot=hit.rot||0;furnitureDefaults.flip=hit.flip<0?-1:1;
-      saveFurnitureDefaults();updateFurnitureUI();
-      annoDrag={anno:hit,pointerId:e.pointerId,mode:"move",
-        origX:hit.x,origY:hit.y,origW:hit.w,
-        offX:pt.x-hit.x,offY:pt.y-hit.y,
+      annoDrag={anno:hit,pointerId:e.pointerId,mode:"poly-move",
+        origPoints:hit.points.map(q=>({...q})),
+        startPt:{x:pt.x,y:pt.y},
         startClientX:e.clientX,startClientY:e.clientY,moved:false,snap:cloneState()};
       doodle.style.cursor="grabbing";redrawAnnotations();return;
     }
     selectAnno(null);
-    const def=furnitureDef(furnitureDefaults.kind);
-    tapPending={pointerId:e.pointerId,tool:"furniture",x:pt.x,y:pt.y,clientX:e.clientX,clientY:e.clientY};
-    annoSnap=cloneState();
-    annoDraft={type:"furniture",kind:def.id,x:pt.x,y:pt.y,
-      w:def.baseW*furnitureDefaults.scale/100,
-      rot:furnitureDefaults.rot||0,flip:furnitureDefaults.flip<0?-1:1,
-      color:furnitureDefaults.color,alpha:brush.alpha};
+    polyState={points:[],hover:{x:pt.x,y:pt.y,snap:null},snap:cloneState()};
+    polyTap={pointerId:e.pointerId,clientX:e.clientX,clientY:e.clientY};
     redrawAnnotations();return;
+  }
+  if(annoTool==="image"){
+    /* Corner handles of the selected picture delete / resize / rotate
+       it; pressing a placed picture drags it; empty plan deselects. */
+    const handle=annoHandleAt(e);
+    if(handle==="delete"){deleteSelectedAnno();return}
+    if(handle==="resize"||handle==="rotate"){
+      const a=selectedAnno(),L=docLayout(doodle.width,doodle.height),c=annoPx(a,L);
+      annoDrag={anno:a,pointerId:e.pointerId,mode:handle==="resize"?"image-resize":"image-rotate",
+        origX:a.x,origY:a.y,origW:a.w,origRot:a.rot||0,
+        startDist:Math.max(10,Math.hypot(pt.px-c.x,pt.py-c.y)),
+        startAng:Math.atan2(pt.py-c.y,pt.px-c.x),
+        minW:0.04*L.w/annoRef(L),maxW:1.25*L.w/annoRef(L),
+        startClientX:e.clientX,startClientY:e.clientY,moved:false,snap:cloneState()};
+      doodle.style.cursor=handle==="resize"?"nwse-resize":"grabbing";
+      redrawAnnotations();return;
+    }
+    const hit=imageAtPoint(e);
+    if(hit){
+      ensureAnnoId(hit);selectAnno(hit.id);
+      annoDrag={anno:hit,pointerId:e.pointerId,mode:"move",
+        origX:hit.x,origY:hit.y,origW:hit.w,origRot:hit.rot||0,
+        offX:pt.x-hit.x,offY:pt.y-hit.y,
+        startClientX:e.clientX,startClientY:e.clientY,moved:false,snap:cloneState()};
+      doodle.style.cursor="grabbing";redrawAnnotations();return;
+    }
+    selectAnno(null);redrawAnnotations();return;
   }
   if(annoTool==="eraser"){
     erasing=true;eraseSnap=cloneState();erasedAny=eraseAt(e);redrawAnnotations();return;
@@ -3179,13 +3459,32 @@ doodle.addEventListener("pointermove",e=>{
       a.size=clamp(Math.round(annoDrag.origSize*dist/annoDrag.startDist),8,140);
       brush.textSize=clamp(a.size,8,120);saveTextPrefs();syncTextSizeUI();
       if(a.size!==annoDrag.origSize)annoDrag.moved=true;
-    }else if(annoDrag.mode==="furniture-resize"){
+    }else if(annoDrag.mode==="poly-move"){
+      const m=edit.margin||{top:0,right:0,bottom:0,left:0};
+      let dx=pt.x-annoDrag.startPt.x,dy=pt.y-annoDrag.startPt.y;
+      const xs=annoDrag.origPoints.map(q=>q.x),ys=annoDrag.origPoints.map(q=>q.y);
+      dx=clamp(dx,-m.left-Math.min(...xs),1+m.right-Math.max(...xs));
+      dy=clamp(dy,-m.top-Math.min(...ys),1+m.bottom-Math.max(...ys));
+      a.points=annoDrag.origPoints.map(q=>({x:q.x+dx,y:q.y+dy}));
+      if(Math.hypot(e.clientX-annoDrag.startClientX,e.clientY-annoDrag.startClientY)>4)annoDrag.moved=true;
+    }else if(annoDrag.mode==="image-resize"){
       const c=annoPx(a,L);
       const dist=Math.hypot(pt.px-c.x,pt.py-c.y);
-      const def=furnitureDef(a.kind);
-      a.w=clamp(annoDrag.origW*dist/annoDrag.startDist,def.baseW*0.15,def.baseW*4);
-      furnitureDefaults.scale=furnitureScaleOf(a);saveFurnitureDefaults();updateFurnitureUI();
+      a.w=clamp(annoDrag.origW*dist/annoDrag.startDist,annoDrag.minW,annoDrag.maxW);
       if(Math.abs(a.w-annoDrag.origW)>0.0005)annoDrag.moved=true;
+      updateImageUI();
+    }else if(annoDrag.mode==="image-rotate"){
+      const c=annoPx(a,L);
+      const ang=Math.atan2(pt.py-c.y,pt.px-c.x);
+      let rot=normRot180(annoDrag.origRot+(ang-annoDrag.startAng)*180/Math.PI);
+      if(e.shiftKey)rot=Math.round(rot/15)*15;
+      else{
+        const near90=Math.round(rot/90)*90;
+        if(Math.abs(rot-near90)<=4)rot=near90===180?-180:near90;
+      }
+      a.rot=normRot180(rot);
+      if(Math.abs(a.rot-annoDrag.origRot)>0.1)annoDrag.moved=true;
+      updateImageUI();
     }else if(annoDrag.mode==="door-handle"){
       const H=annoPx(a,L);
       const dx=pt.px-H.x,dy=pt.py-H.y;
@@ -3216,11 +3515,16 @@ doodle.addEventListener("pointermove",e=>{
     }
     redrawAnnotations();return;
   }
+  if(polyTap&&polyTap.pointerId===e.pointerId&&polyState){
+    polyTap.clientX=e.clientX;polyTap.clientY=e.clientY;
+    polyState.hover=snapPolyPoint(docPoint(e));
+    updatePolyUI();redrawAnnotations();return;
+  }
   if(tapPending&&tapPending.pointerId===e.pointerId){
     const pt=docPoint(e);
     tapPending.x=pt.x;tapPending.y=pt.y;
     tapPending.clientX=e.clientX;tapPending.clientY=e.clientY;
-    if(annoDraft&&(annoDraft.type==="number"||annoDraft.type==="furniture")){annoDraft.x=pt.x;annoDraft.y=pt.y;redrawAnnotations()}
+    if(annoDraft&&annoDraft.type==="number"){annoDraft.x=pt.x;annoDraft.y=pt.y;redrawAnnotations()}
     return;
   }
   if(panning){
@@ -3285,10 +3589,12 @@ function finishAnnotation(e){
     doodle.style.cursor=annoTool==="text"?"text":"crosshair";
     if(!e||e.type==="pointercancel"){
       const a=drag.anno;
-      a.x=drag.origX;a.y=drag.origY;
+      if(typeof a.x==="number")a.x=drag.origX;
+      if(typeof a.y==="number")a.y=drag.origY;
       if(a.type==="text")a.size=drag.origSize;
       if(a.type==="door"){a.r=drag.origR;a.ang=drag.origAng;a.sweep=drag.origSweep}
-      if(a.type==="furniture")a.w=drag.origW;
+      if(a.type==="image"){a.w=drag.origW;a.rot=drag.origRot}
+      if(a.type==="polyline"&&drag.origPoints)a.points=drag.origPoints.map(q=>({...q}));
       redrawAnnotations();return;
     }
     if(drag.moved){
@@ -3323,6 +3629,24 @@ function finishAnnotation(e){
     toast("門弧已放置：壓住可拖移，拖把手調大小/方向，上方按鈕切換開門象限");
     redrawAnnotations();return;
   }
+  if(polyTap&&(!e||polyTap.pointerId===e.pointerId)){
+    const tap=polyTap;polyTap=null;
+    if(!e||e.type==="pointercancel"||!polyState){
+      if(polyState&&!polyState.points.length)polyState=null;
+      if(polyState)polyState.hover=null;
+      updatePolyUI();redrawAnnotations();return;
+    }
+    const now=performance.now();
+    const isDoubleTap=polyState.points.length>=2&&lastPolyTapPos&&
+      now-lastPolyTapAt<340&&Math.hypot(e.clientX-lastPolyTapPos.x,e.clientY-lastPolyTapPos.y)<18;
+    if(isDoubleTap){lastPolyTapAt=0;lastPolyTapPos=null;finishPolyline(false);return}
+    const snapped=snapPolyPoint(docPoint(e));
+    polyState.points.push({x:snapped.x,y:snapped.y});
+    polyState.hover=null;
+    lastPolyTapAt=now;lastPolyTapPos={x:e.clientX,y:e.clientY};
+    if(snapped.snap==="close"){finishPolyline(false);return}
+    updatePolyUI();redrawAnnotations();return;
+  }
   if(wasTap){
     tapPending=null;
     if(e&&e.type==="pointercancel"){annoDraft=null;annoSnap=null;redrawAnnotations();return}
@@ -3332,11 +3656,6 @@ function finishAnnotation(e){
     const draft=annoDraft,snap=annoSnap;
     annoDraft=null;annoSnap=null;
     if(draft&&draft.type==="number"&&snap){annotations.push(draft);commitHistory(snap)}
-    if(draft&&draft.type==="furniture"&&snap){
-      ensureAnnoId(draft);
-      annotations.push(draft);commitHistory(snap);
-      selectAnno(draft.id);
-    }
     redrawAnnotations();return;
   }
   if(panning){panning=null;doodle.style.cursor="grab";return}
@@ -3373,6 +3692,18 @@ function finishAnnotation(e){
   redrawAnnotations();
 }
 ["pointerup","pointercancel"].forEach(ev=>doodle.addEventListener(ev,finishAnnotation));
+doodle.addEventListener("pointermove",e=>{
+  if(mode!=="edit"||currentTool!=="annotate"||annoTool!=="polyline")return;
+  if(!polyState||!polyState.points.length||annoPointerId!==null||pinchActive)return;
+  if(e.pointerType!=="mouse"&&e.pointerType!=="pen")return;
+  polyState.hover=snapPolyPoint(docPoint(e));
+  updatePolyUI();redrawAnnotations();
+});
+doodle.addEventListener("dblclick",e=>{
+  if(annoTool==="polyline"&&polyState&&polyState.points.length>=2){
+    e.preventDefault();finishPolyline(false);
+  }
+});
 
 
 /* ---------- signatures (單位簽名) ----------
@@ -3684,7 +4015,7 @@ function pinchBaseline(){
   };
 }
 stageEl.addEventListener("pointerdown",e=>{
-  if(e.target.closest&&e.target.closest(".text-editor,.anno-sel-bar"))return;
+  if(e.target.closest&&e.target.closest(".text-editor,.anno-sel-bar,.poly-bar"))return;
   activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(activePointers.size>=2){
     if(!pinchActive){
@@ -4055,10 +4386,11 @@ $("#fsPdfPrev").onclick=()=>gotoPdfPage(pdfState.page-1);
 $("#fsPdfNext").onclick=()=>gotoPdfPage(pdfState.page+1);
 $$("#fsTools .fs-tool").forEach(b=>b.onclick=()=>{
   if(b.dataset.fstool==="signature"){if(currentTool!=="annotate")activateTool("annotate","signature");else setAnnoTool("signature");openSignaturePad();return}
+  if(b.dataset.fstool==="image"){if(currentTool!=="annotate")activateTool("annotate","image");else setAnnoTool("image");$("#insertImageInput").click();return}
   if(currentTool!=="annotate")activateTool("annotate",b.dataset.fstool);
   else setAnnoTool(b.dataset.fstool);
   if(b.dataset.fstool==="door")toast("門弧：按住門鉸鏈位置往外拉，決定大小與開門方向，放開放置");
-  if(b.dataset.fstool==="furniture")toast("家具：選好圖案後點圖面放置，壓住已放圖案可拖移");
+  if(b.dataset.fstool==="polyline")toast("連續直線：依序點每個轉角點，接近水平/垂直會自動吸附，按「✓ 完成」或雙擊結束");
   if(b.dataset.fstool==="text")toast("文字：點圖面輸入；壓住已放文字可拖移，點一下可編輯");
 });
 (function buildFsColors(){
@@ -4095,6 +4427,7 @@ $("#fsBrushSize").oninput=e=>{
   brush.size=+e.target.value;
   $("#brushSize").value=e.target.value;
   $("#brushSizeOut").textContent=e.target.value;
+  if(typeof onBrushSizeChanged==="function")onBrushSizeChanged();
 };
 addEventListener("keydown",e=>{
   if((e.key==="f"||e.key==="F")&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
@@ -4111,6 +4444,7 @@ function resetEditState(announce=true,clearHistory=false){
   overlays=[];selectedOverlay=null;
   annotations=[];annoCounter=1;annoDraft=null;
   selectedAnnoId=null;annoDrag=null;doorPlace=null;
+  if(typeof cancelPolyline==="function")cancelPolyline(true);
   if(typeof hideTextEditor==="function")hideTextEditor();
   if(clearHistory){history=[];redoStack=[]}
   fitView();drawOverlays();redrawAnnotations();updateUndoUI();
@@ -4128,8 +4462,12 @@ $("#redoBtn").onclick=()=>doRedo();
 addEventListener("keydown",e=>{
   if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"&&!e.shiftKey){e.preventDefault();doUndo()}
   if(((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==="z")||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="y")){e.preventDefault();doRedo()}
+  if(e.key==="Enter"&&polyState&&polyState.points.length>=2&&!/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){
+    e.preventDefault();finishPolyline(false);
+  }
   if(e.key==="Escape"){
-    if($("#textEditor").classList.contains("show"))closeTextEditor();
+    if(polyState)cancelPolyline(false);
+    else if($("#textEditor").classList.contains("show"))closeTextEditor();
     else if(fsMode)exitFullscreen();
   }
   if((e.key==="Delete"||e.key==="Backspace")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
@@ -4172,7 +4510,7 @@ function refreshExport(){
   $("#exportPreview").src=exportCanvas.toDataURL("image/png");
   $("#exportMeta").textContent=`${mode==="edit"?"圖面標註":"拼圖"} · ${exportCanvas.width} × ${exportCanvas.height} px · ${exportFmt.toUpperCase()}`;
 }
-$("#exportBtn").onclick=()=>{if(typeof closeTextEditor==="function")closeTextEditor();savePdfAnnotation();$("#exportAllPdfBtn").classList.toggle("hidden",!pdfState.doc);refreshExport();$("#exportModal").classList.add("show")};
+$("#exportBtn").onclick=()=>{if(typeof finishPolyline==="function")finishPolyline(true);if(typeof closeTextEditor==="function")closeTextEditor();savePdfAnnotation();$("#exportAllPdfBtn").classList.toggle("hidden",!pdfState.doc);refreshExport();$("#exportModal").classList.add("show")};
 $("#closeExport").onclick=()=>$("#exportModal").classList.remove("show");
 $("#exportModal").addEventListener("click",e=>{if(e.target.id==="exportModal")e.target.classList.remove("show")});
 $$("#formatSeg button").forEach(b=>b.onclick=()=>{exportFmt=b.dataset.fmt;$$("#formatSeg button").forEach(x=>x.classList.toggle("on",x===b));refreshExport()});
