@@ -198,6 +198,39 @@ select.text-input{appearance:none}
 .text-editor .ok{background:#e11d1d;color:#fff}
 .text-editor .cancel{background:var(--chip)}
 
+/* signature */
+.stage-bar{gap:6px;padding:9px 10px}
+.stage-bar button{padding:6px 10px}
+#imgInfo{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.stage-bar button.fs-enter-btn{padding:8px 12px}
+.stage-bar button.sig-enter-btn{background:rgba(255,105,0,.18);color:#ffb25e;font-weight:900;min-height:44px;padding:8px 13px;border:1.5px solid rgba(255,138,42,.7);touch-action:manipulation}
+.stage-bar button.sig-enter-btn:hover{background:rgba(255,105,0,.36);color:#fff}
+.stage-bar button.sig-enter-btn:active{transform:scale(.96)}
+.anno-tool.sig-tool{border-color:rgba(255,105,0,.65);color:#e05a00;background:rgba(255,105,0,.08)}
+.fs-tool.sig-tool{background:rgba(255,105,0,.30);color:#ffb25e;font-weight:900}
+.fs-tool.sig-tool.on{background:#e11d1d;color:#fff}
+.sig-veil{z-index:120;touch-action:none;overscroll-behavior:contain;padding:14px}
+.sig-modal{width:min(920px,100%);padding:18px}
+.sig-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:13px}
+.sig-head .sub{margin:2px 0 0}
+.sig-colors{display:flex;gap:9px;margin-left:auto;flex:none;padding-top:4px}
+.sig-color{width:36px;height:36px;min-height:36px;border-radius:50%;border:2px solid rgba(0,0,0,.14);padding:0}
+.sig-color.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4.5px var(--orange)}
+.sig-pad-wrap{background:#fff;border:2px solid var(--line);border-radius:16px;overflow:hidden}
+#sigPad{display:block;width:100%;height:clamp(230px,44dvh,400px);touch-action:none;cursor:crosshair;background:#fff}
+.sig-actions{display:flex;gap:9px;margin-top:14px}
+.sig-btn{flex:1;background:var(--chip);font-weight:800;border-radius:14px;padding:13px 6px;font-size:15px;min-height:50px;touch-action:manipulation}
+.sig-btn:active{transform:scale(.98)}
+.sig-btn.sig-done{background:var(--orange);color:#fff;box-shadow:0 6px 18px rgba(255,105,0,.35)}
+.sig-btn.sig-done:disabled{opacity:.38;box-shadow:none;cursor:default}
+@media(max-height:520px){
+ .sig-modal{padding:12px}
+ .sig-head{margin-bottom:8px}
+ #sigPad{height:54dvh}
+ .sig-actions{margin-top:9px}
+ .sig-btn{min-height:44px;padding:9px 6px}
+}
+
 @media(max-width:860px){
  .brand small{display:none}.brand span.name{display:none}
  .topbar{gap:6px;padding:9px 10px}
@@ -247,7 +280,7 @@ body.fs-mode .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 #fsZoomLabel{font-size:12.5px;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 .fs-body{display:flex;flex-direction:column;gap:8px}
 body.fs-tools-collapsed .fs-body{display:none}
-.fs-tools{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+.fs-tools{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
 .fs-tool{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:12px;background:rgba(255,255,255,.07);color:#e8e8ee;font-size:11.5px;font-weight:700;min-height:50px}
 .fs-tool svg{width:20px;height:20px}
 .fs-tool:hover{background:rgba(255,255,255,.15)}
@@ -346,6 +379,7 @@ body.fs-tools-collapsed .fs-body{display:none}
       </div>
       <button type="button" id="rotateLeftBtn" class="rotate-btn" title="圖面向左轉 90°（標註一起轉）" aria-label="圖面向左轉 90 度">↺ 向左轉 90°</button>
       <button type="button" id="rotateRightBtn" class="rotate-btn" title="圖面向右轉 90°（標註一起轉）" aria-label="圖面向右轉 90 度">↻ 向右轉 90°</button>
+      <button type="button" id="sigBtn" class="sig-enter-btn" title="開啟簽名板，簽完放到圖面上拖移">✍ 簽名</button>
       <button id="openBtn">開啟圖片 / PDF</button>
       <button type="button" id="fullscreenBtn" class="fs-enter-btn" title="全螢幕編輯（快捷鍵 F）">⛶ 全螢幕編輯</button>
       <button id="compareBtn">按住看原圖</button>
@@ -377,6 +411,7 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button class="fs-tool" data-fstool="cross"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>打叉</button>
           <button class="fs-tool" data-fstool="number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M10 9.5 12 8v8" stroke-linecap="round"/></svg>符號</button>
           <button class="fs-tool" data-fstool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
+          <button class="fs-tool sig-tool" data-fstool="signature" title="開啟簽名板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 17.5c3-6 5-9 6.5-9 1.2 0 .8 3.4-.4 5.6-.9 1.7-2.3 3-3.6 3.4 2.8.3 6.2-.6 8.5-2.5"/><path d="M3 21h18"/></svg>簽名</button>
           <button class="fs-tool" data-fstool="eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l3.9 3.9a2 2 0 0 1 0 2.8L11 20"/><path d="M7 20h13"/></svg>橡皮擦</button>
         </div>
         <div class="fs-row">
@@ -490,6 +525,7 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button class="anno-tool" data-atool="cross"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>打叉</button>
           <button class="anno-tool" data-atool="number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M10 9.5 12 8v8" stroke-linecap="round"/></svg>符號</button>
           <button class="anno-tool" data-atool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
+          <button class="anno-tool sig-tool" data-atool="signature" title="開啟簽名板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 17.5c3-6 5-9 6.5-9 1.2 0 .8 3.4-.4 5.6-.9 1.7-2.3 3-3.6 3.4 2.8.3 6.2-.6 8.5-2.5"/><path d="M3 21h18"/></svg>簽名</button>
           <button class="anno-tool" data-atool="eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l3.9 3.9a2 2 0 0 1 0 2.8L11 20"/><path d="M7 20h13"/></svg>橡皮擦</button>
         </div>
         <h3>快速顏色</h3>
@@ -503,6 +539,15 @@ body.fs-tools-collapsed .fs-body{display:none}
         <p class="hint" style="margin-top:0">符號太遮住房間格局時往左調小（最小 25%）；調整時，已放置的符號會即時一起縮放。符號位置稍偏時，選符號工具後壓住已放置的符號拖動，就能移到正確位置（不會新增符號）。</p>
         <div class="symbol-grid" id="symbolGrid"></div>
         <div class="symbol-total" id="symbolTotal"></div>
+        <h3>單位簽名</h3>
+        <button class="primary-btn" id="addSignatureBtn" style="margin-top:0">✍ 新增簽名（開啟簽名板）</button>
+        <div class="symbol-total" id="signatureCount">尚未放置簽名</div>
+        <div id="signatureEditBox" class="hidden">
+          <div class="slider-row"><label>簽名大小</label><input type="range" id="sigSize" min="15" max="90" step="1" value="34" aria-label="所選簽名大小"><output id="sigSizeOut">34%</output></div>
+          <button class="ghost-btn danger" id="deleteSignatureBtn" style="margin-top:2px">刪除所選簽名</button>
+        </div>
+        <button class="ghost-btn" id="sigMoveBtn">移動 / 調整已放置的簽名</button>
+        <p class="hint">點「新增簽名」會跳出放大的簽名板，簽完按「完成放置」，簽名會以透明背景放到圖面中央。放置後壓住簽名可拖移到正確位置，拖右下角橘色圓點可調整大小（或用上方滑桿），點右上角 ✕ 可刪除該簽名；可重複新增多個不同單位的簽名。圖面轉向時簽名會跟著一起轉，匯出圖片 / PDF 也會包含簽名。切換到其他工具後，按「移動 / 調整已放置的簽名」即可回到拖移模式。</p>
         <h3>擴充白邊（寫計算式）</h3>
         <div class="margin-grid">
           <button data-margin="top">↑ 上方加白邊</button>
@@ -591,6 +636,28 @@ body.fs-tools-collapsed .fs-body{display:none}
 <input type="file" id="multiFileInput" accept="image/*,application/pdf,.pdf" multiple class="hidden">
 <div class="drop-veil" id="dropVeil">放開以開啟圖片或 PDF</div>
 <div class="toast" id="toast"></div>
+
+<div class="modal-veil sig-veil" id="sigModal" role="dialog" aria-modal="true" aria-label="簽名板">
+  <div class="modal sig-modal">
+    <div class="sig-head">
+      <div>
+        <h2>簽名</h2>
+        <p class="sub">請在下方白框內用手指、觸控筆或滑鼠簽名，簽完按「完成放置」放到圖面上。</p>
+      </div>
+      <div class="sig-colors" aria-label="簽名顏色">
+        <button type="button" class="sig-color on" data-sigcolor="#1a2f7a" style="background:#1a2f7a" aria-label="深藍色簽名" title="深藍"></button>
+        <button type="button" class="sig-color" data-sigcolor="#111111" style="background:#111111" aria-label="黑色簽名" title="黑"></button>
+        <button type="button" class="sig-color" data-sigcolor="#c81e1e" style="background:#c81e1e" aria-label="紅色簽名" title="紅"></button>
+      </div>
+    </div>
+    <div class="sig-pad-wrap"><canvas id="sigPad" aria-label="簽名書寫區"></canvas></div>
+    <div class="sig-actions">
+      <button type="button" class="sig-btn" id="sigClear">清除重簽</button>
+      <button type="button" class="sig-btn" id="sigCancel">取消</button>
+      <button type="button" class="sig-btn sig-done" id="sigDone" disabled>完成放置</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-veil" id="exportModal">
   <div class="modal">
@@ -774,12 +841,12 @@ function applyState(st){
   render();drawOverlays();updateUndoUI();
 }
 function doUndo(){
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();
   if(mode!=="edit"||!history.length){toast("沒有可復原的步驟");return}
   redoStack.push(cloneState());applyState(history.pop());toast("已復原");
 }
 function doRedo(){
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();
   if(mode!=="edit"||!redoStack.length){toast("沒有可重做的步驟");return}
   history.push(cloneState());applyState(redoStack.pop());toast("已重做");
 }
@@ -791,6 +858,7 @@ function updateUndoUI(){
   const fu=$("#fsUndo"),fr2=$("#fsRedo");
   if(fu)fu.disabled=!u;if(fr2)fr2.disabled=!r;
   updateSymbolCounts();
+  if(typeof updateSignatureUI==="function")updateSignatureUI();
 }
 
 function filterCSS(){
@@ -1307,12 +1375,15 @@ CROPS.forEach(([label,val],i)=>{
    only, so other pages keep their own direction and annotations. */
 function rotatePlan(dir){
   if(mode!=="edit"||!edit.img)return;
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();
   snapshot();
   const rotPt=pt=>dir>0?{x:1-pt.y,y:pt.x}:{x:pt.y,y:1-pt.x};
   annotations.forEach(a=>{
     if(a.points)a.points=a.points.map(rotPt);
     if(typeof a.x==="number"&&typeof a.y==="number"){const q=rotPt(a);a.x=q.x;a.y=q.y}
+    /* A signature is ink on the plan: its orientation turns with the
+       plan (unlike symbol digits / text, which stay upright). */
+    if(a.type==="signature")a.rot=((a.rot||0)+dir*90+360)%360;
   });
   overlays.forEach(o=>{
     const q=rotPt({x:o.x/100,y:o.y/100});o.x=q.x*100;o.y=q.y*100;
@@ -1498,7 +1569,10 @@ function setAnnoTool(tool){
   $("#quickAnnotate").classList.toggle("on",currentTool==="annotate"&&tool!=="pan");
   $("#quickPan").classList.toggle("on",currentTool==="annotate"&&tool==="pan");
 }
-$$("#annoTools .anno-tool").forEach(b=>b.onclick=()=>setAnnoTool(b.dataset.atool));
+$$("#annoTools .anno-tool").forEach(b=>b.onclick=()=>{
+  if(b.dataset.atool==="signature"){setAnnoTool("signature");openSignaturePad()}
+  else setAnnoTool(b.dataset.atool);
+});
 function updateSymbolCounts(){
   let total=0;
   SYMBOLS.forEach(sym=>{
@@ -1575,7 +1649,7 @@ function onSymbolSizeInput(e){
 syncSymbolSizeUI();
 $("#clearDoodle").onclick=()=>{
   if(!annotations.length){toast("目前沒有標註");return}
-  snapshot();annotations=[];annoCounter=1;redrawAnnotations();updateUndoUI();toast("標註已清除，可復原");
+  snapshot();annotations=[];annoCounter=1;redrawAnnotations();updateUndoUI();toast("標註與簽名已清除，可復原");
 };
 $("#annoUndo").onclick=()=>doUndo();
 $("#annoRedo").onclick=()=>doRedo();
@@ -1655,6 +1729,25 @@ function drawOneAnnotation(g,a,W,H){
     const label=sym?sym.digit:String(a.n);
     g.font=`900 ${r*1.35}px "Noto Sans TC",sans-serif`;
     g.fillText(label,p.x,p.y+r*0.05);
+  }else if(a.type==="signature"){
+    const c=annoPx(a,L);
+    const wPx=a.w*annoRef(L), hPx=wPx/Math.max(0.2,a.aspect||2.5);
+    g.globalAlpha=1;
+    g.translate(c.x,c.y);
+    g.rotate((a.rot||0)*Math.PI/180);
+    (a.strokes||[]).forEach(st=>{
+      const pts=st.points.map(pt=>({x:(pt.x-0.5)*wPx,y:(pt.y-0.5)*hPx}));
+      if(!pts.length)return;
+      g.strokeStyle=st.color||"#1a2f7a";g.fillStyle=st.color||"#1a2f7a";
+      g.lineWidth=Math.max(1,(st.lw||0.012)*wPx);
+      if(pts.length===1){g.beginPath();g.arc(pts[0].x,pts[0].y,g.lineWidth/2,0,7);g.fill();return}
+      g.beginPath();g.moveTo(pts[0].x,pts[0].y);
+      for(let i=1;i<pts.length-1;i++){
+        const mx=(pts[i].x+pts[i+1].x)/2,my=(pts[i].y+pts[i+1].y)/2;
+        g.quadraticCurveTo(pts[i].x,pts[i].y,mx,my);
+      }
+      g.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);g.stroke();
+    });
   }else if(a.type==="text"){
     const p=annoPx(a,L);
     const px=(a.size||22)/1100*annoRef(L);
@@ -1684,6 +1777,7 @@ function redrawAnnotations(){
     dctx.beginPath();dctx.arc(c.x,c.y,r*1.55,0,7);dctx.stroke();
     dctx.restore();
   }
+  if(typeof drawSignatureSelection==="function")drawSignatureSelection();
 }
 function symbolAtPoint(e){
   const pt=docPoint(e);
@@ -1714,6 +1808,12 @@ function annotationHit(a,p,thr){
   if(a.type==="number"){
     const c=annoPx(a,L),r=symbolRadius(L)+thr;
     return Math.abs(p.x-c.x)<=r&&Math.abs(p.y-c.y)<=r;
+  }
+  if(a.type==="signature"){
+    const c=annoPx(a,L),wPx=a.w*annoRef(L),hPx=wPx/Math.max(0.2,a.aspect||2.5);
+    const rot=(a.rot||0)*Math.PI/180,dx=p.x-c.x,dy=p.y-c.y;
+    const lx=dx*Math.cos(rot)+dy*Math.sin(rot),ly=-dx*Math.sin(rot)+dy*Math.cos(rot);
+    return Math.abs(lx)<=wPx/2+thr&&Math.abs(ly)<=hPx/2+thr;
   }
   if(a.type==="text"){
     const c=annoPx(a,L),px=(a.size||22)/1100*annoRef(L);
@@ -1776,6 +1876,10 @@ function cancelInProgressAnnotation(){
     symbolDrag.anno.x=symbolDrag.origX;symbolDrag.anno.y=symbolDrag.origY;
     symbolDrag=null;
   }
+  if(typeof sigDrag!=="undefined"&&sigDrag){
+    sigDrag.anno.x=sigDrag.origX;sigDrag.anno.y=sigDrag.origY;sigDrag.anno.w=sigDrag.origW;
+    sigDrag=null;
+  }
   annoDraft=null;annoSnap=null;
   if(erasing){
     if(eraseSnap&&eraseSnap.annotations)annotations=eraseSnap.annotations;
@@ -1804,6 +1908,29 @@ doodle.addEventListener("pointerdown",e=>{
     doodle.style.cursor="grabbing";return;
   }
   const pt=docPoint(e);
+  if(annoTool==="signature"){
+    if(signatureCornerAt(e,"delete")){deleteSelectedSignature();return}
+    if(signatureCornerAt(e,"resize")){
+      const a=selectedSignature(),L=docLayout(doodle.width,doodle.height),c=annoPx(a,L);
+      sigDrag={anno:a,pointerId:e.pointerId,mode:"resize",
+        origX:a.x,origY:a.y,origW:a.w,
+        startDist:Math.max(8,Math.hypot(pt.px-c.x,pt.py-c.y)),
+        minW:0.07*L.w/annoRef(L),maxW:1.05*L.w/annoRef(L),
+        moved:false,snap:cloneState()};
+      doodle.style.cursor="nwse-resize";redrawAnnotations();return;
+    }
+    const hit=signatureAtPoint(e);
+    if(hit){
+      selectSignature(hit.id);
+      sigDrag={anno:hit,pointerId:e.pointerId,mode:"move",
+        origX:hit.x,origY:hit.y,origW:hit.w,
+        offX:pt.x-hit.x,offY:pt.y-hit.y,
+        startClientX:e.clientX,startClientY:e.clientY,
+        moved:false,snap:cloneState()};
+      doodle.style.cursor="grabbing";redrawAnnotations();return;
+    }
+    selectSignature(null);redrawAnnotations();return;
+  }
   if(annoTool==="text"){
     tapPending={pointerId:e.pointerId,tool:"text",x:pt.x,y:pt.y,clientX:e.clientX,clientY:e.clientY};
     return;
@@ -1839,6 +1966,22 @@ doodle.addEventListener("pointerdown",e=>{
 doodle.addEventListener("pointermove",e=>{
   if(pinchActive||suppressedPointers.has(e.pointerId))return;
   if(annoPointerId===null||e.pointerId!==annoPointerId)return;
+  if(typeof sigDrag!=="undefined"&&sigDrag&&sigDrag.pointerId===e.pointerId){
+    const pt=docPoint(e);
+    if(sigDrag.mode==="move"){
+      const m=edit.margin||{top:0,right:0,bottom:0,left:0};
+      sigDrag.anno.x=clamp(pt.x-sigDrag.offX,-m.left,1+m.right);
+      sigDrag.anno.y=clamp(pt.y-sigDrag.offY,-m.top,1+m.bottom);
+      if(Math.hypot(e.clientX-sigDrag.startClientX,e.clientY-sigDrag.startClientY)>3)sigDrag.moved=true;
+    }else{
+      const L=docLayout(doodle.width,doodle.height),c=annoPx(sigDrag.anno,L);
+      const dist=Math.hypot(pt.px-c.x,pt.py-c.y);
+      sigDrag.anno.w=clamp(sigDrag.origW*dist/sigDrag.startDist,sigDrag.minW,sigDrag.maxW);
+      if(Math.abs(sigDrag.anno.w-sigDrag.origW)>0.002)sigDrag.moved=true;
+      updateSignatureUI();
+    }
+    redrawAnnotations();return;
+  }
   if(symbolDrag&&symbolDrag.pointerId===e.pointerId){
     const pt=docPoint(e);
     const m=edit.margin||{top:0,right:0,bottom:0,left:0};
@@ -1888,6 +2031,16 @@ function finishAnnotation(e){
      pending work when the pinch started; this is the final check. */
   if(pinchActive||activePointers.size>1||(e&&suppressedPointers.has(e.pointerId))){
     cancelInProgressAnnotation();return;
+  }
+  if(typeof sigDrag!=="undefined"&&sigDrag&&(!e||sigDrag.pointerId===e.pointerId)){
+    const drag=sigDrag;sigDrag=null;
+    doodle.style.cursor="crosshair";
+    if(!e||e.type==="pointercancel"||!drag.moved){
+      drag.anno.x=drag.origX;drag.anno.y=drag.origY;drag.anno.w=drag.origW;
+    }else{
+      commitHistory(drag.snap);
+    }
+    updateSignatureUI();redrawAnnotations();return;
   }
   if(symbolDrag&&(!e||symbolDrag.pointerId===e.pointerId)){
     const drag=symbolDrag;symbolDrag=null;
@@ -1944,6 +2097,295 @@ function finishAnnotation(e){
   redrawAnnotations();
 }
 ["pointerup","pointercancel"].forEach(ev=>doodle.addEventListener(ev,finishAnnotation));
+
+
+/* ---------- signatures (單位簽名) ----------
+   A signature is a vector annotation: strokes normalized into their own
+   bounding box, placed by centre (x/y in displayed-plan coordinates),
+   width `w` as a fraction of annoRef() so it keeps its size relative to
+   the plan across rotation/zoom, `aspect` = width/height of the ink,
+   and `rot` so it turns with the plan like ink on paper. Transparent
+   background, redrawn from vectors at export resolution, stored per
+   PDF page with the other annotations, and undoable through the normal
+   history (add / move / resize / delete are each one step). */
+let selectedSignatureId=null, sigSeq=0, sigDrag=null;
+function signatures(){return annotations.filter(a=>a.type==="signature")}
+function selectedSignature(){return annotations.find(a=>a.type==="signature"&&a.id===selectedSignatureId)||null}
+function selectSignature(id){
+  selectedSignatureId=id;
+  if(id){selectedOverlay=null;drawOverlays()}
+  updateSignatureUI();
+}
+function signatureGeom(a,L){
+  const w=a.w*annoRef(L);
+  return{c:annoPx(a,L),w,h:w/Math.max(0.2,a.aspect||2.5),rot:(a.rot||0)*Math.PI/180};
+}
+function signatureLocal(a,e){
+  const pt=docPoint(e),L=docLayout(doodle.width,doodle.height),g=signatureGeom(a,L);
+  const dx=pt.px-g.c.x,dy=pt.py-g.c.y;
+  return{pt,L,g,
+    lx:dx*Math.cos(g.rot)+dy*Math.sin(g.rot),
+    ly:-dx*Math.sin(g.rot)+dy*Math.cos(g.rot)};
+}
+function signatureAtPoint(e){
+  const rect=doodle.getBoundingClientRect();
+  const pad=Math.max(12*doodle.width/Math.max(1,rect.width),8);
+  for(let i=annotations.length-1;i>=0;i--){
+    const a=annotations[i];
+    if(a.type!=="signature")continue;
+    const s=signatureLocal(a,e);
+    if(Math.abs(s.lx)<=s.g.w/2+pad&&Math.abs(s.ly)<=s.g.h/2+pad)return a;
+  }
+  return null;
+}
+/* Corner handles of the selected signature: bottom-right resizes,
+   top-right (✕) deletes. Hit radius is screen-based so it stays
+   tappable at any zoom. */
+function signatureCornerAt(e,which){
+  const a=selectedSignature();
+  if(!a||annoTool!=="signature")return false;
+  const s=signatureLocal(a,e);
+  const cx=s.g.w/2, cy=which==="delete"?-s.g.h/2:s.g.h/2;
+  const rect=doodle.getBoundingClientRect();
+  const r=Math.max(23*doodle.width/Math.max(1,rect.width),s.g.w*0.07);
+  return Math.hypot(s.lx-cx,s.ly-cy)<=r;
+}
+function drawSignatureSelection(){
+  if(mode!=="edit"||annoTool!=="signature")return;
+  const a=selectedSignature();
+  if(!a)return;
+  const L=docLayout(doodle.width,doodle.height),g=signatureGeom(a,L);
+  const rect=doodle.getBoundingClientRect();
+  const hr=clamp(11*doodle.width/Math.max(1,rect.width),7,annoRef(L)*0.03);
+  dctx.save();
+  dctx.translate(g.c.x,g.c.y);dctx.rotate(g.rot);
+  dctx.strokeStyle="#ff6900";dctx.lineWidth=Math.max(2,annoRef(L)*0.0032);
+  dctx.setLineDash([Math.max(6,g.w*0.035),Math.max(4,g.w*0.025)]);
+  dctx.strokeRect(-g.w/2,-g.h/2,g.w,g.h);
+  dctx.setLineDash([]);
+  /* resize handle, bottom-right */
+  dctx.beginPath();dctx.arc(g.w/2,g.h/2,hr,0,7);
+  dctx.fillStyle="#ff6900";dctx.fill();
+  dctx.lineWidth=Math.max(2,hr*0.22);dctx.strokeStyle="#fff";dctx.stroke();
+  dctx.strokeStyle="#fff";dctx.lineWidth=Math.max(1.6,hr*0.2);dctx.lineCap="round";
+  dctx.beginPath();
+  dctx.moveTo(g.w/2-hr*0.42,g.h/2+hr*0.42);dctx.lineTo(g.w/2+hr*0.42,g.h/2-hr*0.42);
+  dctx.moveTo(g.w/2+hr*0.05,g.h/2-hr*0.42);dctx.lineTo(g.w/2+hr*0.42,g.h/2-hr*0.42);dctx.lineTo(g.w/2+hr*0.42,g.h/2-hr*0.05);
+  dctx.stroke();
+  /* delete handle, top-right */
+  dctx.beginPath();dctx.arc(g.w/2,-g.h/2,hr,0,7);
+  dctx.fillStyle="#e11d1d";dctx.fill();
+  dctx.lineWidth=Math.max(2,hr*0.22);dctx.strokeStyle="#fff";dctx.stroke();
+  dctx.strokeStyle="#fff";dctx.lineWidth=Math.max(1.8,hr*0.24);
+  dctx.beginPath();
+  dctx.moveTo(g.w/2-hr*0.38,-g.h/2-hr*0.38);dctx.lineTo(g.w/2+hr*0.38,-g.h/2+hr*0.38);
+  dctx.moveTo(g.w/2+hr*0.38,-g.h/2-hr*0.38);dctx.lineTo(g.w/2-hr*0.38,-g.h/2+hr*0.38);
+  dctx.stroke();
+  dctx.restore();
+}
+function updateSignatureUI(){
+  const list=signatures();
+  if(selectedSignatureId&&!list.some(a=>a.id===selectedSignatureId))selectedSignatureId=null;
+  const count=$("#signatureCount");
+  if(count)count.textContent=list.length?("已放置簽名 "+list.length+" 個（可再新增其他單位簽名）"):"尚未放置簽名";
+  const box=$("#signatureEditBox"),a=selectedSignature();
+  if(box)box.classList.toggle("hidden",!a);
+  const slider=$("#sigSize");
+  if(a&&slider&&document.activeElement!==slider){
+    const L=docLayout(doodle.width,doodle.height);
+    const pct=clamp(Math.round(a.w*annoRef(L)/Math.max(1,L.w)*100),15,90);
+    slider.value=pct;$("#sigSizeOut").textContent=pct+"%";
+  }
+}
+function deleteSelectedSignature(){
+  const a=selectedSignature();
+  if(!a)return;
+  const snap=cloneState();
+  annotations=annotations.filter(x=>x!==a);
+  selectedSignatureId=null;
+  commitHistory(snap);
+  updateSignatureUI();redrawAnnotations();
+  toast("簽名已刪除，可復原");
+}
+/* Selected-signature size slider: live resize, one undo step per
+   adjustment (same pattern as the symbol-size slider). */
+let sigSizeSnap=null,sigSizeStart=null,sigSizeTimer=null;
+function flushSignatureSizeHistory(){
+  clearTimeout(sigSizeTimer);sigSizeTimer=null;
+  const a=selectedSignature();
+  if(sigSizeSnap&&a&&a.w!==sigSizeStart)commitHistory(sigSizeSnap);
+  sigSizeSnap=null;sigSizeStart=null;
+}
+$("#sigSize").addEventListener("input",e=>{
+  const a=selectedSignature();
+  if(!a)return;
+  if(!sigSizeSnap){sigSizeSnap=cloneState();sigSizeStart=a.w}
+  const L=docLayout(doodle.width,doodle.height);
+  a.w=clamp((+e.target.value)/100*L.w/annoRef(L),0.05,1.4);
+  $("#sigSizeOut").textContent=e.target.value+"%";
+  redrawAnnotations();
+  clearTimeout(sigSizeTimer);
+  sigSizeTimer=setTimeout(flushSignatureSizeHistory,600);
+});
+$("#sigSize").addEventListener("change",flushSignatureSizeHistory);
+$("#deleteSignatureBtn").onclick=deleteSelectedSignature;
+$("#sigMoveBtn").onclick=()=>{
+  if(!signatures().length){openSignaturePad();return}
+  activateTool("annotate","signature");
+  toast("壓住簽名拖移位置，拖右下角圓點調整大小，點右上角 ✕ 刪除");
+};
+
+/* --- enlarged signature pad (like signing at a service counter) --- */
+const sigCanvas=$("#sigPad"),sigCtx=sigCanvas.getContext("2d");
+let sigPadOpen=false,sigStrokes=[],sigCurrent=null,sigPointerId=null,sigColor="#1a2f7a";
+let sigCssW=0,sigCssH=0,sigDpr=1;
+function redrawSigPad(){
+  if(!sigCssW||!sigCssH)return;
+  sigCtx.setTransform(sigDpr,0,0,sigDpr,0,0);
+  sigCtx.fillStyle="#ffffff";sigCtx.fillRect(0,0,sigCssW,sigCssH);
+  sigCtx.save();
+  sigCtx.strokeStyle="#d9dee9";sigCtx.lineWidth=1.5;sigCtx.setLineDash([7,6]);
+  sigCtx.beginPath();sigCtx.moveTo(sigCssW*0.04,sigCssH*0.8);sigCtx.lineTo(sigCssW*0.96,sigCssH*0.8);sigCtx.stroke();
+  sigCtx.restore();
+  const all=sigCurrent?sigStrokes.concat([sigCurrent]):sigStrokes;
+  if(!all.length){
+    sigCtx.fillStyle="#c2c9d8";
+    sigCtx.font='600 21px "Noto Sans TC","PingFang TC",sans-serif';
+    sigCtx.textAlign="center";sigCtx.textBaseline="middle";
+    sigCtx.fillText("請在此處簽名",sigCssW/2,sigCssH*0.44);
+  }
+  sigCtx.lineCap="round";sigCtx.lineJoin="round";
+  all.forEach(st=>{
+    const pts=st.points.map(pt=>({x:pt.x*sigCssW,y:pt.y*sigCssH}));
+    if(!pts.length)return;
+    sigCtx.strokeStyle=st.color;sigCtx.fillStyle=st.color;
+    sigCtx.lineWidth=Math.max(1.6,st.lw*sigCssW);
+    if(pts.length===1){sigCtx.beginPath();sigCtx.arc(pts[0].x,pts[0].y,sigCtx.lineWidth/2,0,7);sigCtx.fill();return}
+    sigCtx.beginPath();sigCtx.moveTo(pts[0].x,pts[0].y);
+    for(let i=1;i<pts.length-1;i++){
+      const mx=(pts[i].x+pts[i+1].x)/2,my=(pts[i].y+pts[i+1].y)/2;
+      sigCtx.quadraticCurveTo(pts[i].x,pts[i].y,mx,my);
+    }
+    sigCtx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);sigCtx.stroke();
+  });
+  $("#sigDone").disabled=!sigStrokes.length;
+}
+function sizeSigPad(){
+  const r=sigCanvas.getBoundingClientRect();
+  if(r.width<20||r.height<20)return;
+  sigCssW=r.width;sigCssH=r.height;
+  sigDpr=Math.min(window.devicePixelRatio||1,2.5);
+  sigCanvas.width=Math.round(r.width*sigDpr);
+  sigCanvas.height=Math.round(r.height*sigDpr);
+  redrawSigPad();
+}
+function openSignaturePad(){
+  if(mode!=="edit")setMode("edit");
+  activateTool("annotate","signature");
+  closeTextEditor();
+  sigStrokes=[];sigCurrent=null;sigPointerId=null;
+  $("#sigModal").classList.add("show");
+  sigPadOpen=true;
+  requestAnimationFrame(sizeSigPad);
+  setTimeout(sizeSigPad,80);
+}
+function closeSignaturePad(){
+  $("#sigModal").classList.remove("show");
+  sigPadOpen=false;sigCurrent=null;sigPointerId=null;
+}
+function sigPadPoint(e){
+  const r=sigCanvas.getBoundingClientRect();
+  return{x:clamp((e.clientX-r.left)/Math.max(1,r.width),0,1),
+         y:clamp((e.clientY-r.top)/Math.max(1,r.height),0,1)};
+}
+sigCanvas.addEventListener("pointerdown",e=>{
+  if(!sigPadOpen||sigPointerId!==null)return; /* one pen only: a second finger can never draw or zoom */
+  e.preventDefault();
+  sigPointerId=e.pointerId;
+  try{sigCanvas.setPointerCapture(e.pointerId)}catch(err){}
+  const lw=clamp(sigCssW*0.0048,2.6,4.6)/Math.max(1,sigCssW);
+  sigCurrent={color:sigColor,lw,points:[sigPadPoint(e)]};
+  redrawSigPad();
+});
+sigCanvas.addEventListener("pointermove",e=>{
+  if(!sigCurrent||e.pointerId!==sigPointerId)return;
+  e.preventDefault();
+  const pt=sigPadPoint(e),last=sigCurrent.points[sigCurrent.points.length-1];
+  if(Math.hypot((pt.x-last.x)*sigCssW,(pt.y-last.y)*sigCssH)<1.3)return;
+  sigCurrent.points.push(pt);
+  redrawSigPad();
+});
+function finishSigStroke(e){
+  if(!sigCurrent||(e&&e.pointerId!==sigPointerId))return;
+  if(sigCurrent.points.length)sigStrokes.push(sigCurrent);
+  sigCurrent=null;sigPointerId=null;
+  redrawSigPad();
+}
+["pointerup","pointercancel"].forEach(ev=>sigCanvas.addEventListener(ev,finishSigStroke));
+sigCanvas.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+$("#sigModal").addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+$$(".sig-color").forEach(b=>b.onclick=()=>{
+  sigColor=b.dataset.sigcolor;
+  $$(".sig-color").forEach(x=>x.classList.toggle("on",x===b));
+});
+$("#sigClear").onclick=()=>{sigStrokes=[];sigCurrent=null;sigPointerId=null;redrawSigPad()};
+$("#sigCancel").onclick=()=>{closeSignaturePad();toast(signatures().length?"已取消，可壓住圖面上的簽名拖移":"已取消簽名")};
+$("#sigDone").onclick=()=>{
+  if(!sigStrokes.length||!sigCssW)return;
+  /* Trim to the ink bounding box so placement size is predictable,
+     then store strokes normalized into that box. */
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  sigStrokes.forEach(st=>st.points.forEach(pt=>{
+    minX=Math.min(minX,pt.x*sigCssW);maxX=Math.max(maxX,pt.x*sigCssW);
+    minY=Math.min(minY,pt.y*sigCssH);maxY=Math.max(maxY,pt.y*sigCssH);
+  }));
+  const padX=Math.max(10,(maxX-minX)*0.05),padY=Math.max(9,(maxY-minY)*0.22);
+  minX=Math.max(0,minX-padX);maxX=Math.min(sigCssW,maxX+padX);
+  minY=Math.max(0,minY-padY);maxY=Math.min(sigCssH,maxY+padY);
+  const bw=Math.max(24,maxX-minX),bh=Math.max(18,maxY-minY);
+  const round4=v=>Math.round(v*10000)/10000;
+  const strokes=sigStrokes.map(st=>({
+    color:st.color,
+    lw:round4(st.lw*sigCssW/bw),
+    points:st.points.map(pt=>({
+      x:round4(clamp((pt.x*sigCssW-minX)/bw,0,1)),
+      y:round4(clamp((pt.y*sigCssH-minY)/bh,0,1)),
+    })),
+  }));
+  const aspect=clamp(bw/bh,0.35,8);
+  const L=docLayout(doodle.width,doodle.height);
+  let w=0.34*L.w/annoRef(L);
+  const hPx=w*annoRef(L)/aspect;
+  if(hPx>0.38*L.h)w*=0.38*L.h/hPx;
+  w=clamp(w,0.1,1.2);
+  const n=signatures().length,off=(n%3)-1;
+  const m=edit.margin||{top:0,right:0,bottom:0,left:0};
+  const anno={
+    type:"signature",
+    id:"sig"+Date.now().toString(36)+(++sigSeq),
+    x:clamp(0.5+off*0.045,-m.left,1+m.right),
+    y:clamp(0.5+off*0.055,-m.top,1+m.bottom),
+    w,aspect,strokes,rot:0,
+  };
+  const snap=cloneState();
+  annotations.push(anno);
+  selectedSignatureId=anno.id;selectedOverlay=null;drawOverlays();
+  commitHistory(snap);
+  closeSignaturePad();
+  setAnnoTool("signature");
+  updateSignatureUI();redrawAnnotations();
+  toast("簽名已放置：壓住可拖移，拖右下角圓點調整大小");
+};
+$("#addSignatureBtn").onclick=openSignaturePad;
+$("#sigBtn").onclick=openSignaturePad;
+addEventListener("resize",()=>{if(sigPadOpen)sizeSigPad()});
+addEventListener("orientationchange",()=>{if(sigPadOpen)setTimeout(sizeSigPad,150)});
+addEventListener("keydown",e=>{
+  if(!sigPadOpen)return;
+  if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeSignaturePad()}
+  else if(e.key==="f"||e.key==="F"){e.stopPropagation()}
+},true);
+updateSignatureUI();
 
 /* Pinch zoom + wheel zoom on the stage.
    Gesture rule: one pointer annotates; the moment a second pointer lands
@@ -2335,6 +2777,7 @@ $("#fsExport").onclick=()=>$("#exportBtn").click();
 $("#fsPdfPrev").onclick=()=>gotoPdfPage(pdfState.page-1);
 $("#fsPdfNext").onclick=()=>gotoPdfPage(pdfState.page+1);
 $$("#fsTools .fs-tool").forEach(b=>b.onclick=()=>{
+  if(b.dataset.fstool==="signature"){if(currentTool!=="annotate")activateTool("annotate","signature");else setAnnoTool("signature");openSignaturePad();return}
   if(currentTool!=="annotate")activateTool("annotate",b.dataset.fstool);
   else setAnnoTool(b.dataset.fstool);
 });
@@ -2407,7 +2850,10 @@ addEventListener("keydown",e=>{
     if($("#textEditor").classList.contains("show"))closeTextEditor();
     else if(fsMode)exitFullscreen();
   }
-  if((e.key==="Delete"||e.key==="Backspace")&&selectedOverlay&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))deleteSelected();
+  if((e.key==="Delete"||e.key==="Backspace")&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){
+    if(selectedOverlay)deleteSelected();
+    else if(typeof selectedSignatureId!=="undefined"&&selectedSignatureId)deleteSelectedSignature();
+  }
 });
 addEventListener("resize",()=>{syncAppHeight();syncFsBarHeight();drawOverlays();applyZoom()});
 
