@@ -746,12 +746,12 @@ body.fs-tools-collapsed .fs-body{display:none}
             <button type="button" data-doorquad="SW">↙ 左下</button>
             <button type="button" data-doorquad="SE">↘ 右下</button>
           </div>
-          <div class="slider-row"><label>門寬</label><input type="range" id="doorSize" min="3" max="45" step="0.5" value="9" aria-label="門弧大小（門寬）"><output id="doorSizeOut">9%</output></div>
+          <div class="slider-row"><label>門寬</label><input type="range" id="doorSize" min="0.4" max="45" step="0.1" value="4" aria-label="門弧大小（門寬）"><output id="doorSizeOut">4%</output></div>
           <div class="anno-actions">
             <button type="button" data-doorflip>⇄ 左右手翻向</button>
             <button type="button" id="deleteDoorBtn" class="danger">刪除所選門弧</button>
           </div>
-          <p class="hint">壓住門弧可拖移位置，拖弧線兩端的橘色把手可拉大小與轉方向；上方方向按鈕切換四個開門象限。</p>
+          <p class="hint">壓住門弧可拖移位置，拖弧線兩端的橘色把手可拉大小與轉方向，門寬最小可縮到 0.4%；上方方向按鈕切換四個開門象限。</p>
         </div>
         <h3>固定符號（選好後點圖面放置）</h3>
         <div class="slider-row"><label>符號大小</label><input type="range" id="symbolSize" min="25" max="200" step="5" value="60" aria-label="符號大小"><output id="symbolSizeOut">60%</output></div>
@@ -1024,15 +1024,20 @@ function saveSymbolScale(){
    up to big titles (120). A door arc stores its hinge (x/y), radius `r`
    as a fraction of annoRef(), the closed-leaf angle `ang` and the swing
    direction `sweep` (+1 clockwise / -1 counter-clockwise, always 90°). */
-const TEXT_SIZE_KEY="plan-text-size",TEXT_COLOR_KEY="plan-text-color",DOOR_KEY="plan-door-arc";
-let savedTextSize=22,savedTextColor="#111111",doorDefaults={r:0.09,ang:0,sweep:1};
+const TEXT_SIZE_KEY="plan-text-size",TEXT_COLOR_KEY="plan-text-color",DOOR_KEY="plan-door-arc-v2";
+/* Door radius limits (fraction of annoRef): the minimum is far below a
+   real room-door width on most plans (0.4%), so even a tiny doorway can
+   be marked; the default is a modest 4%. Handles keep a large touch
+   target even when the arc itself is at the minimum. */
+const DOOR_MIN_R=0.004,DOOR_MAX_R=0.6,DOOR_DEFAULT_R=0.04;
+let savedTextSize=22,savedTextColor="#111111",doorDefaults={r:DOOR_DEFAULT_R,ang:0,sweep:1};
 try{
   const ts=parseFloat(localStorage.getItem(TEXT_SIZE_KEY));
   if(isFinite(ts))savedTextSize=clamp(Math.round(ts),8,120);
   const tc=localStorage.getItem(TEXT_COLOR_KEY);
   if(tc&&/^#[0-9a-f]{6}$/i.test(tc))savedTextColor=tc;
   const dd=JSON.parse(localStorage.getItem(DOOR_KEY)||"null");
-  if(dd&&isFinite(dd.r))doorDefaults={r:clamp(dd.r,0.025,0.6),ang:isFinite(dd.ang)?dd.ang:0,sweep:dd.sweep<0?-1:1};
+  if(dd&&isFinite(dd.r))doorDefaults={r:clamp(dd.r,DOOR_MIN_R,DOOR_MAX_R),ang:isFinite(dd.ang)?dd.ang:0,sweep:dd.sweep<0?-1:1};
 }catch(err){}
 let brush={color:"#e11d1d",size:2.5,alpha:1,textSize:savedTextSize};
 let textColor=savedTextColor;
@@ -2056,7 +2061,7 @@ function drawOneAnnotation(g,a,W,H){
     /* Standard plan door symbol: hinge dot, solid open leaf, 90° swing
        arc, and a lighter closed-position line. Colour/weight follow the
        brush settings captured when the arc was placed. */
-    const H=annoPx(a,L),r=Math.max(4,(a.r||0.09)*annoRef(L));
+    const H=annoPx(a,L),r=Math.max(1.5,(a.r||DOOR_DEFAULT_R)*annoRef(L));
     const ang=a.ang||0,sweep=a.sweep<0?-1:1,ang2=ang+sweep*Math.PI/2;
     const A={x:H.x+r*Math.cos(ang),y:H.y+r*Math.sin(ang)};
     const B={x:H.x+r*Math.cos(ang2),y:H.y+r*Math.sin(ang2)};
@@ -2104,7 +2109,7 @@ function redrawAnnotations(){
 }
 /* ---------- text & door-arc selection, dragging, sizing ---------- */
 function doorGeom(a,L){
-  const H=annoPx(a,L),r=Math.max(4,(a.r||0.09)*annoRef(L));
+  const H=annoPx(a,L),r=Math.max(1.5,(a.r||DOOR_DEFAULT_R)*annoRef(L));
   const ang=a.ang||0,sweep=a.sweep<0?-1:1,ang2=ang+sweep*Math.PI/2;
   return{H,r,ang,sweep,ang2,
     A:{x:H.x+r*Math.cos(ang),y:H.y+r*Math.sin(ang)},
@@ -2198,8 +2203,8 @@ function annoHandleAt(e){
     return null;
   }
   const g=doorGeom(a,L);
-  if(Math.hypot(pt.px-g.A.x,pt.py-g.A.y)<=r)return"a";
-  if(Math.hypot(pt.px-g.B.x,pt.py-g.B.y)<=r)return"b";
+  const da=Math.hypot(pt.px-g.A.x,pt.py-g.A.y),db=Math.hypot(pt.px-g.B.x,pt.py-g.B.y);
+  if(Math.min(da,db)<=r)return da<=db?"a":"b";
   return null;
 }
 const DOOR_QUADS={
@@ -2244,7 +2249,7 @@ function updateAnnoSelUI(){
     $$("[data-doorquad]").forEach(b=>b.classList.toggle("on",b.dataset.doorquad===q));
     const slider=$("#doorSize");
     if(slider&&document.activeElement!==slider){
-      const pct=clamp(Math.round(a.r*1000)/10,3,45);
+      const pct=clamp(Math.round(a.r*1000)/10,DOOR_MIN_R*100,45);
       slider.value=pct;$("#doorSizeOut").textContent=pct+"%";
     }
   }
@@ -2367,7 +2372,7 @@ $("#doorSize").addEventListener("input",e=>{
   const a=selectedAnno();
   if(!a||a.type!=="door")return;
   if(!doorSizeSnap){doorSizeSnap=cloneState();doorSizeStart=a.r}
-  a.r=clamp((+e.target.value)/100,0.025,0.6);
+  a.r=clamp((+e.target.value)/100,DOOR_MIN_R,DOOR_MAX_R);
   $("#doorSizeOut").textContent=e.target.value+"%";
   rememberDoor(a);
   redrawAnnotations();
@@ -2708,7 +2713,7 @@ doodle.addEventListener("pointerdown",e=>{
     annoSnap=cloneState();
     annoDraft={type:"door",x:pt.x,y:pt.y,r:doorDefaults.r,ang:doorDefaults.ang,
       sweep:doorDefaults.sweep,color:brush.color,size:brush.size,alpha:brush.alpha};
-    doorPlace={pointerId:e.pointerId,startPx:pt.px,startPy:pt.py};
+    doorPlace={pointerId:e.pointerId,startPx:pt.px,startPy:pt.py,startClientX:e.clientX,startClientY:e.clientY};
     redrawAnnotations();return;
   }
   if(annoTool==="number"){
@@ -2783,7 +2788,7 @@ doodle.addEventListener("pointermove",e=>{
     }else if(annoDrag.mode==="door-handle"){
       const H=annoPx(a,L);
       const dx=pt.px-H.x,dy=pt.py-H.y;
-      a.r=clamp(Math.hypot(dx,dy)/annoRef(L),0.025,0.6);
+      a.r=clamp(Math.hypot(dx,dy)/annoRef(L),DOOR_MIN_R,DOOR_MAX_R);
       /* Snap direction to 15° steps so axis-aligned doors are exact,
          while still allowing angled walls. */
       const step=Math.PI/12;
@@ -2798,11 +2803,15 @@ doodle.addEventListener("pointermove",e=>{
   if(doorPlace&&doorPlace.pointerId===e.pointerId&&annoDraft&&annoDraft.type==="door"){
     const pt=docPoint(e),L=docLayout(doodle.width,doodle.height);
     const dx=pt.px-doorPlace.startPx,dy=pt.py-doorPlace.startPy;
-    if(Math.hypot(dx,dy)>8){
+    /* Any intentional drag (past a few screen px) sizes the arc by the
+       drag itself, right down to DOOR_MIN_R: a short pull places a
+       small door instead of snapping back up to the default. A plain
+       tap (no drag) still places the remembered default size. */
+    if(Math.hypot(e.clientX-doorPlace.startClientX,e.clientY-doorPlace.startClientY)>3){
       const q=(dy>=0?"S":"N")+(dx>=0?"E":"W");
       const def=DOOR_QUADS[q];
       annoDraft.ang=def.ang;annoDraft.sweep=def.sweep;
-      annoDraft.r=clamp(Math.max(Math.abs(dx),Math.abs(dy))/annoRef(L),0.025,0.6);
+      annoDraft.r=clamp(Math.max(Math.abs(dx),Math.abs(dy))/annoRef(L),DOOR_MIN_R,DOOR_MAX_R);
     }
     redrawAnnotations();return;
   }
@@ -2892,8 +2901,16 @@ function finishAnnotation(e){
     return;
   }
   if(doorPlace&&(!e||doorPlace.pointerId===e.pointerId)){
-    doorPlace=null;
+    const place=doorPlace;doorPlace=null;
     const draft=annoDraft,snap=annoSnap;
+    if(e&&e.type!=="pointercancel"&&draft&&draft.type==="door"&&
+       Math.hypot(e.clientX-place.startClientX,e.clientY-place.startClientY)>3){
+      const pt=docPoint(e),L=docLayout(doodle.width,doodle.height);
+      const dx=pt.px-place.startPx,dy=pt.py-place.startPy;
+      const def=DOOR_QUADS[(dy>=0?"S":"N")+(dx>=0?"E":"W")];
+      draft.ang=def.ang;draft.sweep=def.sweep;
+      draft.r=clamp(Math.max(Math.abs(dx),Math.abs(dy))/annoRef(L),DOOR_MIN_R,DOOR_MAX_R);
+    }
     annoDraft=null;annoSnap=null;
     if(!e||e.type==="pointercancel"||!draft||draft.type!=="door"){redrawAnnotations();return}
     ensureAnnoId(draft);
