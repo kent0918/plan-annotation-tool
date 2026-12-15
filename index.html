@@ -217,6 +217,11 @@ select.text-input{appearance:none}
 }
 
 /* fullscreen editing */
+.stage-bar button.rotate-btn{background:rgba(255,105,0,.18);color:#ffb25e;font-weight:800;min-height:40px;padding:7px 13px;border:1px solid rgba(255,138,42,.55)}
+.stage-bar button.rotate-btn:hover{background:rgba(255,105,0,.34);color:#fff}
+.stage-bar button.rotate-btn:active{transform:scale(.96)}
+.fs-head button.fs-rotate{background:rgba(255,105,0,.28);color:#ffb25e;font-weight:800;border:1px solid rgba(255,138,42,.6)}
+.fs-head button.fs-rotate:hover{background:rgba(255,105,0,.45);color:#fff}
 .stage-bar button.fs-enter-btn{background:var(--orange);color:#fff;font-weight:800;min-height:44px;padding:8px 16px;position:relative;z-index:5;touch-action:manipulation}
 .stage-bar button.fs-enter-btn:hover{background:var(--orange2)}
 .stage-bar button.fs-enter-btn:active{transform:scale(.96);background:var(--orange2)}
@@ -263,7 +268,7 @@ body.fs-tools-collapsed .fs-body{display:none}
 .fs-symbol.on{border-color:#ff5a5a;background:rgba(225,29,29,.28)}
 @media(max-width:760px){
  body.fs-mode .fs-toolbar{gap:6px;padding:8px}
- .fs-head{flex-wrap:nowrap;gap:4px}
+ .fs-head{flex-wrap:wrap;gap:4px}
  .fs-head button{padding:0 6px;min-height:38px;font-size:12px}
  .fs-head .fs-exit{padding:0 8px;font-size:12.5px;min-height:40px}
  #fsZoomIn,#fsZoomOut{width:28px;padding:0;flex:none}
@@ -339,6 +344,8 @@ body.fs-tools-collapsed .fs-body{display:none}
         <button id="quickAnnotate" class="on">✎ 標註</button>
         <button id="quickPan">✥ 移動</button>
       </div>
+      <button type="button" id="rotateLeftBtn" class="rotate-btn" title="圖面向左轉 90°（標註一起轉）" aria-label="圖面向左轉 90 度">↺ 向左轉 90°</button>
+      <button type="button" id="rotateRightBtn" class="rotate-btn" title="圖面向右轉 90°（標註一起轉）" aria-label="圖面向右轉 90 度">↻ 向右轉 90°</button>
       <button id="openBtn">開啟圖片 / PDF</button>
       <button type="button" id="fullscreenBtn" class="fs-enter-btn" title="全螢幕編輯（快捷鍵 F）">⛶ 全螢幕編輯</button>
       <button id="compareBtn">按住看原圖</button>
@@ -349,6 +356,8 @@ body.fs-tools-collapsed .fs-body{display:none}
       <div class="fs-head">
         <button class="fs-exit" id="fsExitBtn">✕ 退出全螢幕</button>
         <div class="sp"></div>
+        <button id="fsRotateLeft" class="fs-rotate" title="圖面向左轉 90°（標註一起轉）" aria-label="圖面向左轉 90 度">↺ 向左轉 90°</button>
+        <button id="fsRotateRight" class="fs-rotate" title="圖面向右轉 90°（標註一起轉）" aria-label="圖面向右轉 90 度">↻ 向右轉 90°</button>
         <button id="fsUndo">↩ 復原</button>
         <button id="fsRedo">↪ 重做</button>
         <button id="fsZoomOut" aria-label="縮小">−</button>
@@ -491,7 +500,7 @@ body.fs-tools-collapsed .fs-body{display:none}
         <div class="slider-row"><label>透明</label><input type="range" id="brushAlpha" min="20" max="100" value="100"><output id="brushAlphaOut">100</output></div>
         <h3>固定符號（選好後點圖面放置）</h3>
         <div class="slider-row"><label>符號大小</label><input type="range" id="symbolSize" min="25" max="200" step="5" value="60" aria-label="符號大小"><output id="symbolSizeOut">60%</output></div>
-        <p class="hint" style="margin-top:0">符號太遮住房間格局時往左調小（最小 25%）；調整時，已放置的符號會即時一起縮放。</p>
+        <p class="hint" style="margin-top:0">符號太遮住房間格局時往左調小（最小 25%）；調整時，已放置的符號會即時一起縮放。符號位置稍偏時，選符號工具後壓住已放置的符號拖動，就能移到正確位置（不會新增符號）。</p>
         <div class="symbol-grid" id="symbolGrid"></div>
         <div class="symbol-total" id="symbolTotal"></div>
         <h3>擴充白邊（寫計算式）</h3>
@@ -509,7 +518,7 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button id="annoRedo">↪ 重做</button>
           <button id="clearDoodle" class="danger">清除標註</button>
         </div>
-        <p class="hint">放大看局部：滾輪或雙指捏合縮放，選「移動」拖曳圖面。雙指捏合只會放大縮小與移動圖面，不會誤放符號或畫到筆畫；放開雙指後，再用單指點圖面放置即可。文字工具點一下圖面位置即可輸入小字；符號只有上面固定 6 種，先選符號再點圖面放置，右邊數字是該符號已放置的數量。所有標註都能復原。點圖面下方「⛶ 全螢幕編輯」可讓圖面填滿螢幕，工具列會浮在下方並可收合。</p>
+        <p class="hint">圖面方向不對時，點圖面下方「↺ 向左轉 90°／↻ 向右轉 90°」轉向，已放置的符號、線條與文字會一起轉、位置不跑掉。放大看局部：滾輪或雙指捏合縮放，選「移動」拖曳圖面。雙指捏合只會放大縮小與移動圖面，不會誤放符號或畫到筆畫；放開雙指後，再用單指點圖面放置即可。文字工具點一下圖面位置即可輸入小字；符號只有上面固定 6 種，先選符號再點圖面放置，右邊數字是該符號已放置的數量。所有標註都能復原。點圖面下方「⛶ 全螢幕編輯」可讓圖面填滿螢幕，工具列會浮在下方並可收合。</p>
       </div>
       <!-- frame -->
       <div class="pane" data-pane="frame">
@@ -714,7 +723,12 @@ try{
   const saved=parseFloat(localStorage.getItem(SYMBOL_SIZE_KEY));
   if(isFinite(saved))symbolScale=clamp(Math.round(saved/5)*5,25,200);
 }catch(err){}
-function symbolRadius(L){return L.h*SYMBOL_BASE_R*symbolScale/100}
+/* Reference length for annotation sizes (symbol radius, stroke width,
+   text). It follows the plan's own height dimension, so rotating the
+   plan 90° (which swaps the displayed width/height) does not make
+   symbols or strokes grow/shrink relative to the drawing. */
+function annoRef(L){return edit.rotation%180!==0?L.w:L.h}
+function symbolRadius(L){return annoRef(L)*SYMBOL_BASE_R*symbolScale/100}
 function saveSymbolScale(){
   try{localStorage.setItem(SYMBOL_SIZE_KEY,String(symbolScale))}catch(err){}
 }
@@ -879,7 +893,7 @@ function drawEdit(g,W,H,forExport){
     drawAnnotations(g,W,H);
     overlays.forEach(o=>{
       const x=L.x+o.x/100*L.w,y=L.y+o.y/100*L.h;
-      const size=o.size/900*L.h;
+      const size=o.size/900*annoRef(L);
       g.save();g.translate(x,y);g.rotate((o.rot||0)*Math.PI/180);
       g.textAlign="center";g.textBaseline="middle";
       g.font=`${o.font==="serif"?"900":"800"} ${size}px ${fontStack(o.font)}`;
@@ -1171,7 +1185,8 @@ function savePdfAnnotation(){
     annotations:JSON.parse(JSON.stringify(annotations)),
     overlays:JSON.parse(JSON.stringify(overlays)),
     counter:annoCounter,margin:{...edit.margin},
-    filter:edit.filter,adj:{...edit.adj},frame:edit.frame,radius:edit.radius,
+    filter:edit.filter,strength:edit.strength,adj:{...edit.adj},frame:edit.frame,radius:edit.radius,
+    rotation:edit.rotation,flipX:edit.flipX,flipY:edit.flipY,tilt:edit.tilt,crop:edit.crop,
   };
 }
 async function gotoPdfPage(n,first){
@@ -1190,7 +1205,13 @@ async function gotoPdfPage(n,first){
     const ann=pdfState.annotations[n];
     setMode("edit");
     if(ann){
-      edit.filter=ann.filter||0;Object.assign(edit.adj,ann.adj||{});
+      edit.filter=ann.filter||0;edit.strength=ann.strength==null?100:ann.strength;
+      $("#filterStrength").value=edit.strength;$("#filterStrengthOut").textContent=edit.strength;
+      Object.assign(edit.adj,ann.adj||{});
+      edit.rotation=ann.rotation||0;edit.flipX=ann.flipX||1;edit.flipY=ann.flipY||1;
+      edit.tilt=ann.tilt||0;$("#tilt").value=edit.tilt;$("#tiltOut").textContent=edit.tilt+"°";
+      edit.crop=ann.crop||null;
+      $$("#cropChips .chip").forEach((c,i)=>c.classList.toggle("on",CROPS[i]&&CROPS[i][1]===edit.crop));
       edit.frame=ann.frame||"none";edit.radius=ann.radius||0;
       edit.margin=ann.margin||{top:0,right:0,bottom:0,left:0};
       annotations=ann.annotations||[];annoCounter=ann.counter||1;
@@ -1274,8 +1295,43 @@ CROPS.forEach(([label,val],i)=>{
   b.onclick=()=>{snapshot();edit.crop=val;$$("#cropChips .chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");render()};
   $("#cropChips").appendChild(b);
 });
-$("#rotL").onclick=()=>{snapshot();edit.rotation=(edit.rotation+270)%360;render()};
-$("#rotR").onclick=()=>{snapshot();edit.rotation=(edit.rotation+90)%360;render()};
+/* Rotate the whole plan 90°. The image rotation alone would leave
+   annotations behind (they are stored as normalized coordinates of the
+   displayed image area), so every annotation point, floating overlay
+   and the white margins are rotated with it:
+     clockwise:        (x, y) -> (1 - y, x)
+     counter-clockwise:(x, y) -> (y, 1 - x)
+   Symbol digits and text stay upright for readability; only their
+   positions rotate. One history snapshot makes the turn undoable, the
+   view refits, and for a PDF the turn is stored on the current page
+   only, so other pages keep their own direction and annotations. */
+function rotatePlan(dir){
+  if(mode!=="edit"||!edit.img)return;
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();
+  snapshot();
+  const rotPt=pt=>dir>0?{x:1-pt.y,y:pt.x}:{x:pt.y,y:1-pt.x};
+  annotations.forEach(a=>{
+    if(a.points)a.points=a.points.map(rotPt);
+    if(typeof a.x==="number"&&typeof a.y==="number"){const q=rotPt(a);a.x=q.x;a.y=q.y}
+  });
+  overlays.forEach(o=>{
+    const q=rotPt({x:o.x/100,y:o.y/100});o.x=q.x*100;o.y=q.y*100;
+  });
+  const m=edit.margin||{top:0,right:0,bottom:0,left:0};
+  edit.margin=dir>0
+    ?{top:m.left,right:m.top,bottom:m.right,left:m.bottom}
+    :{top:m.right,right:m.bottom,bottom:m.left,left:m.top};
+  if(edit.crop)edit.crop=1/edit.crop;
+  edit.rotation=(edit.rotation+dir*90+360)%360;
+  fitView();render();
+  if(pdfState.doc)savePdfAnnotation();
+  if(fsMode){syncFsBarHeight();requestAnimationFrame(()=>{fitView();drawOverlays()})}
+  toast(dir>0?"圖面已向右轉 90°，標註一起轉向":"圖面已向左轉 90°，標註一起轉向");
+}
+$("#rotL").onclick=()=>rotatePlan(-1);
+$("#rotR").onclick=()=>rotatePlan(1);
+$("#rotateLeftBtn").onclick=()=>rotatePlan(-1);
+$("#rotateRightBtn").onclick=()=>rotatePlan(1);
 $("#flipH").onclick=()=>{snapshot();edit.flipX*=-1;render()};
 $("#flipV").onclick=()=>{snapshot();edit.flipY*=-1;render()};
 $("#tilt").onfocus=()=>snapshot();
@@ -1321,7 +1377,7 @@ function addOverlay(o){
 }
 function drawOverlays(){
   overlayLayer.innerHTML="";
-  const holderH=holder.clientHeight||600;
+  const holderH=holder.clientHeight||600, holderW=holder.clientWidth||800;
   const L=docLayout(canvas.width,canvas.height);
   const fx=L.x/canvas.width,fy=L.y/canvas.height,fw=L.w/canvas.width,fh=L.h/canvas.height;
   overlays.forEach(o=>{
@@ -1329,7 +1385,7 @@ function drawOverlays(){
     el.className="overlay-item"+(selectedOverlay===o.id?" sel":"");
     el.textContent=o.text;
     el.style.left=((fx+o.x/100*fw)*100)+"%";el.style.top=((fy+o.y/100*fh)*100)+"%";
-    el.style.fontSize=(o.size/900*holderH*fh)+"px";
+    el.style.fontSize=(o.size/900*(edit.rotation%180!==0?holderW*fw:holderH*fh))+"px";
     el.style.color=o.color||"#fff";
     el.style.fontFamily=fontStack(o.font);
     el.style.fontWeight=o.font==="serif"?"900":"800";
@@ -1408,6 +1464,11 @@ let pendingTextPoint=null;
    pointerup. If a second finger lands first (pinch), it is cancelled, so
    zooming can never drop a symbol or open the text editor. */
 let tapPending=null;
+/* Dragging an already-placed panel symbol to fine-tune its position.
+   Pressing on an existing symbol (with the symbol tool) grabs it instead
+   of placing a new one; it follows the finger live and is committed as
+   one undo step on release. A second finger (pinch) rolls it back. */
+let symbolDrag=null;
 const QUICK_COLORS=[["#e11d1d","紅"],["#00a651","綠"],["#2456e6","藍"],["#111111","黑"],["#ff6900","橘"],["#f5c400","黃"],["#8b2fc9","紫"],["#ffffff","白"]];
 (function buildQuickColors(){
   const wrap=$("#quickColors");
@@ -1546,7 +1607,7 @@ function drawOneAnnotation(g,a,W,H){
   g.save();
   g.lineCap="round";g.lineJoin="round";
   g.strokeStyle=a.color;g.fillStyle=a.color;
-  const width=(a.size||3)/1000*L.h*(a.type==="highlighter"?5:1);
+  const width=(a.size||3)/1000*annoRef(L)*(a.type==="highlighter"?5:1);
   g.lineWidth=Math.max(1,width);
   g.globalAlpha=(a.alpha==null?1:a.alpha)*(a.type==="highlighter"?0.38:1);
   if(a.type==="pen"||a.type==="highlighter"){
@@ -1565,7 +1626,7 @@ function drawOneAnnotation(g,a,W,H){
     g.beginPath();g.moveTo(p0.x,p0.y);g.lineTo(p1.x,p1.y);g.stroke();
     if(a.type==="arrow"){
       const ang=Math.atan2(p1.y-p0.y,p1.x-p0.x);
-      const head=Math.max(L.h*0.016,width*4.5);
+      const head=Math.max(annoRef(L)*0.016,width*4.5);
       g.beginPath();
       g.moveTo(p1.x,p1.y);
       g.lineTo(p1.x-head*Math.cos(ang-0.46),p1.y-head*Math.sin(ang-0.46));
@@ -1596,7 +1657,7 @@ function drawOneAnnotation(g,a,W,H){
     g.fillText(label,p.x,p.y+r*0.05);
   }else if(a.type==="text"){
     const p=annoPx(a,L);
-    const px=(a.size||22)/1100*L.h;
+    const px=(a.size||22)/1100*annoRef(L);
     g.globalAlpha=1;
     g.font=`700 ${px}px "Noto Sans TC",sans-serif`;
     g.textAlign="left";g.textBaseline="middle";
@@ -1612,7 +1673,34 @@ function drawAnnotations(g,W,H){
 }
 function redrawAnnotations(){
   dctx.clearRect(0,0,doodle.width,doodle.height);
-  if(mode==="edit")drawAnnotations(dctx,doodle.width,doodle.height);
+  if(mode!=="edit")return;
+  drawAnnotations(dctx,doodle.width,doodle.height);
+  if(symbolDrag){
+    const L=docLayout(doodle.width,doodle.height);
+    const c=annoPx(symbolDrag.anno,L),r=symbolRadius(L);
+    dctx.save();
+    dctx.strokeStyle="#ff6900";dctx.lineWidth=Math.max(2,annoRef(L)*0.0035);
+    dctx.setLineDash([r*0.55,r*0.4]);
+    dctx.beginPath();dctx.arc(c.x,c.y,r*1.55,0,7);dctx.stroke();
+    dctx.restore();
+  }
+}
+function symbolAtPoint(e){
+  const pt=docPoint(e);
+  const L=docLayout(doodle.width,doodle.height);
+  const rect=doodle.getBoundingClientRect();
+  /* Touch target larger than the glyph itself: at least ~40px across on
+     screen, or 1.8x the symbol radius when zoomed in. Nearest wins. */
+  const minR=20*doodle.width/Math.max(1,rect.width);
+  const grabR=Math.max(symbolRadius(L)*1.8,minR);
+  let best=null,bestD=Infinity;
+  annotations.forEach(a=>{
+    if(a.type!=="number")return;
+    const c=annoPx(a,L);
+    const d=Math.hypot(pt.px-c.x,pt.py-c.y);
+    if(d<=grabR&&d<bestD){best=a;bestD=d}
+  });
+  return best?{anno:best,pt}:null;
 }
 function pointSegDist(p,a,b){
   const dx=b.x-a.x,dy=b.y-a.y;
@@ -1628,7 +1716,7 @@ function annotationHit(a,p,thr){
     return Math.abs(p.x-c.x)<=r&&Math.abs(p.y-c.y)<=r;
   }
   if(a.type==="text"){
-    const c=annoPx(a,L),px=(a.size||22)/1100*L.h;
+    const c=annoPx(a,L),px=(a.size||22)/1100*annoRef(L);
     return p.x>=c.x-thr&&p.x<=c.x+a.text.length*px*0.95+thr&&Math.abs(p.y-c.y)<=px*0.75+thr;
   }
   const pts=a.points.map(pt=>annoPx(pt,L));
@@ -1684,6 +1772,10 @@ $("#textEditorInput").addEventListener("keydown",e=>{
    committed and no history entry is created. */
 function cancelInProgressAnnotation(){
   tapPending=null;
+  if(symbolDrag){
+    symbolDrag.anno.x=symbolDrag.origX;symbolDrag.anno.y=symbolDrag.origY;
+    symbolDrag=null;
+  }
   annoDraft=null;annoSnap=null;
   if(erasing){
     if(eraseSnap&&eraseSnap.annotations)annotations=eraseSnap.annotations;
@@ -1717,6 +1809,18 @@ doodle.addEventListener("pointerdown",e=>{
     return;
   }
   if(annoTool==="number"){
+    const hit=symbolAtPoint(e);
+    if(hit){
+      symbolDrag={
+        anno:hit.anno,pointerId:e.pointerId,
+        origX:hit.anno.x,origY:hit.anno.y,
+        offX:hit.pt.x-hit.anno.x,offY:hit.pt.y-hit.anno.y,
+        startClientX:e.clientX,startClientY:e.clientY,
+        moved:false,snap:cloneState(),
+      };
+      doodle.style.cursor="grabbing";
+      redrawAnnotations();return;
+    }
     const sym=symbolDef(selectedSymbol);
     tapPending={pointerId:e.pointerId,tool:"number",x:pt.x,y:pt.y,clientX:e.clientX,clientY:e.clientY};
     annoSnap=cloneState();
@@ -1735,6 +1839,14 @@ doodle.addEventListener("pointerdown",e=>{
 doodle.addEventListener("pointermove",e=>{
   if(pinchActive||suppressedPointers.has(e.pointerId))return;
   if(annoPointerId===null||e.pointerId!==annoPointerId)return;
+  if(symbolDrag&&symbolDrag.pointerId===e.pointerId){
+    const pt=docPoint(e);
+    const m=edit.margin||{top:0,right:0,bottom:0,left:0};
+    symbolDrag.anno.x=clamp(pt.x-symbolDrag.offX,-m.left,1+m.right);
+    symbolDrag.anno.y=clamp(pt.y-symbolDrag.offY,-m.top,1+m.bottom);
+    if(Math.hypot(e.clientX-symbolDrag.startClientX,e.clientY-symbolDrag.startClientY)>3)symbolDrag.moved=true;
+    redrawAnnotations();return;
+  }
   if(tapPending&&tapPending.pointerId===e.pointerId){
     const pt=docPoint(e);
     tapPending.x=pt.x;tapPending.y=pt.y;
@@ -1777,6 +1889,18 @@ function finishAnnotation(e){
   if(pinchActive||activePointers.size>1||(e&&suppressedPointers.has(e.pointerId))){
     cancelInProgressAnnotation();return;
   }
+  if(symbolDrag&&(!e||symbolDrag.pointerId===e.pointerId)){
+    const drag=symbolDrag;symbolDrag=null;
+    doodle.style.cursor="crosshair";
+    if(!e||e.type==="pointercancel"||!drag.moved){
+      /* Plain press on a symbol (or a cancelled gesture) changes
+         nothing and adds no symbol and no history entry. */
+      drag.anno.x=drag.origX;drag.anno.y=drag.origY;
+    }else{
+      commitHistory(drag.snap);
+    }
+    redrawAnnotations();return;
+  }
   if(wasTap){
     tapPending=null;
     if(e&&e.type==="pointercancel"){annoDraft=null;annoSnap=null;redrawAnnotations();return}
@@ -1802,7 +1926,7 @@ function finishAnnotation(e){
   if(draft.type!=="pen"&&draft.type!=="highlighter"){
     if(!draft.points[1]){
       if(draft.type==="cross"){
-        const c=draft.points[0],hw=0.016*L.h/L.w,hh=0.016;
+        const c=draft.points[0],hw=0.016*annoRef(L)/L.w,hh=0.016*annoRef(L)/L.h;
         draft.points=[{x:c.x-hw,y:c.y-hh},{x:c.x+hw,y:c.y+hh}];
       }else valid=false;
     }else{
@@ -1810,7 +1934,7 @@ function finishAnnotation(e){
       const dy=(draft.points[1].y-draft.points[0].y)*L.h;
       if(Math.hypot(dx,dy)<5){
         if(draft.type==="cross"){
-          const c=draft.points[0],hw=0.016*L.h/L.w,hh=0.016;
+          const c=draft.points[0],hw=0.016*annoRef(L)/L.w,hh=0.016*annoRef(L)/L.h;
           draft.points=[{x:c.x-hw,y:c.y-hh},{x:c.x+hw,y:c.y+hh}];
         }else valid=false;
       }
@@ -2200,6 +2324,8 @@ $("#fsCollapse").onclick=()=>{
   syncFsBarHeight();
   requestAnimationFrame(()=>{applyZoom();drawOverlays();redrawAnnotations()});
 };
+$("#fsRotateLeft").onclick=()=>rotatePlan(-1);
+$("#fsRotateRight").onclick=()=>rotatePlan(1);
 $("#fsUndo").onclick=()=>doUndo();
 $("#fsRedo").onclick=()=>doRedo();
 $("#fsFit").onclick=()=>fitView();
@@ -2355,7 +2481,7 @@ $("#exportAllPdfBtn").onclick=async()=>{
   toast("正在產生完整 PDF…");
   const {jsPDF}=window.jspdf;
   let doc=null;
-  const keep={img:edit.img,src:edit.src,name:edit.name,filter:edit.filter,adj:{...edit.adj},frame:edit.frame,radius:edit.radius,overlays,annotations,counter:annoCounter,margin:{...edit.margin}};
+  const keep={img:edit.img,src:edit.src,name:edit.name,filter:edit.filter,strength:edit.strength,adj:{...edit.adj},frame:edit.frame,radius:edit.radius,overlays,annotations,counter:annoCounter,margin:{...edit.margin},rotation:edit.rotation,flipX:edit.flipX,flipY:edit.flipY,tilt:edit.tilt,crop:edit.crop};
   for(let i=1;i<=pdfState.pages;i++){
     if(!pdfState.pageCache[i])pdfState.pageCache[i]=await renderPdfPageToDataUrl(i,4200);
     edit.src=pdfState.pageCache[i];edit.img=await loadImg(edit.src);
@@ -2363,7 +2489,10 @@ $("#exportAllPdfBtn").onclick=async()=>{
     edit.filter=ann?ann.filter||0:0;
     ADJUST_DEFS.forEach(d=>edit.adj[d.key]=ann&&ann.adj?ann.adj[d.key]||0:0);
     edit.frame=ann?ann.frame||"none":"none";edit.radius=ann?ann.radius||0:0;
-    edit.crop=null;edit.rotation=0;edit.flipX=1;edit.flipY=1;edit.tilt=0;edit.compare=false;
+    edit.strength=ann&&ann.strength!=null?ann.strength:100;
+    edit.crop=ann?ann.crop||null:null;edit.rotation=ann?ann.rotation||0:0;
+    edit.flipX=ann?ann.flipX||1:1;edit.flipY=ann?ann.flipY||1:1;
+    edit.tilt=ann?ann.tilt||0:0;edit.compare=false;
     overlays=ann?ann.overlays||[]:[];
     annotations=ann?ann.annotations||[]:[];
     edit.margin=ann&&ann.margin?ann.margin:{top:0,right:0,bottom:0,left:0};
@@ -2378,7 +2507,7 @@ $("#exportAllPdfBtn").onclick=async()=>{
     else doc.addPage([c.width,c.height],landscape?"landscape":"portrait");
     doc.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,c.width,c.height);
   }
-  Object.assign(edit,{img:keep.img,src:keep.src,name:keep.name,filter:keep.filter,frame:keep.frame,radius:keep.radius,margin:keep.margin});
+  Object.assign(edit,{img:keep.img,src:keep.src,name:keep.name,filter:keep.filter,strength:keep.strength,frame:keep.frame,radius:keep.radius,margin:keep.margin,rotation:keep.rotation,flipX:keep.flipX,flipY:keep.flipY,tilt:keep.tilt,crop:keep.crop});
   edit.adj=keep.adj;overlays=keep.overlays;annotations=keep.annotations;annoCounter=keep.counter;
   drawOverlays();render();updateUndoUI();
   doc.save((pdfState.name.replace(/\.pdf$/i,"")||"文件")+"_已標註.pdf");
