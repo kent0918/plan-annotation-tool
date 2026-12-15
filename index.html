@@ -1,0 +1,2337 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>圖片編輯和拼圖</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+--bg:#f4f4f6;--panel:#fff;--panel2:#f7f7f9;--ink:#1a1a1e;--muted:#8a8a93;--line:#e8e8ec;
+--orange:#ff6900;--orange2:#ff8a2a;--stage:#17171a;--chip:#f1f1f4;--shadow:0 10px 36px rgba(0,0,0,.13);
+--radius:18px;
+}
+@media(prefers-color-scheme:dark){
+:root{--bg:#101013;--panel:#1c1c20;--panel2:#242429;--ink:#f4f4f6;--muted:#9a9aa3;--line:#2e2e34;--chip:#2a2a30;--stage:#0a0a0c;--shadow:0 10px 36px rgba(0,0,0,.5)}
+}
+html,body{margin:0;height:100%}
+body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;height:100%;height:100dvh;height:var(--app-h,100dvh);background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:40px}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#c9c9d0;border-radius:99px}
+
+/* top bar */
+.topbar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line);z-index:30;flex:none}
+.brand{display:flex;align-items:center;gap:9px;font-weight:900;font-size:16px;white-space:nowrap}
+.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--orange),#ffb25e);display:grid;place-items:center;color:#fff;flex:none}
+.brand small{display:block;font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.08em}
+.mode-switch{display:flex;background:var(--chip);border-radius:99px;padding:3px;margin:0 auto}
+.mode-switch button{padding:7px 22px;border-radius:99px;font-weight:700;font-size:14px;color:var(--muted);min-height:38px;transition:.2s;white-space:nowrap}
+.mode-switch button.on{background:var(--panel);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.14)}
+.top-actions{display:flex;gap:6px;align-items:center}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
+.icon-btn:hover{background:var(--chip);color:var(--ink)}
+.export-btn{background:var(--orange);color:#fff;font-weight:800;padding:0 20px;border-radius:99px;height:40px;display:flex;align-items:center;gap:7px;box-shadow:0 6px 18px rgba(255,105,0,.35);white-space:nowrap;flex:none}
+.export-btn:active{transform:scale(.97)}
+
+/* layout */
+.workspace{flex:1;display:flex;min-height:0}
+.stage-wrap{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--stage);position:relative}
+.stage{flex:1;display:grid;place-items:center;padding:22px;overflow:hidden;position:relative;background:
+ radial-gradient(600px 400px at 50% 0%,rgba(255,105,0,.10),transparent 65%),var(--stage)}
+.canvas-holder{position:relative;line-height:0;box-shadow:0 24px 70px rgba(0,0,0,.55);max-width:100%;max-height:100%}
+.canvas-holder canvas{display:block;max-width:100%;max-height:calc(100dvh - 210px);width:auto;height:auto}
+#doodleCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none}
+#doodleCanvas.active{pointer-events:auto;cursor:crosshair}
+.overlay-layer{position:absolute;inset:0;overflow:hidden}
+.overlay-item{position:absolute;transform:translate(-50%,-50%);cursor:grab;user-select:none;line-height:1.25;touch-action:none;padding:4px 8px;border-radius:8px;white-space:nowrap}
+.overlay-item.sel{outline:2px dashed var(--orange);outline-offset:2px}
+.stage-bar{flex:none;display:flex;align-items:center;gap:8px;padding:9px 14px;color:#cfcfd6;font-size:12.5px;background:rgba(255,255,255,.03);border-top:1px solid rgba(255,255,255,.07);flex-wrap:wrap}
+.stage-bar .sp{flex:1}
+.stage-bar button{color:#e8e8ee;background:rgba(255,255,255,.09);padding:6px 14px;border-radius:99px;font-size:12.5px;font-weight:600;min-height:36px}
+.stage-bar button:hover{background:rgba(255,255,255,.17)}
+#imgInfo{opacity:.75;font-variant-numeric:tabular-nums}
+.zoom-ctl{display:flex;align-items:center;gap:6px}
+.zoom-ctl button{width:36px;padding:0;font-size:16px}
+
+/* panel */
+.panel{width:348px;flex:none;background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tool-tabs{display:flex;gap:2px;padding:10px 10px 6px;overflow-x:auto;flex:none;scrollbar-width:none}
+.tool-tabs::-webkit-scrollbar{display:none}
+.tool-tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 1px;border-radius:14px;font-size:11.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.tool-tab svg{width:22px;height:22px}
+.tool-tab.on{color:var(--orange);background:rgba(255,105,0,.09)}
+.panel-body{flex:1;overflow-y:auto;padding:12px 16px 22px}
+.pane{display:none}.pane.on{display:block;animation:fade .22s}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1}}
+.pane h3{font-size:13px;margin:16px 0 10px;font-weight:800}
+.pane h3:first-child{margin-top:2px}
+.pane p.hint{font-size:12px;color:var(--muted);line-height:1.65;margin:6px 0}
+
+/* filter grid */
+.filter-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.filter-item{text-align:center;font-size:11.5px;font-weight:600;color:var(--muted);padding:0;min-height:0}
+.filter-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:13px;display:block;border:2.5px solid transparent;transition:.15s}
+.filter-item.on{color:var(--orange)}
+.filter-item.on img{border-color:var(--orange);transform:scale(.96)}
+.filter-item span{display:block;margin-top:5px}
+
+/* chips & buttons */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 15px;border-radius:99px;background:var(--chip);font-size:13px;font-weight:600;min-height:38px}
+.chip.on{background:var(--orange);color:#fff}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.action-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:13px 6px;background:var(--panel2);border:1px solid var(--line);border-radius:15px;font-size:12.5px;font-weight:700;min-width:70px}
+.action-btn:hover{border-color:var(--orange);color:var(--orange)}
+.action-btn svg{width:21px;height:21px}
+.primary-btn{width:100%;background:var(--orange);color:#fff;font-weight:800;border-radius:14px;padding:13px;font-size:14.5px;margin-top:12px}
+.ghost-btn{width:100%;background:var(--chip);font-weight:700;border-radius:14px;padding:12px;font-size:13.5px;margin-top:8px}
+.danger{color:#e5484d}
+
+/* sliders */
+.slider-row{display:flex;align-items:center;gap:10px;padding:7px 0}
+.slider-row label{width:52px;font-size:13px;font-weight:600;flex:none}
+.slider-row output{width:38px;text-align:right;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+input[type=range]{flex:1;appearance:none;-webkit-appearance:none;height:5px;border-radius:99px;background:var(--line);outline:none;min-height:36px;background-clip:content-box;padding:15px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:21px;height:21px;border-radius:50%;background:#fff;border:2px solid var(--orange);box-shadow:0 2px 8px rgba(0,0,0,.22);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:19px;height:19px;border-radius:50%;background:#fff;border:2px solid var(--orange);cursor:pointer}
+
+/* colors */
+.swatches{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.swatch{width:34px;height:34px;min-height:34px;border-radius:50%;border:2px solid rgba(0,0,0,.08);padding:0;position:relative}
+.swatch.on{box-shadow:0 0 0 2px var(--panel),0 0 0 4.5px var(--orange)}
+input[type=color]{width:38px;height:38px;border:0;padding:0;background:none;cursor:pointer;border-radius:50%}
+.text-input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:13px;background:var(--panel2);font-size:14.5px;outline:none;min-height:46px}
+.text-input:focus{border-color:var(--orange)}
+select.text-input{appearance:none}
+
+/* stickers */
+.sticker-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.sticker-btn{font-size:27px;padding:8px 0;border-radius:13px;background:var(--panel2);min-height:50px}
+.sticker-btn:hover{background:rgba(255,105,0,.1);transform:scale(1.08)}
+
+/* frames */
+.frame-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.frame-item{padding:0;font-size:11.5px;font-weight:600;color:var(--muted)}
+.frame-preview{aspect-ratio:4/3;border-radius:9px;background:linear-gradient(140deg,#8ec9e8,#cdeac0 60%,#ffe3a3);margin-bottom:5px}
+.frame-item.on{color:var(--orange)}
+
+/* collage layouts */
+.layout-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.layout-item{padding:0}
+.layout-thumb{aspect-ratio:1;background:var(--chip);border-radius:12px;position:relative;overflow:hidden;border:2.5px solid transparent}
+.layout-thumb i{position:absolute;background:#c6c6cf;border-radius:3px}
+.layout-item.on .layout-thumb{border-color:var(--orange)}
+.layout-item.on .layout-thumb i{background:var(--orange2)}
+.layout-item span{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:4px;text-align:center}
+.layout-item.on span{color:var(--orange)}
+.thumb-strip{display:flex;gap:8px;overflow-x:auto;padding:4px 2px;scrollbar-width:none}
+.thumb-strip::-webkit-scrollbar{display:none}
+.thumb{position:relative;flex:none;width:58px;height:58px;border-radius:12px;overflow:hidden;border:2.5px solid transparent;padding:0}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.on{border-color:var(--orange)}
+.thumb .rm{position:absolute;top:2px;right:2px;width:19px;height:19px;min-height:19px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:11px;display:grid;place-items:center;line-height:1}
+.add-thumb{flex:none;width:58px;height:58px;border-radius:12px;border:2px dashed var(--line);color:var(--muted);font-size:22px;display:grid;place-items:center;background:var(--panel2)}
+
+/* upload empty / toast / modal */
+.drop-veil{position:fixed;inset:0;background:rgba(255,105,0,.14);border:3px dashed var(--orange);z-index:90;display:none;place-items:center;font-size:20px;font-weight:900;color:var(--orange);pointer-events:none}
+.drop-veil.show{display:grid}
+.toast{position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translate(-50%,16px);background:#232328;color:#fff;padding:11px 20px;border-radius:99px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:100;box-shadow:var(--shadow);max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-veil{position:fixed;inset:0;background:rgba(10,10,14,.55);backdrop-filter:blur(4px);z-index:80;display:none;place-items:center;padding:18px}
+.modal-veil.show{display:grid}
+.modal{background:var(--panel);border-radius:22px;padding:22px;width:min(400px,100%);box-shadow:var(--shadow)}
+.modal h2{margin:0 0 4px;font-size:18px}
+.modal .sub{color:var(--muted);font-size:13px;margin:0 0 16px;line-height:1.6}
+.export-preview{width:100%;max-height:300px;object-fit:contain;border-radius:14px;background:var(--stage);display:block;margin-bottom:14px}
+.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;padding:8px;border-radius:9px;font-weight:700;font-size:13px;color:var(--muted);min-height:38px}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hidden{display:none!important}
+.pdf-bar{flex:none;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#202027;color:#eee;border-top:1px solid rgba(255,255,255,.08);overflow:hidden}
+.pdf-bar .pdf-name{font-size:12.5px;font-weight:700;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdf-bar button{background:rgba(255,255,255,.1);color:#fff;border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:700;min-height:36px;white-space:nowrap}
+.pdf-bar button:hover{background:rgba(255,105,0,.85)}
+.pdf-pages{display:flex;gap:6px;overflow-x:auto;flex:1;padding:2px;scrollbar-width:none}
+.pdf-pages::-webkit-scrollbar{display:none}
+.pdf-page{flex:none;width:44px;height:56px;border-radius:7px;overflow:hidden;border:2.5px solid transparent;padding:0!important;background:#fff}
+.pdf-page img{width:100%;height:100%;object-fit:cover;display:block}
+.pdf-page.on{border-color:var(--orange)}
+.annotate-btns{display:flex;gap:6px}
+.annotate-btns button.on{background:var(--orange);color:#fff}
+.canvas-holder{transform-origin:center center;will-change:transform}
+.stage{touch-action:none}
+#mainCanvas{touch-action:none}
+.icon-btn:disabled{opacity:.32;cursor:default}
+.anno-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.anno-tool{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;font-size:12px;font-weight:700;color:var(--muted);min-height:58px}
+.anno-tool svg{width:22px;height:22px}
+.anno-tool.on{border-color:#e11d1d;color:#e11d1d;background:rgba(225,29,29,.07)}
+.quick-colors{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qcolor{width:42px;height:42px;min-height:42px;border-radius:50%;border:2px solid rgba(0,0,0,.1);color:#fff;font-size:12px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.45);padding:0}
+.qcolor.on{box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--ink)}
+.count-box{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 13px;font-size:13px}
+.count-box b{font-size:19px;font-variant-numeric:tabular-nums}
+.count-box .sp{flex:1}
+.count-box button{background:var(--chip);border-radius:99px;padding:7px 13px;font-weight:700;font-size:12.5px;min-height:36px}
+.symbol-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.symbol-btn{display:flex;align-items:center;gap:9px;padding:9px 11px;background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;font-size:13px;font-weight:700;text-align:left;min-height:52px}
+.symbol-btn .glyph{width:30px;height:30px;flex:none;display:grid;place-items:center;color:#000;font-weight:900;font-size:17px;line-height:1}
+.symbol-btn .glyph.circle{border-radius:50%}
+.symbol-btn .cnt{margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.symbol-btn.on{border-color:#e11d1d;background:rgba(225,29,29,.07)}
+.symbol-btn.on .cnt{color:#e11d1d}
+.symbol-total{font-size:12.5px;color:var(--muted);margin-top:8px;font-variant-numeric:tabular-nums}
+.margin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.margin-grid button{background:var(--panel2);border:1.5px solid var(--line);border-radius:13px;padding:11px 4px;font-weight:700;font-size:13px;min-height:46px}
+.margin-grid button:hover{border-color:#e11d1d;color:#e11d1d}
+.anno-actions{display:flex;gap:8px}
+.anno-actions button{flex:1;background:var(--chip);border-radius:13px;padding:11px 4px;font-weight:700;font-size:13px;min-height:44px}
+.anno-actions button:disabled{opacity:.35}
+.text-editor{position:absolute;z-index:75;display:none;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;box-shadow:var(--shadow);width:min(300px,86vw)}
+.text-editor.show{display:flex}
+.text-editor input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--panel2);outline:none;font-size:15px}
+.text-editor input:focus{border-color:#e11d1d}
+.text-editor button{border-radius:10px;padding:0 14px;font-weight:800;min-height:42px}
+.text-editor .ok{background:#e11d1d;color:#fff}
+.text-editor .cancel{background:var(--chip)}
+
+@media(max-width:860px){
+ .brand small{display:none}.brand span.name{display:none}
+ .topbar{gap:6px;padding:9px 10px}
+ .mode-switch button{padding:7px 10px;font-size:13px}
+ .icon-btn{width:34px;height:38px}
+ .export-btn{padding:0 11px}
+ #compareBtn{display:none}
+ .stage-bar{gap:6px;padding:8px 10px}
+ .stage-bar button{padding:6px 10px}
+ #resetBtn{display:none}
+ .workspace{flex-direction:column}
+ .stage-wrap{flex:none}
+ .stage{padding:14px;min-height:44dvh}
+ .canvas-holder canvas{max-height:44dvh}
+ .panel{width:100%;flex:1;border-left:0;border-top:1px solid var(--line)}
+ .export-btn{padding:0 15px}
+}
+
+/* fullscreen editing */
+.stage-bar button.fs-enter-btn{background:var(--orange);color:#fff;font-weight:800;min-height:44px;padding:8px 16px;position:relative;z-index:5;touch-action:manipulation}
+.stage-bar button.fs-enter-btn:hover{background:var(--orange2)}
+.stage-bar button.fs-enter-btn:active{transform:scale(.96);background:var(--orange2)}
+.fs-toolbar{display:none}
+.fs-exit-fab{display:none}
+body.fs-mode .fs-exit-fab{display:flex;align-items:center;position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;z-index:95;background:#e11d1d;color:#fff;font-weight:900;font-size:14px;padding:0 18px;min-height:44px;border-radius:99px;box-shadow:0 8px 24px rgba(225,29,29,.5);pointer-events:auto}
+body.fs-mode{overflow:hidden}
+body.fs-mode .topbar,body.fs-mode .panel,body.fs-mode .stage-bar,body.fs-mode .pdf-bar{display:none!important}
+body.fs-mode .workspace{position:fixed;inset:0;height:100%;height:100dvh;height:var(--app-h,100dvh);z-index:60;background:var(--stage)}
+body.fs-mode .stage-wrap{height:100%;min-height:0}
+body.fs-mode .stage{padding:8px 8px calc(var(--fs-bar-h,170px) + 18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));min-height:0}
+body.fs-mode .canvas-holder canvas{max-width:calc(100vw - 16px);max-height:calc(var(--app-h,100dvh) - var(--fs-bar-h,170px) - 34px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.fs-mode .fs-toolbar{display:flex;flex-direction:column;gap:8px;position:fixed;max-height:calc(var(--app-h,100dvh) - 76px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));overflow-y:auto;left:50%;transform:translateX(-50%);bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(1180px,calc(100vw - 16px));z-index:70;background:rgba(26,26,31,.94);color:#fff;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:8px 10px;box-shadow:0 18px 50px rgba(0,0,0,.55);backdrop-filter:blur(10px)}
+body.fs-mode .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
+.fs-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fs-head .sp{flex:1}
+.fs-head button,.fs-mini{background:rgba(255,255,255,.11);color:#fff;border-radius:99px;padding:0 13px;min-height:40px;font-weight:700;font-size:13px;white-space:nowrap}
+.fs-head button:hover,.fs-mini:hover{background:rgba(255,255,255,.2)}
+.fs-head button:disabled{opacity:.35}
+.fs-head .fs-exit{background:#e11d1d;color:#fff;font-weight:900;font-size:14px;padding:0 18px;min-height:42px;box-shadow:0 6px 18px rgba(225,29,29,.45)}
+.fs-head .fs-exit:hover{background:#f02a2a}
+.fs-pdf-info{font-size:12.5px;opacity:.85;white-space:nowrap}
+#fsZoomLabel{font-size:12.5px;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.fs-body{display:flex;flex-direction:column;gap:8px}
+body.fs-tools-collapsed .fs-body{display:none}
+.fs-tools{display:grid;grid-template-columns:repeat(11,1fr);gap:6px}
+.fs-tool{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:12px;background:rgba(255,255,255,.07);color:#e8e8ee;font-size:11.5px;font-weight:700;min-height:50px}
+.fs-tool svg{width:20px;height:20px}
+.fs-tool:hover{background:rgba(255,255,255,.15)}
+.fs-tool.on{background:#e11d1d;color:#fff}
+.fs-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.fs-colors{display:flex;gap:6px;align-items:center}
+.fs-color{width:34px;height:34px;min-height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.35);color:#fff;font-size:11px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.5);padding:0}
+.fs-color.on{box-shadow:0 0 0 2px #1a1a1f,0 0 0 4.5px #fff}
+.fs-brush{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.fs-brush input[type=range]{width:110px;flex:none}
+.fs-symbols{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fs-symbol{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);color:#fff;border-radius:12px;padding:6px 10px;min-height:40px;font-size:12px;font-weight:700;border:1.5px solid transparent}
+.fs-symbol .glyph{width:24px;height:24px;flex:none;display:grid;place-items:center;color:#000;font-weight:900;font-size:14px;line-height:1}
+.fs-symbol .glyph.circle{border-radius:50%}
+.fs-symbol .cnt{font-variant-numeric:tabular-nums;opacity:.75}
+.fs-symbol.on{border-color:#ff5a5a;background:rgba(225,29,29,.28)}
+@media(max-width:760px){
+ body.fs-mode .fs-toolbar{gap:6px;padding:8px}
+ .fs-head{flex-wrap:nowrap;gap:4px}
+ .fs-head button{padding:0 6px;min-height:38px;font-size:12px}
+ .fs-head .fs-exit{padding:0 8px;font-size:12.5px;min-height:40px}
+ #fsZoomIn,#fsZoomOut{width:28px;padding:0;flex:none}
+ .fs-body{gap:6px}
+ .fs-tools{grid-template-columns:repeat(6,1fr);gap:5px}
+ .fs-tool{min-height:42px;font-size:11px;padding:5px 1px}
+ .fs-tool svg{width:18px;height:18px}
+ .fs-row{gap:8px}
+ .fs-colors{gap:4px}
+ .fs-color{width:26px;height:26px;min-height:26px;font-size:10px}
+ .fs-brush{gap:5px;font-size:12px}
+ .fs-brush input[type=range]{width:48px}
+ .fs-symbols{flex-wrap:nowrap;flex:1 1 auto;min-width:0;gap:4px}
+ .fs-symbol{flex:1;min-width:0;justify-content:center;gap:3px;padding:5px 1px;min-height:36px}
+ .fs-symbol .glyph{width:20px;height:20px;font-size:12px}
+ .fs-symbol .cnt{font-size:11px}
+ .fs-mini{min-height:36px;padding:0 9px;font-size:12px}
+ .fs-symbol-label{display:none}
+ #fsZoomLabel{display:none}
+ .fs-optional{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></div>
+    <span class="name">圖面標註<small>PLAN MARKUP</small></span>
+  </div>
+  <nav class="mode-switch" aria-label="模式">
+    <button id="modeEdit" class="on">圖面標註</button>
+    <button id="modeCollage">拼圖</button>
+  </nav>
+  <div class="top-actions">
+    <button class="icon-btn" id="undoBtn" title="復原" aria-label="復原"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="icon-btn" id="redoBtn" title="重做" aria-label="重做"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+    <button class="icon-btn" id="resetBtn" title="重置" aria-label="重置"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button class="export-btn" id="exportBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>匯出</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- STAGE -->
+  <section class="stage-wrap">
+    <div class="stage" id="stage">
+      <div class="canvas-holder" id="holder">
+        <canvas id="mainCanvas" width="1200" height="900"></canvas>
+        <canvas id="doodleCanvas" width="1200" height="900"></canvas>
+        <div class="overlay-layer" id="overlayLayer"></div>
+      </div>
+      <div class="text-editor" id="textEditor">
+        <input id="textEditorInput" placeholder="輸入標註文字，例如：13+21=34" maxlength="60" aria-label="標註文字">
+        <button class="ok" id="textEditorOk">加入</button>
+        <button class="cancel" id="textEditorCancel">取消</button>
+      </div>
+    </div>
+    <div class="pdf-bar hidden" id="pdfBar">
+      <span class="pdf-name" id="pdfName">PDF</span>
+      <button id="pdfPrev">‹ 上一頁</button>
+      <span id="pdfPageInfo" style="font-size:12.5px;white-space:nowrap">1 / 1</span>
+      <button id="pdfNext">下一頁 ›</button>
+      <div class="pdf-pages" id="pdfPages"></div>
+      <button id="pdfToCollage">全部頁面做拼圖</button>
+      <button id="pdfClose">關閉 PDF</button>
+    </div>
+    <div class="stage-bar">
+      <span id="imgInfo">示範圖片 · 可拖曳圖片或 PDF 到這裡開啟</span>
+      <div class="sp"></div>
+      <div class="annotate-btns">
+        <button id="quickAnnotate" class="on">✎ 標註</button>
+        <button id="quickPan">✥ 移動</button>
+      </div>
+      <button id="openBtn">開啟圖片 / PDF</button>
+      <button type="button" id="fullscreenBtn" class="fs-enter-btn" title="全螢幕編輯（快捷鍵 F）">⛶ 全螢幕編輯</button>
+      <button id="compareBtn">按住看原圖</button>
+      <button id="fitBtn">適應畫面</button>
+      <div class="zoom-ctl"><button id="zoomOut" aria-label="縮小">−</button><span id="zoomLabel">100%</span><button id="zoomIn" aria-label="放大">＋</button></div>
+    </div>
+    <div class="fs-toolbar" id="fsToolbar" aria-label="全螢幕編輯工具列">
+      <div class="fs-head">
+        <button class="fs-exit" id="fsExitBtn">✕ 退出全螢幕</button>
+        <div class="sp"></div>
+        <button id="fsUndo">↩ 復原</button>
+        <button id="fsRedo">↪ 重做</button>
+        <button id="fsZoomOut" aria-label="縮小">−</button>
+        <span id="fsZoomLabel">100%</span>
+        <button id="fsZoomIn" aria-label="放大">＋</button>
+        <button id="fsCollapse" aria-expanded="true">收合工具</button>
+      </div>
+      <div class="fs-body" id="fsBody">
+        <div class="fs-tools" id="fsTools">
+          <button class="fs-tool" data-fstool="pan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg>移動</button>
+          <button class="fs-tool on" data-fstool="pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m14.5 4.5 5 5L8 21H3v-5Z"/><path d="m13 6 5 5"/></svg>細筆</button>
+          <button class="fs-tool" data-fstool="highlighter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m9 11 6.5-6.5a2.1 2.1 0 0 1 3 3L12 14"/><path d="m6 14-2 6 6-2"/><path d="M4 22h16"/></svg>螢光筆</button>
+          <button class="fs-tool" data-fstool="line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 19 19 5"/></svg>直線</button>
+          <button class="fs-tool" data-fstool="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20 19 5M10 5h9v9"/></svg>箭頭</button>
+          <button class="fs-tool" data-fstool="ellipse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="12" rx="9" ry="6.5"/></svg>圈選</button>
+          <button class="fs-tool" data-fstool="rect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>矩形</button>
+          <button class="fs-tool" data-fstool="cross"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>打叉</button>
+          <button class="fs-tool" data-fstool="number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M10 9.5 12 8v8" stroke-linecap="round"/></svg>符號</button>
+          <button class="fs-tool" data-fstool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
+          <button class="fs-tool" data-fstool="eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l3.9 3.9a2 2 0 0 1 0 2.8L11 20"/><path d="M7 20h13"/></svg>橡皮擦</button>
+        </div>
+        <div class="fs-row">
+          <div class="fs-colors" id="fsColors" aria-label="快速顏色"></div>
+          <label class="fs-brush">筆粗 <input type="range" id="fsBrushSize" min="1" max="16" step="0.5" value="2.5" aria-label="全螢幕筆粗"></label>
+          <div class="fs-symbols" id="fsSymbols" aria-label="固定符號"></div>
+          <button class="fs-mini" id="fsFit">適應畫面</button>
+          <button class="fs-mini fs-optional" id="fsExport">匯出</button>
+          <button class="fs-mini hidden" id="fsPdfPrev">‹ 上一頁</button>
+          <span id="fsPdfInfo" class="fs-pdf-info hidden"></span>
+          <button class="fs-mini hidden" id="fsPdfNext">下一頁 ›</button>
+        </div>
+      </div>
+    </div>
+    <button class="fs-exit-fab" id="fsExitFab" aria-label="退出全螢幕（左上角）">✕ 退出全螢幕</button>
+  </section>
+
+  <!-- PANEL : EDIT -->
+  <aside class="panel" id="editPanel">
+    <div class="tool-tabs" id="toolTabs">
+      <button class="tool-tab on" data-tool="annotate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m14.5 4.5 5 5L8 21H3v-5Z"/><path d="m13 6 5 5"/></svg>標註</button>
+      <button class="tool-tab" data-tool="filter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none" opacity=".45"/></svg>濾鏡</button>
+      <button class="tool-tab" data-tool="adjust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>調整</button>
+      <button class="tool-tab" data-tool="crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>裁剪</button>
+      <button class="tool-tab" data-tool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
+      <button class="tool-tab" data-tool="sticker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg>貼紙</button>
+      <button class="tool-tab" data-tool="frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/></svg>相框</button>
+    </div>
+    <div class="panel-body">
+      <!-- filter -->
+      <div class="pane" data-pane="filter">
+        <h3>風格濾鏡</h3>
+        <div class="filter-grid" id="filterGrid"></div>
+        <h3>濾鏡強度</h3>
+        <div class="slider-row"><label>強度</label><input type="range" id="filterStrength" min="0" max="100" value="100"><output id="filterStrengthOut">100</output></div>
+        <p class="hint">開啟圖片或 PDF 後會直接進入標註；PDF 逐頁顯示，每頁標註分別保留。長按「按住看原圖」可對照。</p>
+      </div>
+      <!-- adjust -->
+      <div class="pane" data-pane="adjust">
+        <h3>光影與色彩</h3>
+        <div id="adjustSliders"></div>
+        <button class="ghost-btn" id="autoEnhance">✦ 一鍵增強</button>
+        <button class="ghost-btn" id="resetAdjust">重置調整</button>
+      </div>
+      <!-- crop -->
+      <div class="pane" data-pane="crop">
+        <h3>裁剪比例</h3>
+        <div class="chips" id="cropChips"></div>
+        <h3>旋轉與翻轉</h3>
+        <div class="btn-row">
+          <button class="action-btn" id="rotL"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>左轉 90°</button>
+          <button class="action-btn" id="rotR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>右轉 90°</button>
+          <button class="action-btn" id="flipH"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v18M7 8 3 12l4 4M17 8l4 4-4 4"/></svg>水平翻轉</button>
+          <button class="action-btn" id="flipV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M8 7l4-4 4 4M8 17l4 4 4-4"/></svg>垂直翻轉</button>
+        </div>
+        <h3>微調角度</h3>
+        <div class="slider-row"><label>傾斜</label><input type="range" id="tilt" min="-15" max="15" step="0.5" value="0"><output id="tiltOut">0°</output></div>
+        <p class="hint">裁剪以畫面中心為準。選好比例後再用傾斜微調水平。</p>
+      </div>
+      <!-- text -->
+      <div class="pane" data-pane="text">
+        <h3>加入文字</h3>
+        <input class="text-input" id="textContent" placeholder="輸入文字，例如：13+21=34" maxlength="60" value="">
+        <button class="primary-btn" id="addText">＋ 加入到畫面</button>
+        <div id="textEditBox" class="hidden">
+          <h3>所選文字</h3>
+          <input class="text-input" id="selTextContent" maxlength="40">
+          <div class="slider-row"><label>大小</label><input type="range" id="selTextSize" min="10" max="120" value="30"><output id="selTextSizeOut">30</output></div>
+          <h3>顏色</h3><div class="swatches" id="textColors"></div>
+          <h3>字體風格</h3>
+          <div class="chips" id="fontChips">
+            <button class="chip on" data-font="sans">黑體粗</button>
+            <button class="chip" data-font="serif">宋體</button>
+            <button class="chip" data-font="round">圓潤</button>
+          </div>
+          <h3>底色</h3>
+          <div class="chips" id="textBgChips">
+            <button class="chip on" data-bg="none">無</button>
+            <button class="chip" data-bg="dark">深色底</button>
+            <button class="chip" data-bg="orange">橘色底</button>
+            <button class="chip" data-bg="white">白底</button>
+          </div>
+          <button class="ghost-btn danger" id="deleteOverlay">刪除所選文字</button>
+        </div>
+        <p class="hint">這是可拖曳的浮動文字；要在圖面某個位置寫小字，用「標註」裡的文字工具點位置輸入。</p>
+      </div>
+      <!-- sticker -->
+      <div class="pane" data-pane="sticker">
+        <h3>貼紙</h3>
+        <div class="sticker-grid" id="stickerGrid"></div>
+        <div id="stickerEditBox" class="hidden">
+          <h3>所選貼紙</h3>
+          <div class="slider-row"><label>大小</label><input type="range" id="selStickerSize" min="24" max="180" value="64"><output id="selStickerSizeOut">64</output></div>
+          <div class="slider-row"><label>旋轉</label><input type="range" id="selStickerRot" min="-60" max="60" value="0"><output id="selStickerRotOut">0°</output></div>
+          <button class="ghost-btn danger" id="deleteSticker">刪除所選貼紙</button>
+        </div>
+        <p class="hint">點貼紙加入畫面，拖曳可移動位置。</p>
+      </div>
+      <!-- annotate -->
+      <div class="pane on" data-pane="annotate">
+        <h3>標註工具</h3>
+        <div class="anno-grid" id="annoTools">
+          <button class="anno-tool" data-atool="pan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg>移動</button>
+          <button class="anno-tool on" data-atool="pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m14.5 4.5 5 5L8 21H3v-5Z"/><path d="m13 6 5 5"/></svg>細筆</button>
+          <button class="anno-tool" data-atool="highlighter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m9 11 6.5-6.5a2.1 2.1 0 0 1 3 3L12 14"/><path d="m6 14-2 6 6-2"/><path d="M4 22h16"/></svg>螢光筆</button>
+          <button class="anno-tool" data-atool="line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 19 19 5"/></svg>直線</button>
+          <button class="anno-tool" data-atool="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20 19 5M10 5h9v9"/></svg>箭頭</button>
+          <button class="anno-tool" data-atool="ellipse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><ellipse cx="12" cy="12" rx="9" ry="6.5"/></svg>圈選</button>
+          <button class="anno-tool" data-atool="rect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="6" width="16" height="12" rx="1"/></svg>矩形</button>
+          <button class="anno-tool" data-atool="cross"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>打叉</button>
+          <button class="anno-tool" data-atool="number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M10 9.5 12 8v8" stroke-linecap="round"/></svg>符號</button>
+          <button class="anno-tool" data-atool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
+          <button class="anno-tool" data-atool="eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l3.9 3.9a2 2 0 0 1 0 2.8L11 20"/><path d="M7 20h13"/></svg>橡皮擦</button>
+        </div>
+        <h3>快速顏色</h3>
+        <div class="quick-colors" id="quickColors"></div>
+        <h3>筆觸與文字</h3>
+        <div class="slider-row"><label>筆粗</label><input type="range" id="brushSize" min="1" max="16" step="0.5" value="2.5"><output id="brushSizeOut">2.5</output></div>
+        <div class="slider-row"><label>字大小</label><input type="range" id="annoTextSize" min="10" max="64" value="18"><output id="annoTextSizeOut">18</output></div>
+        <div class="slider-row"><label>透明</label><input type="range" id="brushAlpha" min="20" max="100" value="100"><output id="brushAlphaOut">100</output></div>
+        <h3>固定符號（選好後點圖面放置）</h3>
+        <div class="symbol-grid" id="symbolGrid"></div>
+        <div class="symbol-total" id="symbolTotal"></div>
+        <h3>擴充白邊（寫計算式）</h3>
+        <div class="margin-grid">
+          <button data-margin="top">↑ 上方加白邊</button>
+          <button data-margin="bottom">↓ 下方加白邊</button>
+          <button data-margin="right">→ 右側加白邊</button>
+          <button data-margin="left">← 左側加白邊</button>
+          <button data-margin="all">四周加白邊</button>
+          <button id="clearMargin">清除白邊</button>
+        </div>
+        <h3>復原</h3>
+        <div class="anno-actions">
+          <button id="annoUndo">↩ 復原</button>
+          <button id="annoRedo">↪ 重做</button>
+          <button id="clearDoodle" class="danger">清除標註</button>
+        </div>
+        <p class="hint">放大看局部：滾輪或雙指捏合縮放，選「移動」拖曳圖面。雙指捏合只會放大縮小與移動圖面，不會誤放符號或畫到筆畫；放開雙指後，再用單指點圖面放置即可。文字工具點一下圖面位置即可輸入小字；符號只有上面固定 6 種，先選符號再點圖面放置，右邊數字是該符號已放置的數量。所有標註都能復原。點圖面下方「⛶ 全螢幕編輯」可讓圖面填滿螢幕，工具列會浮在下方並可收合。</p>
+      </div>
+      <!-- frame -->
+      <div class="pane" data-pane="frame">
+        <h3>相框樣式</h3>
+        <div class="frame-grid" id="frameGrid"></div>
+        <h3>圓角</h3>
+        <div class="slider-row"><label>圓角</label><input type="range" id="cornerRadius" min="0" max="80" value="0"><output id="cornerRadiusOut">0</output></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- PANEL : COLLAGE -->
+  <aside class="panel hidden" id="collagePanel">
+    <div class="tool-tabs">
+      <button class="tool-tab on" data-ctool="layout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>版式</button>
+      <button class="tool-tab" data-ctool="photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m21 16-5-5-9 9"/></svg>照片</button>
+      <button class="tool-tab" data-ctool="style"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>樣式</button>
+      <button class="tool-tab" data-ctool="ctext"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>標題</button>
+    </div>
+    <div class="panel-body">
+      <div class="pane on" data-cpane="layout">
+        <h3>拼圖版式 <span id="layoutCount" style="color:var(--muted);font-weight:500"></span></h3>
+        <div class="layout-grid" id="layoutGrid"></div>
+        <h3>畫布比例</h3>
+        <div class="chips" id="collageRatioChips"></div>
+        <p class="hint">版式會依目前照片張數顯示。在畫面上拖曳任一格可調整照片位置，點選格子後可用下方縮放微調。</p>
+        <h3>所選照片縮放</h3>
+        <div class="slider-row"><label>縮放</label><input type="range" id="cellZoom" min="100" max="280" value="100"><output id="cellZoomOut">100%</output></div>
+        <div class="btn-row">
+          <button class="action-btn" id="replaceCell">更換這張</button>
+          <button class="action-btn" id="swapCell">與下一張交換</button>
+        </div>
+      </div>
+      <div class="pane" data-cpane="photos">
+        <h3>照片（<span id="photoCount">0</span> 張）</h3>
+        <div class="thumb-strip" id="thumbStrip"></div>
+        <button class="primary-btn" id="addPhotos">＋ 加入照片（可多選）</button>
+        <button class="ghost-btn" id="shufflePhotos">隨機打亂順序</button>
+        <p class="hint">支援 2–9 張。加入或刪除照片後，版式會自動切換到對應張數。也可以把多張圖片拖進視窗；開啟 PDF 後可用「全部頁面做拼圖」。</p>
+      </div>
+      <div class="pane" data-cpane="style">
+        <h3>間距與邊框</h3>
+        <div class="slider-row"><label>間距</label><input type="range" id="collageGap" min="0" max="48" value="10"><output id="collageGapOut">10</output></div>
+        <div class="slider-row"><label>外邊</label><input type="range" id="collagePad" min="0" max="64" value="14"><output id="collagePadOut">14</output></div>
+        <div class="slider-row"><label>圓角</label><input type="range" id="collageRadius" min="0" max="48" value="14"><output id="collageRadiusOut">14</output></div>
+        <h3>背景顏色</h3>
+        <div class="swatches" id="collageBg"></div>
+        <h3>整體濾鏡</h3>
+        <div class="chips" id="collageFilterChips"></div>
+      </div>
+      <div class="pane" data-cpane="ctext">
+        <h3>拼圖標題</h3>
+        <input class="text-input" id="collageTitle" placeholder="例如：我們的週末" maxlength="30">
+        <div class="slider-row"><label>大小</label><input type="range" id="collageTitleSize" min="24" max="90" value="46"><output id="collageTitleSizeOut">46</output></div>
+        <h3>位置</h3>
+        <div class="chips" id="collageTitlePos">
+          <button class="chip on" data-pos="bottom">底部</button>
+          <button class="chip" data-pos="top">頂部</button>
+          <button class="chip" data-pos="center">中央</button>
+        </div>
+        <h3>文字顏色</h3>
+        <div class="swatches" id="collageTitleColors"></div>
+        <p class="hint">標題會以橫幅方式加在拼圖上，匯出時一併輸出。</p>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<input type="file" id="fileInput" accept="image/*,application/pdf,.pdf" class="hidden">
+<input type="file" id="multiFileInput" accept="image/*,application/pdf,.pdf" multiple class="hidden">
+<div class="drop-veil" id="dropVeil">放開以開啟圖片或 PDF</div>
+<div class="toast" id="toast"></div>
+
+<div class="modal-veil" id="exportModal">
+  <div class="modal">
+    <h2>匯出圖片</h2>
+    <p class="sub" id="exportMeta"></p>
+    <img class="export-preview" id="exportPreview" alt="匯出預覽">
+    <div class="seg" id="formatSeg">
+      <button data-fmt="png" class="on">PNG</button>
+      <button data-fmt="jpeg">JPG</button>
+      <button data-fmt="webp">WebP</button>
+      <button data-fmt="pdf">PDF</button>
+    </div>
+    <div class="seg" id="sizeSeg">
+      <button data-scale="1" class="on">原始尺寸</button>
+      <button data-scale="0.5">½ 尺寸</button>
+      <button data-scale="2">2× 高清</button>
+    </div>
+    <button class="primary-btn" id="downloadBtn" style="margin-top:2px">下載圖片</button>
+    <button class="ghost-btn hidden" id="exportAllPdfBtn">匯出全部 PDF 頁面（含每頁標註）</button>
+    <button class="ghost-btn" id="copyBtn">複製到剪貼簿</button>
+    <button class="ghost-btn" id="closeExport">取消</button>
+  </div>
+</div>
+
+<!-- PDF libraries are loaded on demand (see ensurePdfJs/ensureJsPdf) so a slow
+     or failing CDN can never block the interface from appearing. -->
+<script>
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const canvas=$("#mainCanvas"), ctx=canvas.getContext("2d");
+const doodle=$("#doodleCanvas"), dctx=doodle.getContext("2d");
+const holder=$("#holder"), overlayLayer=$("#overlayLayer");
+let mode="edit", toastTimer=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2400)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+
+/* ---------- demo images (generated scenery) ---------- */
+function makeDemo(w,h,palette,seed){
+  const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");
+  const grad=g.createLinearGradient(0,0,0,h);palette.sky.forEach((col,i)=>grad.addColorStop(i/(palette.sky.length-1),col));
+  g.fillStyle=grad;g.fillRect(0,0,w,h);
+  // sun / moon
+  const sx=w*(0.25+seed*0.13), sy=h*0.30;
+  const glow=g.createRadialGradient(sx,sy,10,sx,sy,w*0.32);
+  glow.addColorStop(0,palette.sun+"dd");glow.addColorStop(1,palette.sun+"00");
+  g.fillStyle=glow;g.fillRect(0,0,w,h);
+  g.fillStyle=palette.sun;g.beginPath();g.arc(sx,sy,w*0.055,0,7);g.fill();
+  // clouds
+  g.fillStyle="rgba(255,255,255,.72)";
+  for(let i=0;i<4;i++){const cx=((seed*37+i*29)%92+4)/100*w,cy=h*(0.10+((i*19+seed*7)%18)/100),r=w*(0.035+((i*13)%3)*0.01);
+    [[0,0,1.5],[.9,.12,1.1],[-.9,.15,1],[.35,-.32,1.05]].forEach(([dx,dy,rr])=>{g.beginPath();g.arc(cx+dx*r,cy+dy*r,r*rr,0,7);g.fill()});
+    g.beginPath();g.ellipse(cx,cy+r*.28,r*1.9,r*.5,0,0,7);g.fill();}
+  // mountain layers
+  palette.ridges.forEach((col,li)=>{
+    g.fillStyle=col;g.beginPath();g.moveTo(0,h);
+    const base=h*(0.52+li*0.13);
+    for(let x=0;x<=w;x+=w/24){const y=base-Math.abs(Math.sin(x/w*3.1+seed*2+li*1.7))*h*(0.16-li*0.03)-Math.sin(x/w*9+li)*h*0.02;g.lineTo(x,y)}
+    g.lineTo(w,h);g.closePath();g.fill();
+  });
+  // foreground dots (flowers / lights)
+  let rng=seed*997+13;const rand=()=>{rng=(rng*1103515245+12345)%2147483648;return rng/2147483648};
+  for(let i=0;i<70;i++){const x=rand()*w,y=h*0.85+rand()*h*0.13;
+    g.fillStyle=palette.dots[i%palette.dots.length];g.beginPath();g.arc(x,y,2.5+((i*7)%4),0,7);g.fill();}
+  return c.toDataURL("image/jpeg",0.92);
+}
+const PALETTES=[
+ {sky:["#2b4a7a","#e8845c","#ffd9a0"],sun:"#fff3c4",ridges:["#5b6fa6","#3d4a75","#232c4a"],dots:["#ffd166","#ffffff","#ff9e7a"]},
+ {sky:["#7ec8e3","#cdeffd","#fdf6d8"],sun:"#fff7ae",ridges:["#7fb98a","#4e8a5f","#2e5c3e"],dots:["#ffffff","#ffd166","#ff8fab"]},
+ {sky:["#f7b2c4","#fde2e4","#fff5e6"],sun:"#fff0f3",ridges:["#c98bb0","#9a6390","#5f3d63"],dots:["#ffffff","#ffb3c6","#ffe5a3"]},
+ {sky:["#123a5c","#1d6f8e","#a8e0d8"],sun:"#eafff8",ridges:["#2a6f77","#1b4a54","#0f2e38"],dots:["#a8e0d8","#ffffff","#ffd166"]},
+ {sky:["#f6a83b","#fcd29f","#fff3d6"],sun:"#fff8dc",ridges:["#c97b4a","#96502e","#5c2f1a"],dots:["#ffe5a3","#ffffff","#ffb25e"]},
+ {sky:["#3a3a6e","#7a6fb0","#e8c8e0"],sun:"#f6e8ff",ridges:["#5a5490","#3d3870","#23204a"],dots:["#ffffff","#e8c8e0","#ffd166"]},
+];
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+
+/* ---------- EDIT state ---------- */
+const FILTERS=[
+ {name:"原圖",css:""},
+ {name:"清新",css:"brightness(1.08) saturate(1.25) contrast(1.02)"},
+ {name:"暖陽",css:"sepia(.28) saturate(1.35) brightness(1.06) hue-rotate(-8deg)"},
+ {name:"冷調",css:"saturate(.92) brightness(1.03) hue-rotate(12deg) contrast(1.05)"},
+ {name:"膠片",css:"sepia(.38) contrast(1.08) brightness(.98) saturate(.88)"},
+ {name:"黑白",css:"grayscale(1) contrast(1.12)"},
+ {name:"復古",css:"sepia(.55) contrast(.94) brightness(1.02) saturate(.8)"},
+ {name:"夢幻",css:"brightness(1.14) saturate(1.18) contrast(.9)"},
+ {name:"美食",css:"saturate(1.5) contrast(1.08) brightness(1.05) hue-rotate(-6deg)"},
+ {name:"夜景",css:"brightness(.92) contrast(1.22) saturate(1.3) hue-rotate(8deg)"},
+ {name:"日系",css:"brightness(1.16) contrast(.86) saturate(.9) sepia(.12)"},
+ {name:"濃烈",css:"saturate(1.7) contrast(1.16)"},
+];
+const ADJUST_DEFS=[
+ {key:"brightness",label:"亮度",min:-60,max:60,val:0},
+ {key:"contrast",label:"對比",min:-60,max:60,val:0},
+ {key:"saturate",label:"飽和度",min:-80,max:100,val:0},
+ {key:"exposure",label:"曝光",min:-60,max:60,val:0},
+ {key:"warmth",label:"色溫",min:-60,max:60,val:0},
+ {key:"fade",label:"褪色",min:0,max:80,val:0},
+ {key:"vignette",label:"暗角",min:0,max:80,val:0},
+ {key:"blur",label:"柔焦",min:0,max:6,val:0},
+];
+const edit={
+ img:null,src:"",name:"示範圖片",filter:0,strength:100,
+ adj:Object.fromEntries(ADJUST_DEFS.map(d=>[d.key,0])),
+ crop:null,rotation:0,flipX:1,flipY:1,tilt:0,frame:"none",radius:0,zoom:1,compare:false,
+ margin:{top:0,right:0,bottom:0,left:0},
+};
+let overlays=[], overlaySeq=0, selectedOverlay=null;
+let annotations=[], annoCounter=1;
+const SYMBOLS=[
+ {id:"panel1",digit:"1",shape:"circle",color:"#0000ff",label:"單孔面板"},
+ {id:"panel2",digit:"2",shape:"circle",color:"#006400",label:"雙孔面板"},
+ {id:"panel3",digit:"3",shape:"circle",color:"#ff0000",label:"三孔面板"},
+ {id:"panel4",digit:"4",shape:"circle",color:"#ff00ff",label:"四孔面板"},
+ {id:"dvo1",digit:"1",shape:"square",color:"#0000ff",label:"單孔DVO"},
+ {id:"dvo2",digit:"2",shape:"square",color:"#006400",label:"雙孔DVO"},
+];
+let selectedSymbol="panel1";
+function symbolDef(id){return SYMBOLS.find(x=>x.id===id)||SYMBOLS[0]}
+let history=[], redoStack=[];
+const view={zoom:1,panX:0,panY:0};
+/* Touch gesture state for the stage. One pointer annotates; as soon as a
+   second pointer lands, the gesture is zoom/pan only (see the capture-phase
+   handler near the pinch code) and stays that way until every pointer is
+   up, plus a short cooldown so lifting fingers cannot drop a symbol. */
+const activePointers=new Map();
+const suppressedPointers=new Set();
+let pinch=null,pinchActive=false,gestureCooldownUntil=0;
+const GESTURE_COOLDOWN_MS=300;
+
+function cloneState(){
+  return JSON.parse(JSON.stringify({
+    annotations,overlays,counter:annoCounter,
+    edit:{filter:edit.filter,strength:edit.strength,adj:edit.adj,crop:edit.crop,rotation:edit.rotation,flipX:edit.flipX,flipY:edit.flipY,tilt:edit.tilt,frame:edit.frame,radius:edit.radius,margin:edit.margin},
+  }));
+}
+function commitHistory(snap){
+  history.push(snap);if(history.length>60)history.shift();
+  redoStack=[];updateUndoUI();
+}
+function snapshot(){commitHistory(cloneState())}
+function applyState(st){
+  annotations=st.annotations||[];overlays=st.overlays||[];annoCounter=st.counter||1;
+  Object.assign(edit,st.edit);
+  if(!edit.margin)edit.margin={top:0,right:0,bottom:0,left:0};
+  selectedOverlay=null;
+  syncAdjustUI();buildFilterThumbs();
+  $("#filterStrength").value=edit.strength;$("#filterStrengthOut").textContent=edit.strength;
+  $("#tilt").value=edit.tilt;$("#tiltOut").textContent=edit.tilt+"°";
+  $("#cornerRadius").value=edit.radius;$("#cornerRadiusOut").textContent=edit.radius;
+  $$("#cropChips .chip").forEach((c,i)=>c.classList.toggle("on",CROPS[i]&&CROPS[i][1]===edit.crop));
+  $$("#frameGrid .frame-item").forEach((c,i)=>c.classList.toggle("on",Object.keys(FRAMES)[i]===edit.frame));
+  $("#textEditBox").classList.add("hidden");$("#stickerEditBox").classList.add("hidden");
+  render();drawOverlays();updateUndoUI();
+}
+function doUndo(){
+  if(mode!=="edit"||!history.length){toast("沒有可復原的步驟");return}
+  redoStack.push(cloneState());applyState(history.pop());toast("已復原");
+}
+function doRedo(){
+  if(mode!=="edit"||!redoStack.length){toast("沒有可重做的步驟");return}
+  history.push(cloneState());applyState(redoStack.pop());toast("已重做");
+}
+function updateUndoUI(){
+  const u=history.length>0,r=redoStack.length>0;
+  $("#undoBtn").disabled=!u;$("#redoBtn").disabled=!r;
+  const au=$("#annoUndo"),ar=$("#annoRedo");
+  if(au)au.disabled=!u;if(ar)ar.disabled=!r;
+  const fu=$("#fsUndo"),fr2=$("#fsRedo");
+  if(fu)fu.disabled=!u;if(fr2)fr2.disabled=!r;
+  updateSymbolCounts();
+}
+
+function filterCSS(){
+  if(edit.compare)return "none";
+  const a=edit.adj,s=edit.strength/100;
+  const parts=[];
+  // interpolate preset by strength via opacity trick not possible in css filter; scale numeric values
+  const preset=FILTERS[edit.filter].css;
+  if(preset&&s>0){
+    parts.push(preset.replace(/([\d.]+)(\)|deg)/g,(m,num,unit)=>{
+      const n=parseFloat(num);
+      const base=unit==="deg"?0:1;
+      return (base+(n-base)*s).toFixed(3)+unit;
+    }));
+  }
+  parts.push(`brightness(${(1+(a.brightness+a.exposure*0.8)/100).toFixed(3)})`);
+  parts.push(`contrast(${(1+a.contrast/100-a.fade/260).toFixed(3)})`);
+  parts.push(`saturate(${Math.max(0,1+a.saturate/100-a.fade/220).toFixed(3)})`);
+  if(a.warmth>0)parts.push(`sepia(${(a.warmth/160).toFixed(3)})`);
+  if(a.warmth<0)parts.push(`hue-rotate(${(-a.warmth*0.35).toFixed(1)}deg)`);
+  if(a.blur>0)parts.push(`blur(${a.blur}px)`);
+  return parts.join(" ");
+}
+
+/* geometry: source rect after crop, output size */
+function editGeometry(maxDim){
+  const img=edit.img;if(!img)return{w:1200,h:900};
+  const rotated=edit.rotation%180!==0;
+  let sw=rotated?img.naturalHeight:img.naturalWidth;
+  let sh=rotated?img.naturalWidth:img.naturalHeight;
+  if(edit.crop){
+    const target=edit.crop;
+    if(sw/sh>target)sw=Math.round(sh*target);else sh=Math.round(sw/target);
+  }
+  const scale=Math.min(1,maxDim/Math.max(sw,sh));
+  return{w:Math.max(2,Math.round(sw*scale)),h:Math.max(2,Math.round(sh*scale)),sw,sh};
+}
+const FRAMES={
+ none:{label:"無框",pad:0,color:"transparent"},
+ white:{label:"白框",pad:.035,color:"#ffffff"},
+ black:{label:"黑框",pad:.035,color:"#141416"},
+ orange:{label:"橘框",pad:.035,color:"#ff6900"},
+ polaroid:{label:"拍立得",pad:.045,bottom:.16,color:"#ffffff"},
+ wood:{label:"木紋",pad:.05,color:"#9a6a44"},
+ mint:{label:"薄荷",pad:.04,color:"#b8e6d5"},
+ pink:{label:"粉框",pad:.04,color:"#f7c8d8"},
+ navy:{label:"深藍",pad:.04,color:"#22304f"},
+};
+function docLayout(W,H){
+  const fr=FRAMES[edit.frame];
+  const pad=Math.round(Math.min(W,H)*fr.pad), padB=fr.bottom?Math.round(H*fr.bottom):pad;
+  const innerW=W-pad*2, innerH=H-pad-padB;
+  const m=edit.margin||{top:0,right:0,bottom:0,left:0};
+  const w=innerW/(1+m.left+m.right), h=innerH/(1+m.top+m.bottom);
+  return{pad,padB,innerW,innerH,x:pad+m.left*w,y:pad+m.top*h,w,h,margin:m};
+}
+function hasMargin(){const m=edit.margin;return m&&(m.top>0||m.right>0||m.bottom>0||m.left>0)}
+function drawEdit(g,W,H,forExport){
+  const img=edit.img;if(!img)return;
+  const fr=FRAMES[edit.frame];
+  const L=docLayout(W,H), pad=L.pad, padB=L.padB;
+  g.clearRect(0,0,W,H);
+  if(hasMargin()){g.fillStyle="#ffffff";g.fillRect(0,0,W,H)}
+  if(fr.pad>0){g.fillStyle=fr.color;g.fillRect(0,0,W,H);
+    if(hasMargin()){g.fillStyle="#ffffff";g.fillRect(pad,pad,L.innerW,L.innerH)}
+    if(edit.frame==="wood"){g.strokeStyle="rgba(0,0,0,.18)";for(let i=1;i<5;i++){g.beginPath();g.moveTo(0,pad*i/5);g.lineTo(W,pad*i/5);g.stroke()}}}
+  const iw=L.w, ih=L.h;
+  const rotated=edit.rotation%180!==0;
+  let sw=rotated?img.naturalHeight:img.naturalWidth, sh=rotated?img.naturalWidth:img.naturalHeight;
+  if(edit.crop){if(sw/sh>edit.crop)sw=sh*edit.crop;else sh=sw/edit.crop}
+  g.save();
+  // rounded clip
+  const r=Math.min(edit.radius/400*Math.min(iw,ih)*2,Math.min(iw,ih)/2);
+  g.beginPath();
+  if(g.roundRect)g.roundRect(L.x,L.y,iw,ih,r);else g.rect(L.x,L.y,iw,ih);
+  g.clip();
+  g.filter=filterCSS();
+  g.translate(L.x+iw/2,L.y+ih/2);
+  g.rotate((edit.rotation+edit.tilt)*Math.PI/180);
+  g.scale(edit.flipX,edit.flipY);
+  const dw=rotated?ih:iw, dh=rotated?iw:ih;
+  // cover-fill the cropped area
+  const cover=Math.max(dw/sw,dh/sh)*1.001;
+  const tiltCover=1+Math.abs(edit.tilt)/55;
+  g.drawImage(img,-sw*cover*tiltCover/2,-sh*cover*tiltCover/2,sw*cover*tiltCover,sh*cover*tiltCover);
+  g.filter="none";
+  g.restore();
+  // vignette + fade wash
+  if(!edit.compare&&(edit.adj.vignette>0||edit.adj.fade>0)){
+    g.save();g.beginPath();if(g.roundRect)g.roundRect(L.x,L.y,iw,ih,r);else g.rect(L.x,L.y,iw,ih);g.clip();
+    if(edit.adj.fade>0){g.fillStyle=`rgba(255,250,240,${edit.adj.fade/320})`;g.fillRect(L.x,L.y,iw,ih)}
+    if(edit.adj.vignette>0){
+      const vg=g.createRadialGradient(W/2,H/2,Math.min(iw,ih)*0.36,W/2,H/2,Math.max(iw,ih)*0.72);
+      vg.addColorStop(0,"rgba(0,0,0,0)");vg.addColorStop(1,`rgba(0,0,0,${edit.adj.vignette/110})`);
+      g.fillStyle=vg;g.fillRect(L.x,L.y,iw,ih);
+    }
+    g.restore();
+  }
+  if(forExport){
+    drawAnnotations(g,W,H);
+    overlays.forEach(o=>{
+      const x=L.x+o.x/100*L.w,y=L.y+o.y/100*L.h;
+      const size=o.size/900*L.h;
+      g.save();g.translate(x,y);g.rotate((o.rot||0)*Math.PI/180);
+      g.textAlign="center";g.textBaseline="middle";
+      g.font=`${o.font==="serif"?"900":"800"} ${size}px ${fontStack(o.font)}`;
+      if(o.type==="text"&&o.bg&&o.bg!=="none"){
+        const tw=g.measureText(o.text).width;
+        g.fillStyle=o.bg==="dark"?"rgba(18,18,22,.72)":o.bg==="orange"?"#ff6900":"rgba(255,255,255,.92)";
+        const bx=-tw/2-size*0.35,by=-size*0.72,bw=tw+size*0.7,bh=size*1.44;
+        g.beginPath();if(g.roundRect)g.roundRect(bx,by,bw,bh,size*0.3);else g.rect(bx,by,bw,bh);g.fill();
+      }
+      if(o.type==="text"&&(!o.bg||o.bg==="none")){g.lineJoin="round";g.strokeStyle="rgba(255,255,255,.8)";g.lineWidth=size/6;g.strokeText(o.text,0,0)}
+      g.fillStyle=o.color||"#fff";
+      g.fillText(o.text,0,0);
+      g.restore();
+    });
+  }
+}
+function fontStack(f){return f==="serif"?'"Noto Serif TC","Songti TC","PMingLiU",serif':'"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif'}
+function renderEdit(){
+  const geo=editGeometry(2400);
+  const fr=FRAMES[edit.frame];
+  const padF=fr.pad, botF=fr.bottom||fr.pad;
+  const m=edit.margin||{top:0,right:0,bottom:0,left:0};
+  let W=geo.w*(1+m.left+m.right),H=geo.h*(1+m.top+m.bottom);
+  if(fr.pad>0){const base=Math.min(geo.w,geo.h);W+=base*padF*2;H+=base*(padF+botF)}
+  W=Math.round(W);H=Math.round(H);
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;doodle.width=W;doodle.height=H}
+  drawEdit(ctx,W,H,false);
+  redrawAnnotations();
+  drawOverlays();
+  applyZoom();
+  $("#imgInfo").textContent=`${edit.name} · ${edit.img?edit.img.naturalWidth+"×"+edit.img.naturalHeight:""} · 輸出 ${W}×${H}`;
+}
+function clampPan(){
+  const hw=holder.offsetWidth||0,hh=holder.offsetHeight||0;
+  if(!hw||!hh)return;
+  const maxX=hw*view.zoom/2+30,maxY=hh*view.zoom/2+30;
+  view.panX=clamp(view.panX,-maxX,maxX);
+  view.panY=clamp(view.panY,-maxY,maxY);
+}
+function applyZoom(){
+  clampPan();
+  holder.style.transform=`translate(${view.panX}px,${view.panY}px) scale(${view.zoom})`;
+  $("#zoomLabel").textContent=Math.round(view.zoom*100)+"%";
+  const fz=$("#fsZoomLabel");if(fz)fz.textContent=Math.round(view.zoom*100)+"%";
+}
+function fitView(){view.zoom=1;view.panX=0;view.panY=0;applyZoom()}
+function zoomAt(clientX,clientY,factor){
+  const rect=holder.getBoundingClientRect();
+  const cx=rect.left+rect.width/2-view.panX, cy=rect.top+rect.height/2-view.panY;
+  const oldZ=view.zoom,newZ=clamp(oldZ*factor,0.4,8);
+  if(newZ===oldZ)return;
+  const lx=(clientX-cx-view.panX)/oldZ, ly=(clientY-cy-view.panY)/oldZ;
+  view.zoom=newZ;
+  view.panX=clientX-cx-newZ*lx;
+  view.panY=clientY-cy-newZ*ly;
+  applyZoom();
+}
+
+/* ---------- COLLAGE state ---------- */
+function rectsGrid(cols,rows){const r=[];for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)r.push([x/cols,y/rows,1/cols,1/rows]);return r}
+const LAYOUTS=[
+ {n:2,name:"左右",rects:[[0,0,.5,1],[.5,0,.5,1]]},
+ {n:2,name:"上下",rects:[[0,0,1,.5],[0,.5,1,.5]]},
+ {n:2,name:"左大",rects:[[0,0,.64,1],[.64,0,.36,1]]},
+ {n:3,name:"三欄",rects:rectsGrid(3,1)},
+ {n:3,name:"三列",rects:rectsGrid(1,3)},
+ {n:3,name:"左一右二",rects:[[0,0,.58,1],[.58,0,.42,.5],[.58,.5,.42,.5]]},
+ {n:3,name:"上一下面",rects:[[0,0,1,.56],[0,.56,.5,.44],[.5,.56,.5,.44]]},
+ {n:4,name:"田字格",rects:rectsGrid(2,2)},
+ {n:4,name:"四欄",rects:rectsGrid(4,1)},
+ {n:4,name:"左一右三",rects:[[0,0,.55,1],[.55,0,.45,1/3],[.55,1/3,.45,1/3],[.55,2/3,.45,1/3]]},
+ {n:4,name:"上一三下",rects:[[0,0,1,.52],[0,.52,1/3,.48],[1/3,.52,1/3,.48],[2/3,.52,1/3,.48]]},
+ {n:5,name:"上二下三",rects:[[0,0,.5,.5],[.5,0,.5,.5],[0,.5,1/3,.5],[1/3,.5,1/3,.5],[2/3,.5,1/3,.5]]},
+ {n:5,name:"左二右三",rects:[[0,0,.46,.5],[0,.5,.46,.5],[.46,0,.54,1/3],[.46,1/3,.54,1/3],[.46,2/3,.54,1/3]]},
+ {n:6,name:"2×3",rects:rectsGrid(2,3)},
+ {n:6,name:"3×2",rects:rectsGrid(3,2)},
+ {n:6,name:"左大右四",rects:[[0,0,.55,.66],[.55,0,.45,.33],[.55,.33,.45,.33],[0,.66,1/3,.34],[1/3,.66,1/3,.34],[2/3,.66,1/3,.34]]},
+ {n:7,name:"上三下四",rects:[...[0,1,2].map(i=>[i/3,0,1/3,.5]),...[0,1,2,3].map(i=>[i/4,.5,1/4,.5])]},
+ {n:8,name:"4×2",rects:rectsGrid(4,2)},
+ {n:8,name:"2×4",rects:rectsGrid(2,4)},
+ {n:9,name:"九宮格",rects:rectsGrid(3,3)},
+];
+const collage={
+ photos:[],layout:null,ratio:1,gap:10,pad:14,radius:14,bg:"#ffffff",
+ filter:"",selected:0,zoom:1,title:"",titleSize:46,titlePos:"bottom",titleColor:"#ffffff",
+};
+function layoutsFor(n){return LAYOUTS.filter(l=>l.n===n)}
+function ensureLayout(){
+  const opts=layoutsFor(collage.photos.length);
+  if(!collage.layout||collage.layout.n!==collage.photos.length)collage.layout=opts[0]||LAYOUTS[7];
+}
+function collageSize(maxDim){
+  const r=collage.ratio;
+  let W=maxDim,H=maxDim/r;
+  if(H>maxDim){H=maxDim;W=maxDim*r}
+  return{W:Math.round(W),H:Math.round(H)};
+}
+function cellRects(W,H){
+  ensureLayout();
+  const titleH=collage.title&&collage.titlePos!=="center"?Math.round(H*0.11):0;
+  const top=collage.pad+(collage.titlePos==="top"?titleH:0);
+  const areaW=W-collage.pad*2, areaH=H-collage.pad*2-titleH;
+  return collage.layout.rects.map(([x,y,w,h])=>({
+    x:collage.pad+x*areaW+collage.gap/2, y:top+y*areaH+collage.gap/2,
+    w:w*areaW-collage.gap, h:h*areaH-collage.gap,
+  }));
+}
+function drawCollage(g,W,H,showSelection){
+  g.clearRect(0,0,W,H);
+  g.fillStyle=collage.bg;g.fillRect(0,0,W,H);
+  const cells=cellRects(W,H);
+  cells.forEach((cell,i)=>{
+    const p=collage.photos[i];
+    g.save();
+    g.beginPath();if(g.roundRect)g.roundRect(cell.x,cell.y,cell.w,cell.h,collage.radius);else g.rect(cell.x,cell.y,cell.w,cell.h);
+    g.clip();
+    if(p){
+      g.filter=collage.filter||"none";
+      const cover=Math.max(cell.w/p.img.naturalWidth,cell.h/p.img.naturalHeight)*p.scale;
+      const dw=p.img.naturalWidth*cover,dh=p.img.naturalHeight*cover;
+      const maxOx=Math.max(0,(dw-cell.w)/2),maxOy=Math.max(0,(dh-cell.h)/2);
+      const ox=clamp(p.ox,-1,1)*maxOx,oy=clamp(p.oy,-1,1)*maxOy;
+      g.drawImage(p.img,cell.x+(cell.w-dw)/2+ox,cell.y+(cell.h-dh)/2+oy,dw,dh);
+      g.filter="none";
+    }else{
+      g.fillStyle="#d9d9e0";g.fillRect(cell.x,cell.y,cell.w,cell.h);
+      g.fillStyle="#8a8a93";g.font=`700 ${Math.min(cell.w,cell.h)*0.16}px "Noto Sans TC"`;g.textAlign="center";g.textBaseline="middle";
+      g.fillText("＋ 加入照片",cell.x+cell.w/2,cell.y+cell.h/2);
+    }
+    g.restore();
+    if(showSelection&&i===collage.selected){
+      g.strokeStyle="#ff6900";g.lineWidth=Math.max(3,W/400);
+      g.beginPath();if(g.roundRect)g.roundRect(cell.x+2,cell.y+2,cell.w-4,cell.h-4,collage.radius);else g.rect(cell.x+2,cell.y+2,cell.w-4,cell.h-4);g.stroke();
+    }
+  });
+  if(collage.title){
+    const size=collage.titleSize/900*H*1.7;
+    g.save();g.font=`900 ${size}px "Noto Sans TC",sans-serif`;g.textAlign="center";g.textBaseline="middle";
+    let y;
+    if(collage.titlePos==="top")y=H*0.055;
+    else if(collage.titlePos==="center"){
+      y=H/2;
+      const tw=g.measureText(collage.title).width;
+      g.fillStyle="rgba(15,15,20,.55)";
+      g.beginPath();if(g.roundRect)g.roundRect(W/2-tw/2-size*.6,y-size*.85,tw+size*1.2,size*1.7,size*.4);else g.rect(W/2-tw/2-size*.6,y-size*.85,tw+size*1.2,size*1.7);g.fill();
+    }else y=H-H*0.055;
+    g.fillStyle=collage.titleColor;
+    if(collage.titlePos!=="center"&&collage.bg==="#ffffff"&&collage.titleColor==="#ffffff")g.fillStyle="#22222a";
+    g.fillText(collage.title,W/2,y);
+    g.restore();
+  }
+}
+function renderCollage(){
+  const{W,H}=collageSize(1400);
+  if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;doodle.width=W;doodle.height=H;dctx.clearRect(0,0,W,H)}
+  drawCollage(ctx,W,H,true);
+  applyZoom();
+  $("#imgInfo").textContent=`拼圖 · ${collage.photos.length} 張 · ${collage.layout?collage.layout.name:""} · 輸出 ${W}×${H}`;
+  $("#photoCount").textContent=collage.photos.length;
+  $("#layoutCount").textContent=`· ${collage.photos.length} 張照片`;
+}
+function render(){mode==="edit"?renderEdit():renderCollage()}
+
+/* ---------- mode switch ---------- */
+function setMode(m){
+  mode=m;
+  $("#modeEdit").classList.toggle("on",m==="edit");
+  $("#modeCollage").classList.toggle("on",m==="collage");
+  $("#editPanel").classList.toggle("hidden",m!=="edit");
+  $("#collagePanel").classList.toggle("hidden",m!=="collage");
+  overlayLayer.style.display=m==="edit"?"":"none";
+  doodle.style.display=m==="edit"?"":"none";
+  $("#compareBtn").style.display=m==="edit"?"":"none";
+  if(m==="collage"){buildLayouts();buildThumbs()}
+  render();redrawAnnotations();
+}
+$("#modeEdit").onclick=()=>setMode("edit");
+$("#modeCollage").onclick=()=>setMode("collage");
+
+/* ---------- upload ---------- */
+async function addFiles(files,target){
+  const all=[...files];
+  const pdfs=all.filter(f=>f.type==="application/pdf"||/\.pdf$/i.test(f.name));
+  if(pdfs.length){await loadPdf(pdfs[0]);return}
+  const imgs=all.filter(f=>f.type.startsWith("image/"));
+  if(!imgs.length){toast("請選擇圖片或 PDF 檔案");return}
+  if(target==="edit"||(target==="auto"&&mode==="edit"&&imgs.length===1)){
+    const f=imgs[0];const src=URL.createObjectURL(f);
+    try{edit.img=await loadImg(src)}catch(err){toast("無法讀取這張圖片，請換一張再試");return}
+    edit.src=src;edit.name=f.name;
+    closePdf(false);
+    /* Fresh import starts from the normal layout with a clean fullscreen
+       state, so the 全螢幕編輯 button below the plan is visible and its
+       next tap always enters the in-page full-viewport editor. */
+    if(typeof resetFsState==="function")resetFsState();
+    resetEditState(false,true);buildFilterThumbs();setMode("edit");activateTool("annotate","pen");toast("已開啟圖片，可直接在圖面上標註，或點「全螢幕編輯」放大編輯");
+  }else{
+    for(const f of imgs.slice(0,9)){
+      if(collage.photos.length>=9)break;
+      const src=URL.createObjectURL(f);
+      collage.photos.push({img:await loadImg(src),src,ox:0,oy:0,scale:1});
+    }
+    if(collage.photos.length<2)toast("拼圖至少需要 2 張照片");
+    ensureLayout();buildLayouts();buildThumbs();setMode("collage");
+    toast(`已加入照片，共 ${collage.photos.length} 張`);
+  }
+}
+$("#openBtn").onclick=()=>{mode==="edit"?$("#fileInput").click():$("#multiFileInput").click()};
+$("#fileInput").onchange=e=>{addFiles(e.target.files,"edit");e.target.value=""};
+$("#multiFileInput").onchange=e=>{addFiles(e.target.files,"collage");e.target.value=""};
+["dragenter","dragover"].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();$("#dropVeil").classList.add("show")}));
+["dragleave","drop"].forEach(ev=>addEventListener(ev,e=>{e.preventDefault();if(ev==="drop"||e.relatedTarget===null)$("#dropVeil").classList.remove("show")}));
+addEventListener("drop",e=>{if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files,"auto")});
+addEventListener("paste",e=>{const f=[...e.clipboardData.files];if(f.length)addFiles(f,"auto")});
+
+
+/* ---------- PDF import & per-page annotation ---------- */
+const pdfState={doc:null,name:"",page:1,pages:0,annotations:{},pageCache:{},busy:false};
+/* PDF libraries load only when a PDF is opened/exported. They are never on
+   the page-load path, so a slow/failing CDN cannot blank the interface;
+   a failure just shows a toast and image markup keeps working. */
+const libPromises={};
+function loadLib(key,url,isReady){
+  if(isReady())return Promise.resolve(true);
+  if(libPromises[key])return libPromises[key];
+  libPromises[key]=new Promise(resolve=>{
+    const el=document.createElement("script");
+    el.src=url;el.async=true;
+    let done=false;
+    const finish=ok=>{
+      if(done)return;done=true;clearTimeout(timer);
+      if(!ok)delete libPromises[key]; /* allow retry on next attempt */
+      resolve(!!ok&&isReady());
+    };
+    const timer=setTimeout(()=>finish(false),20000);
+    el.onload=()=>finish(true);
+    el.onerror=()=>finish(false);
+    document.head.appendChild(el);
+  });
+  return libPromises[key];
+}
+async function ensurePdfJs(){
+  const ok=await loadLib("pdfjs","https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",()=>!!window.pdfjsLib);
+  if(ok)pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  return ok;
+}
+function ensureJsPdf(){
+  return loadLib("jspdf","https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",()=>!!(window.jspdf&&window.jspdf.jsPDF));
+}
+async function loadPdf(file){
+  if(!window.pdfjsLib)toast("正在載入 PDF 元件…");
+  if(!await ensurePdfJs()){toast("PDF 元件載入失敗，請檢查網路後再試一次；圖片標註仍可正常使用");return}
+  toast("正在讀取 PDF…");
+  try{
+    const buf=await file.arrayBuffer();
+    pdfState.doc=await pdfjsLib.getDocument({data:buf}).promise;
+    pdfState.name=file.name;pdfState.pages=pdfState.doc.numPages;pdfState.page=1;
+    pdfState.annotations={};pdfState.pageCache={};
+    $("#pdfName").textContent="📄 "+file.name;
+    $("#pdfBar").classList.remove("hidden");
+    await buildPdfThumbs();
+    await gotoPdfPage(1,true);
+    toast(`PDF 已開啟，共 ${pdfState.pages} 頁，可直接標註`);
+  }catch(err){console.error(err);toast("無法讀取這個 PDF，檔案可能已損壞或有密碼保護")}
+}
+async function renderPdfPageToDataUrl(n,targetLongEdge){
+  const page=await pdfState.doc.getPage(n);
+  const base=page.getViewport({scale:1});
+  const scale=targetLongEdge/Math.max(base.width,base.height);
+  const vp=page.getViewport({scale});
+  const c=document.createElement("canvas");c.width=Math.round(vp.width);c.height=Math.round(vp.height);
+  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+  await page.render({canvasContext:g,viewport:vp}).promise;
+  return c.toDataURL("image/png");
+}
+async function buildPdfThumbs(){
+  const wrap=$("#pdfPages");wrap.innerHTML="";
+  for(let i=1;i<=pdfState.pages;i++){
+    const b=document.createElement("button");b.className="pdf-page";b.title="第 "+i+" 頁";b.setAttribute("aria-label","PDF 第 "+i+" 頁");
+    b.innerHTML="<img alt=''>";
+    b.onclick=()=>gotoPdfPage(i);
+    wrap.appendChild(b);
+    renderPdfPageToDataUrl(i,180).then(src=>{b.querySelector("img").src=src}).catch(()=>{});
+  }
+}
+function savePdfAnnotation(){
+  if(!pdfState.doc)return;
+  pdfState.annotations[pdfState.page]={
+    annotations:JSON.parse(JSON.stringify(annotations)),
+    overlays:JSON.parse(JSON.stringify(overlays)),
+    counter:annoCounter,margin:{...edit.margin},
+    filter:edit.filter,adj:{...edit.adj},frame:edit.frame,radius:edit.radius,
+  };
+}
+async function gotoPdfPage(n,first){
+  if(!pdfState.doc||pdfState.busy)return;
+  n=clamp(n,1,pdfState.pages);
+  if(!first&&n===pdfState.page)return;
+  pdfState.busy=true;
+  try{
+    if(!first)savePdfAnnotation();
+    if(!pdfState.pageCache[n])pdfState.pageCache[n]=await renderPdfPageToDataUrl(n,4200);
+    pdfState.page=n;
+    edit.src=pdfState.pageCache[n];
+    edit.img=await loadImg(edit.src);
+    edit.name=`${pdfState.name} · 第 ${n} 頁`;
+    resetEditState(false,true);
+    const ann=pdfState.annotations[n];
+    setMode("edit");
+    if(ann){
+      edit.filter=ann.filter||0;Object.assign(edit.adj,ann.adj||{});
+      edit.frame=ann.frame||"none";edit.radius=ann.radius||0;
+      edit.margin=ann.margin||{top:0,right:0,bottom:0,left:0};
+      annotations=ann.annotations||[];annoCounter=ann.counter||1;
+      overlays=ann.overlays||[];selectedOverlay=null;
+      syncAdjustUI();buildFilterThumbs();render();drawOverlays();updateUndoUI();
+    }
+    activateTool("annotate","pen");
+    $("#pdfPageInfo").textContent=`${n} / ${pdfState.pages}`;
+    syncFsPdf();
+    $$("#pdfPages .pdf-page").forEach((el,i)=>el.classList.toggle("on",i===n-1));
+    const active=$$("#pdfPages .pdf-page")[n-1];if(active)active.scrollIntoView({block:"nearest",inline:"nearest"});
+  }finally{pdfState.busy=false}
+}
+function closePdf(announce=true){
+  if(!pdfState.doc&&$("#pdfBar").classList.contains("hidden"))return;
+  pdfState.doc=null;pdfState.annotations={};pdfState.pageCache={};pdfState.pages=0;
+  $("#pdfBar").classList.add("hidden");
+  syncFsPdf();
+  if(announce)toast("已關閉 PDF");
+}
+$("#pdfPrev").onclick=()=>gotoPdfPage(pdfState.page-1);
+$("#pdfNext").onclick=()=>gotoPdfPage(pdfState.page+1);
+$("#pdfClose").onclick=()=>closePdf();
+$("#pdfToCollage").onclick=async()=>{
+  if(!pdfState.doc)return;
+  if(pdfState.pages<2){toast("此 PDF 只有 1 頁，無法拼圖");return}
+  toast("正在把 PDF 頁面加入拼圖…");
+  const count=Math.min(9,pdfState.pages);
+  collage.photos=[];
+  for(let i=1;i<=count;i++){
+    if(!pdfState.pageCache[i])pdfState.pageCache[i]=await renderPdfPageToDataUrl(i,1600);
+    collage.photos.push({img:await loadImg(pdfState.pageCache[i]),src:pdfState.pageCache[i],ox:0,oy:0,scale:1});
+  }
+  collage.selected=0;ensureLayout();buildLayouts();buildThumbs();setMode("collage");
+  toast(`已用前 ${count} 頁建立拼圖`);
+};
+/* quick annotate shortcuts */
+function activateTool(tool,anno){
+  if(mode!=="edit")setMode("edit");
+  const tab=document.querySelector(`#toolTabs .tool-tab[data-tool="${tool}"]`);
+  if(tab)tab.click();
+  if(anno)setAnnoTool(anno);
+}
+$("#quickAnnotate").onclick=()=>{activateTool("annotate","pen");toast("標註模式：直接在圖面上畫")};
+$("#quickPan").onclick=()=>{activateTool("annotate","pan");toast("移動模式：拖曳圖面，滾輪或雙指縮放")};
+
+/* ---------- edit UI build ---------- */
+function buildFilterThumbs(){
+  const grid=$("#filterGrid");grid.innerHTML="";
+  FILTERS.forEach((f,i)=>{
+    const b=document.createElement("button");
+    b.className="filter-item"+(i===edit.filter?" on":"");
+    b.innerHTML=`<img alt="${f.name}濾鏡預覽" style="filter:${f.css||"none"}"><span>${f.name}</span>`;
+    b.querySelector("img").src=edit.src;
+    b.onclick=()=>{snapshot();edit.filter=i;buildFilterThumbs();render()};
+    grid.appendChild(b);
+  });
+}
+$("#filterStrength").onfocus=()=>snapshot();
+$("#filterStrength").oninput=e=>{edit.strength=+e.target.value;$("#filterStrengthOut").textContent=e.target.value;render()};
+
+const adjWrap=$("#adjustSliders");
+ADJUST_DEFS.forEach(d=>{
+  const row=document.createElement("div");row.className="slider-row";
+  row.innerHTML=`<label>${d.label}</label><input type="range" min="${d.min}" max="${d.max}" value="0" data-adj="${d.key}"><output>0</output>`;
+  const input=row.querySelector("input"),out=row.querySelector("output");
+  input.oninput=()=>{edit.adj[d.key]=+input.value;out.textContent=input.value;render()};
+  input.onfocus=()=>snapshot();
+  adjWrap.appendChild(row);
+});
+function syncAdjustUI(){
+  $$("#adjustSliders input").forEach(inp=>{inp.value=edit.adj[inp.dataset.adj];inp.nextElementSibling.textContent=edit.adj[inp.dataset.adj]});
+}
+$("#autoEnhance").onclick=()=>{snapshot();Object.assign(edit.adj,{brightness:8,contrast:14,saturate:22,exposure:4,warmth:6,fade:0,vignette:12,blur:0});syncAdjustUI();render();toast("已一鍵增強")};
+$("#resetAdjust").onclick=()=>{snapshot();ADJUST_DEFS.forEach(d=>edit.adj[d.key]=0);syncAdjustUI();render()};
+
+/* crop */
+const CROPS=[["自由",null],["1:1",1],["4:5",4/5],["3:4",3/4],["4:3",4/3],["16:9",16/9],["9:16",9/16],["3:2",3/2]];
+CROPS.forEach(([label,val],i)=>{
+  const b=document.createElement("button");b.className="chip"+(i===0?" on":"");b.textContent=label;
+  b.onclick=()=>{snapshot();edit.crop=val;$$("#cropChips .chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");render()};
+  $("#cropChips").appendChild(b);
+});
+$("#rotL").onclick=()=>{snapshot();edit.rotation=(edit.rotation+270)%360;render()};
+$("#rotR").onclick=()=>{snapshot();edit.rotation=(edit.rotation+90)%360;render()};
+$("#flipH").onclick=()=>{snapshot();edit.flipX*=-1;render()};
+$("#flipV").onclick=()=>{snapshot();edit.flipY*=-1;render()};
+$("#tilt").onfocus=()=>snapshot();
+$("#tilt").oninput=e=>{edit.tilt=+e.target.value;$("#tiltOut").textContent=e.target.value+"°";render()};
+
+/* tool tabs */
+let currentTool="annotate";
+$$("#toolTabs .tool-tab").forEach(tab=>{
+  tab.onclick=()=>{
+    currentTool=tab.dataset.tool;
+    $$("#toolTabs .tool-tab").forEach(t=>t.classList.toggle("on",t===tab));
+    $$("#editPanel .pane").forEach(p=>p.classList.toggle("on",p.dataset.pane===currentTool));
+    doodle.classList.toggle("active",currentTool==="annotate");
+    overlayLayer.style.pointerEvents=currentTool==="annotate"?"none":"auto";
+    $("#quickAnnotate").classList.toggle("on",currentTool==="annotate"&&annoTool!=="pan");
+    $("#quickPan").classList.toggle("on",currentTool==="annotate"&&annoTool==="pan");
+  };
+});
+$$("#collagePanel .tool-tab").forEach(tab=>{
+  tab.onclick=()=>{
+    $$("#collagePanel .tool-tab").forEach(t=>t.classList.toggle("on",t===tab));
+    $$("#collagePanel .pane").forEach(p=>p.classList.toggle("on",p.dataset.cpane===tab.dataset.ctool));
+  };
+});
+
+/* ---------- overlays (text & stickers) ---------- */
+const PALETTE=["#e11d1d","#00a651","#2456e6","#111111","#ffffff","#ff6900","#ffd166","#9b5de5","#ff8fab"];
+function buildSwatches(el,colors,onPick,initial){
+  el.innerHTML="";
+  colors.forEach(c=>{
+    const b=document.createElement("button");b.className="swatch"+(c===initial?" on":"");b.style.background=c;b.setAttribute("aria-label","顏色 "+c);
+    b.onclick=()=>{el.querySelectorAll(".swatch").forEach(s=>s.classList.remove("on"));b.classList.add("on");onPick(c)};
+    el.appendChild(b);
+  });
+  const picker=document.createElement("input");picker.type="color";picker.value="#e11d1d";picker.title="自訂顏色";
+  picker.oninput=()=>onPick(picker.value);
+  el.appendChild(picker);
+}
+function addOverlay(o){
+  snapshot();
+  o.id=++overlaySeq;o.x=o.x??50;o.y=o.y??50;o.rot=o.rot||0;
+  overlays.push(o);drawOverlays();selectOverlay(o.id);
+}
+function drawOverlays(){
+  overlayLayer.innerHTML="";
+  const holderH=holder.clientHeight||600;
+  const L=docLayout(canvas.width,canvas.height);
+  const fx=L.x/canvas.width,fy=L.y/canvas.height,fw=L.w/canvas.width,fh=L.h/canvas.height;
+  overlays.forEach(o=>{
+    const el=document.createElement("div");
+    el.className="overlay-item"+(selectedOverlay===o.id?" sel":"");
+    el.textContent=o.text;
+    el.style.left=((fx+o.x/100*fw)*100)+"%";el.style.top=((fy+o.y/100*fh)*100)+"%";
+    el.style.fontSize=(o.size/900*holderH*fh)+"px";
+    el.style.color=o.color||"#fff";
+    el.style.fontFamily=fontStack(o.font);
+    el.style.fontWeight=o.font==="serif"?"900":"800";
+    el.style.transform=`translate(-50%,-50%) rotate(${o.rot||0}deg)`;
+    if(o.type==="text"){
+      if(o.bg==="dark"){el.style.background="rgba(18,18,22,.72)";el.style.color=o.color==="#1a1a1e"?"#fff":o.color}
+      else if(o.bg==="orange"){el.style.background="#ff6900";el.style.color="#fff"}
+      else if(o.bg==="white"){el.style.background="rgba(255,255,255,.92)";if(o.color==="#ffffff")el.style.color="#1a1a1e"}
+      else el.style.textShadow="0 0 6px rgba(255,255,255,.9),0 0 2px rgba(255,255,255,.9)";
+      el.style.borderRadius="10px";
+    }
+    el.addEventListener("pointerdown",e=>{
+      e.preventDefault();selectOverlay(o.id);
+      const rect=holder.getBoundingClientRect();
+      const startX=e.clientX,startY=e.clientY,ox=o.x,oy=o.y;
+      const snap=cloneState();let moved=false;
+      const move=ev=>{if(pinchActive||suppressedPointers.has(ev.pointerId))return;moved=true;
+        o.x=clamp(ox+(ev.clientX-startX)/rect.width*100/fw,-80,180);
+        o.y=clamp(oy+(ev.clientY-startY)/rect.height*100/fh,-80,180);
+        el.style.left=((fx+o.x/100*fw)*100)+"%";el.style.top=((fy+o.y/100*fh)*100)+"%"};
+      const up=()=>{removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);if(moved)commitHistory(snap)};
+      addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up);
+    });
+    overlayLayer.appendChild(el);
+  });
+}
+function selectOverlay(id){
+  selectedOverlay=id;
+  const o=overlays.find(x=>x.id===id);
+  drawOverlays();
+  $("#textEditBox").classList.toggle("hidden",!(o&&o.type==="text"));
+  $("#stickerEditBox").classList.toggle("hidden",!(o&&o.type==="sticker"));
+  if(o&&o.type==="text"){
+    $("#selTextContent").value=o.text;
+    $("#selTextSize").value=o.size;$("#selTextSizeOut").textContent=o.size;
+    $$("#fontChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.font===(o.font||"sans")));
+    $$("#textBgChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.bg===(o.bg||"none")));
+  }
+  if(o&&o.type==="sticker"){
+    $("#selStickerSize").value=o.size;$("#selStickerSizeOut").textContent=o.size;
+    $("#selStickerRot").value=o.rot||0;$("#selStickerRotOut").textContent=(o.rot||0)+"°";
+  }
+}
+function sel(){return overlays.find(x=>x.id===selectedOverlay)}
+holder.addEventListener("pointerdown",e=>{if(e.target===canvas&&mode==="edit")selectOverlay(null)});
+
+$("#addText").onclick=()=>{
+  const t=$("#textContent").value.trim();if(!t){toast("先輸入文字");return}
+  addOverlay({type:"text",text:t,size:30,color:"#e11d1d",font:"sans",bg:"none",y:50});
+  toast("文字已加入，可拖曳移動");
+};
+$("#selTextContent").oninput=e=>{const o=sel();if(o){o.text=e.target.value;drawOverlays()}};
+$("#selTextSize").oninput=e=>{const o=sel();if(o){o.size=+e.target.value;$("#selTextSizeOut").textContent=e.target.value;drawOverlays()}};
+buildSwatches($("#textColors"),PALETTE,c=>{const o=sel();if(o){o.color=c;drawOverlays()}},"#e11d1d");
+$$("#fontChips .chip").forEach(c=>c.onclick=()=>{const o=sel();if(o){o.font=c.dataset.font;$$("#fontChips .chip").forEach(x=>x.classList.toggle("on",x===c));drawOverlays()}});
+$$("#textBgChips .chip").forEach(c=>c.onclick=()=>{const o=sel();if(o){o.bg=c.dataset.bg;$$("#textBgChips .chip").forEach(x=>x.classList.toggle("on",x===c));drawOverlays()}});
+function deleteSelected(){if(!sel())return;snapshot();overlays=overlays.filter(o=>o.id!==selectedOverlay);selectedOverlay=null;drawOverlays();$("#textEditBox").classList.add("hidden");$("#stickerEditBox").classList.add("hidden");toast("已刪除")}
+$("#deleteOverlay").onclick=deleteSelected;
+$("#deleteSticker").onclick=deleteSelected;
+
+const STICKERS=["❤️","⭐","🌸","☀️","🌈","🐱","🍓","🎈","🌿","🦋","🍰","☕","🎵","✨","🔥","💧","🌙","🍀","🐶","🍦","📷","✈️","🎁","💯"];
+STICKERS.forEach(s=>{
+  const b=document.createElement("button");b.className="sticker-btn";b.textContent=s;b.setAttribute("aria-label","貼紙 "+s);
+  b.onclick=()=>addOverlay({type:"sticker",text:s,size:64,x:30+Math.random()*40,y:30+Math.random()*35});
+  $("#stickerGrid").appendChild(b);
+});
+$("#selStickerSize").oninput=e=>{const o=sel();if(o){o.size=+e.target.value;$("#selStickerSizeOut").textContent=e.target.value;drawOverlays()}};
+$("#selStickerRot").oninput=e=>{const o=sel();if(o){o.rot=+e.target.value;$("#selStickerRotOut").textContent=e.target.value+"°";drawOverlays()}};
+
+/* ---------- annotation engine (vector, undoable, resolution-independent) ---------- */
+let annoTool="pen";
+let brush={color:"#e11d1d",size:2.5,alpha:1,textSize:18};
+let annoDraft=null, annoSnap=null, panning=null, erasing=false, eraseSnap=null, erasedAny=false, annoPointerId=null;
+let pendingTextPoint=null;
+/* Symbol/text placement is a tap: recorded on pointerdown, committed on
+   pointerup. If a second finger lands first (pinch), it is cancelled, so
+   zooming can never drop a symbol or open the text editor. */
+let tapPending=null;
+const QUICK_COLORS=[["#e11d1d","紅"],["#00a651","綠"],["#2456e6","藍"],["#111111","黑"],["#ff6900","橘"],["#f5c400","黃"],["#8b2fc9","紫"],["#ffffff","白"]];
+(function buildQuickColors(){
+  const wrap=$("#quickColors");
+  QUICK_COLORS.forEach(([c,label])=>{
+    const b=document.createElement("button");
+    b.className="qcolor"+(c===brush.color?" on":"");
+    b.style.background=c;b.textContent=label;b.dataset.color=c;
+    b.setAttribute("aria-label","標註顏色 "+label);
+    b.onclick=()=>setBrushColor(c);
+    wrap.appendChild(b);
+  });
+  const picker=document.createElement("input");
+  picker.type="color";picker.value="#e11d1d";picker.title="自訂顏色";picker.setAttribute("aria-label","自訂標註顏色");
+  picker.oninput=()=>setBrushColor(picker.value,true);
+  wrap.appendChild(picker);
+})();
+function setBrushColor(c,custom){
+  brush.color=c;
+  $$("#quickColors .qcolor").forEach(b=>b.classList.toggle("on",!custom&&b.dataset.color===c));
+  $$("#fsColors .fs-color").forEach(b=>b.classList.toggle("on",!custom&&b.dataset.color===c));
+}
+function setAnnoTool(tool){
+  annoTool=tool;
+  $$("#annoTools .anno-tool").forEach(b=>b.classList.toggle("on",b.dataset.atool===tool));
+  $$("#fsTools .fs-tool").forEach(b=>b.classList.toggle("on",b.dataset.fstool===tool));
+  doodle.style.cursor=tool==="pan"?"grab":tool==="text"?"text":"crosshair";
+  $("#quickAnnotate").classList.toggle("on",currentTool==="annotate"&&tool!=="pan");
+  $("#quickPan").classList.toggle("on",currentTool==="annotate"&&tool==="pan");
+}
+$$("#annoTools .anno-tool").forEach(b=>b.onclick=()=>setAnnoTool(b.dataset.atool));
+function updateSymbolCounts(){
+  let total=0;
+  SYMBOLS.forEach(sym=>{
+    const n=annotations.filter(a=>a.type==="number"&&a.symbol===sym.id).length;
+    total+=n;
+    const el=document.querySelector(`[data-symbol-count="${sym.id}"]`);
+    if(el)el.textContent=n;
+    const fel=document.querySelector(`[data-fs-symbol-count="${sym.id}"]`);
+    if(fel)fel.textContent=n;
+  });
+  const t=$("#symbolTotal");
+  if(t)t.textContent="已放置符號合計 "+total+" 個";
+}
+(function buildSymbolPicker(){
+  const wrap=$("#symbolGrid");
+  SYMBOLS.forEach(sym=>{
+    const b=document.createElement("button");
+    b.className="symbol-btn"+(sym.id===selectedSymbol?" on":"");
+    b.dataset.symbol=sym.id;
+    b.setAttribute("aria-label","放置符號 "+sym.label);
+    b.innerHTML=`<span class="glyph ${sym.shape}" style="background:${sym.color}">${sym.digit}</span><span>${sym.label}</span><span class="cnt" data-symbol-count="${sym.id}">0</span>`;
+    b.onclick=()=>{
+      selectedSymbol=sym.id;
+      syncSymbolUI();
+      setAnnoTool("number");
+    };
+    wrap.appendChild(b);
+  });
+  updateSymbolCounts();
+})();
+$("#brushSize").oninput=e=>{brush.size=+e.target.value;$("#brushSizeOut").textContent=e.target.value;const f=$("#fsBrushSize");if(f)f.value=e.target.value};
+$("#brushAlpha").oninput=e=>{brush.alpha=+e.target.value/100;$("#brushAlphaOut").textContent=e.target.value};
+$("#annoTextSize").oninput=e=>{brush.textSize=+e.target.value;$("#annoTextSizeOut").textContent=e.target.value};
+$("#clearDoodle").onclick=()=>{
+  if(!annotations.length){toast("目前沒有標註");return}
+  snapshot();annotations=[];annoCounter=1;redrawAnnotations();updateUndoUI();toast("標註已清除，可復原");
+};
+$("#annoUndo").onclick=()=>doUndo();
+$("#annoRedo").onclick=()=>doRedo();
+$$("[data-margin]").forEach(b=>b.onclick=()=>{
+  snapshot();
+  const m=edit.margin,k=b.dataset.margin;
+  if(k==="top")m.top=Math.min(1.2,m.top+0.22);
+  else if(k==="bottom")m.bottom=Math.min(1.2,m.bottom+0.22);
+  else if(k==="left")m.left=Math.min(1.2,m.left+0.16);
+  else if(k==="right")m.right=Math.min(1.2,m.right+0.16);
+  else{["top","bottom","left","right"].forEach(side=>m[side]=Math.min(1.2,m[side]+0.14))}
+  render();toast("白邊已擴充，可在白邊上寫計算式");
+});
+$("#clearMargin").onclick=()=>{
+  if(!hasMargin()){toast("目前沒有白邊");return}
+  snapshot();edit.margin={top:0,right:0,bottom:0,left:0};render();toast("白邊已清除，可復原");
+};
+
+function docPoint(e){
+  const r=doodle.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width*doodle.width;
+  const py=(e.clientY-r.top)/r.height*doodle.height;
+  const L=docLayout(doodle.width,doodle.height);
+  return{x:(px-L.x)/L.w,y:(py-L.y)/L.h,px,py};
+}
+function annoPx(pt,L){return{x:L.x+pt.x*L.w,y:L.y+pt.y*L.h}}
+function drawOneAnnotation(g,a,W,H){
+  const L=docLayout(W,H);
+  g.save();
+  g.lineCap="round";g.lineJoin="round";
+  g.strokeStyle=a.color;g.fillStyle=a.color;
+  const width=(a.size||3)/1000*L.h*(a.type==="highlighter"?5:1);
+  g.lineWidth=Math.max(1,width);
+  g.globalAlpha=(a.alpha==null?1:a.alpha)*(a.type==="highlighter"?0.38:1);
+  if(a.type==="pen"||a.type==="highlighter"){
+    const pts=a.points.map(pt=>annoPx(pt,L));
+    if(pts.length===1){g.beginPath();g.arc(pts[0].x,pts[0].y,Math.max(1,width/2),0,7);g.fill()}
+    else{
+      g.beginPath();g.moveTo(pts[0].x,pts[0].y);
+      for(let i=1;i<pts.length-1;i++){
+        const mx=(pts[i].x+pts[i+1].x)/2,my=(pts[i].y+pts[i+1].y)/2;
+        g.quadraticCurveTo(pts[i].x,pts[i].y,mx,my);
+      }
+      g.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);g.stroke();
+    }
+  }else if(a.type==="line"||a.type==="arrow"){
+    const p0=annoPx(a.points[0],L),p1=annoPx(a.points[1],L);
+    g.beginPath();g.moveTo(p0.x,p0.y);g.lineTo(p1.x,p1.y);g.stroke();
+    if(a.type==="arrow"){
+      const ang=Math.atan2(p1.y-p0.y,p1.x-p0.x);
+      const head=Math.max(L.h*0.016,width*4.5);
+      g.beginPath();
+      g.moveTo(p1.x,p1.y);
+      g.lineTo(p1.x-head*Math.cos(ang-0.46),p1.y-head*Math.sin(ang-0.46));
+      g.moveTo(p1.x,p1.y);
+      g.lineTo(p1.x-head*Math.cos(ang+0.46),p1.y-head*Math.sin(ang+0.46));
+      g.stroke();
+    }
+  }else if(a.type==="ellipse"||a.type==="rect"||a.type==="cross"){
+    const p0=annoPx(a.points[0],L),p1=annoPx(a.points[1],L);
+    const x=Math.min(p0.x,p1.x),y=Math.min(p0.y,p1.y),w=Math.abs(p1.x-p0.x),h=Math.abs(p1.y-p0.y);
+    g.beginPath();
+    if(a.type==="ellipse")g.ellipse(x+w/2,y+h/2,Math.max(1,w/2),Math.max(1,h/2),0,0,7);
+    else if(a.type==="rect")g.rect(x,y,w,h);
+    else{g.moveTo(x,y);g.lineTo(x+w,y+h);g.moveTo(x+w,y);g.lineTo(x,y+h)}
+    g.stroke();
+  }else if(a.type==="number"){
+    const p=annoPx(a,L),r=L.h*0.0105;
+    const sym=a.symbol?symbolDef(a.symbol):null;
+    g.globalAlpha=1;
+    g.fillStyle=sym?sym.color:a.color;
+    g.beginPath();
+    if(sym&&sym.shape==="square")g.rect(p.x-r,p.y-r,r*2,r*2);
+    else g.arc(p.x,p.y,r,0,7);
+    g.fill();
+    g.fillStyle=sym?"#000000":"#ffffff";g.textAlign="center";g.textBaseline="middle";
+    const label=sym?sym.digit:String(a.n);
+    g.font=`900 ${r*1.35}px "Noto Sans TC",sans-serif`;
+    g.fillText(label,p.x,p.y+r*0.05);
+  }else if(a.type==="text"){
+    const p=annoPx(a,L);
+    const px=(a.size||22)/1100*L.h;
+    g.globalAlpha=1;
+    g.font=`700 ${px}px "Noto Sans TC",sans-serif`;
+    g.textAlign="left";g.textBaseline="middle";
+    g.lineJoin="round";g.strokeStyle="rgba(255,255,255,.82)";g.lineWidth=Math.max(1,px/5);
+    g.strokeText(a.text,p.x,p.y);
+    g.fillStyle=a.color;g.fillText(a.text,p.x,p.y);
+  }
+  g.restore();
+}
+function drawAnnotations(g,W,H){
+  annotations.forEach(a=>drawOneAnnotation(g,a,W,H));
+  if(annoDraft)drawOneAnnotation(g,annoDraft,W,H);
+}
+function redrawAnnotations(){
+  dctx.clearRect(0,0,doodle.width,doodle.height);
+  if(mode==="edit")drawAnnotations(dctx,doodle.width,doodle.height);
+}
+function pointSegDist(p,a,b){
+  const dx=b.x-a.x,dy=b.y-a.y;
+  const len2=dx*dx+dy*dy;
+  let t=len2?((p.x-a.x)*dx+(p.y-a.y)*dy)/len2:0;
+  t=clamp(t,0,1);
+  return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));
+}
+function annotationHit(a,p,thr){
+  const W=doodle.width,H=doodle.height,L=docLayout(W,H);
+  if(a.type==="number"){
+    const c=annoPx(a,L),r=L.h*0.0105+thr;
+    return Math.abs(p.x-c.x)<=r&&Math.abs(p.y-c.y)<=r;
+  }
+  if(a.type==="text"){
+    const c=annoPx(a,L),px=(a.size||22)/1100*L.h;
+    return p.x>=c.x-thr&&p.x<=c.x+a.text.length*px*0.95+thr&&Math.abs(p.y-c.y)<=px*0.75+thr;
+  }
+  const pts=a.points.map(pt=>annoPx(pt,L));
+  if(a.type==="ellipse"||a.type==="rect"||a.type==="cross"){
+    const x=Math.min(pts[0].x,pts[1].x)-thr,y=Math.min(pts[0].y,pts[1].y)-thr;
+    const w=Math.abs(pts[1].x-pts[0].x)+thr*2,h=Math.abs(pts[1].y-pts[0].y)+thr*2;
+    return p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h;
+  }
+  if(pts.length===1)return Math.hypot(p.x-pts[0].x,p.y-pts[0].y)<=thr;
+  for(let i=0;i<pts.length-1;i++)if(pointSegDist(p,pts[i],pts[i+1])<=thr)return true;
+  return false;
+}
+function eraseAt(e){
+  const pt=docPoint(e);
+  const r=doodle.getBoundingClientRect();
+  const thr=Math.max(10,16*doodle.width/Math.max(1,r.width));
+  for(let i=annotations.length-1;i>=0;i--){
+    if(annotationHit(annotations[i],{x:pt.px,y:pt.py},thr)){
+      annotations.splice(i,1);return true;
+    }
+  }
+  return false;
+}
+function openTextEditor(clientX,clientY,pt){
+  pendingTextPoint={x:pt.x,y:pt.y};
+  const stage=$("#stage"),sr=stage.getBoundingClientRect(),ed=$("#textEditor");
+  ed.classList.add("show");
+  const w=Math.min(300,sr.width*0.86);
+  ed.style.left=clamp(clientX-sr.left,6,Math.max(6,sr.width-w-6))+"px";
+  ed.style.top=clamp(clientY-sr.top+14,6,Math.max(6,sr.height-70))+"px";
+  const input=$("#textEditorInput");input.value="";
+  setTimeout(()=>input.focus(),30);
+}
+function closeTextEditor(){$("#textEditor").classList.remove("show");pendingTextPoint=null}
+function confirmTextEditor(){
+  const text=$("#textEditorInput").value.trim();
+  if(!text||!pendingTextPoint){closeTextEditor();return}
+  const snap=cloneState();
+  annotations.push({type:"text",x:pendingTextPoint.x,y:pendingTextPoint.y,text,color:brush.color,size:brush.textSize});
+  commitHistory(snap);closeTextEditor();redrawAnnotations();
+}
+$("#textEditorOk").onclick=confirmTextEditor;
+$("#textEditorCancel").onclick=closeTextEditor;
+$("#textEditorInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter"){e.preventDefault();confirmTextEditor()}
+  if(e.key==="Escape"){e.preventDefault();closeTextEditor()}
+  e.stopPropagation();
+});
+
+/* Cancel whatever the first finger had started when a second finger turns
+   the gesture into a pinch: pending symbol/text tap and unfinished stroke
+   are discarded, erasing is rolled back, panning stops. Nothing is
+   committed and no history entry is created. */
+function cancelInProgressAnnotation(){
+  tapPending=null;
+  annoDraft=null;annoSnap=null;
+  if(erasing){
+    if(eraseSnap&&eraseSnap.annotations)annotations=eraseSnap.annotations;
+    erasing=false;eraseSnap=null;erasedAny=false;
+    updateSymbolCounts();
+  }
+  panning=null;annoPointerId=null;
+  doodle.style.cursor=annoTool==="pan"?"grab":annoTool==="text"?"text":"crosshair";
+  redrawAnnotations();
+}
+doodle.addEventListener("pointerdown",e=>{
+  if(mode!=="edit"||currentTool!=="annotate")return;
+  /* Two-finger gestures are zoom/pan only. The stage capture handler has
+     already claimed any second pointer before it reaches here; these
+     guards make sure a suppressed or residual pointer can never start
+     an annotation either. */
+  if(pinchActive||suppressedPointers.has(e.pointerId))return;
+  if(performance.now()<gestureCooldownUntil)return;
+  if(activePointers.size>1)return;
+  if(annoPointerId!==null&&e.pointerId!==annoPointerId)return;
+  annoPointerId=e.pointerId;
+  e.preventDefault();
+  try{doodle.setPointerCapture(e.pointerId)}catch(err){}
+  if(annoTool==="pan"){
+    panning={x:e.clientX,y:e.clientY,panX:view.panX,panY:view.panY};
+    doodle.style.cursor="grabbing";return;
+  }
+  const pt=docPoint(e);
+  if(annoTool==="text"){
+    tapPending={pointerId:e.pointerId,tool:"text",x:pt.x,y:pt.y,clientX:e.clientX,clientY:e.clientY};
+    return;
+  }
+  if(annoTool==="number"){
+    const sym=symbolDef(selectedSymbol);
+    tapPending={pointerId:e.pointerId,tool:"number",x:pt.x,y:pt.y,clientX:e.clientX,clientY:e.clientY};
+    annoSnap=cloneState();
+    /* Preview only: drawn while the finger is down, committed (and
+       counted) on pointerup, discarded if a second finger lands. */
+    annoDraft={type:"number",symbol:sym.id,x:pt.x,y:pt.y,n:+sym.digit,color:sym.color,size:brush.size};
+    redrawAnnotations();return;
+  }
+  if(annoTool==="eraser"){
+    erasing=true;eraseSnap=cloneState();erasedAny=eraseAt(e);redrawAnnotations();return;
+  }
+  annoSnap=cloneState();
+  annoDraft={type:annoTool,color:brush.color,size:brush.size,alpha:brush.alpha,points:[{x:pt.x,y:pt.y}]};
+  redrawAnnotations();
+});
+doodle.addEventListener("pointermove",e=>{
+  if(pinchActive||suppressedPointers.has(e.pointerId))return;
+  if(annoPointerId===null||e.pointerId!==annoPointerId)return;
+  if(tapPending&&tapPending.pointerId===e.pointerId){
+    const pt=docPoint(e);
+    tapPending.x=pt.x;tapPending.y=pt.y;
+    tapPending.clientX=e.clientX;tapPending.clientY=e.clientY;
+    if(annoDraft&&annoDraft.type==="number"){annoDraft.x=pt.x;annoDraft.y=pt.y;redrawAnnotations()}
+    return;
+  }
+  if(panning){
+    view.panX=panning.panX+(e.clientX-panning.x);
+    view.panY=panning.panY+(e.clientY-panning.y);
+    applyZoom();return;
+  }
+  if(erasing){if(eraseAt(e)){erasedAny=true;redrawAnnotations()}return}
+  if(!annoDraft)return;
+  let pt=docPoint(e);
+  if((annoDraft.type==="line"||annoDraft.type==="arrow")&&e.shiftKey){
+    const p0=annoDraft.points[0];
+    const L=docLayout(doodle.width,doodle.height);
+    const dx=(pt.x-p0.x)*L.w,dy=(pt.y-p0.y)*L.h;
+    const ang=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*(Math.PI/4);
+    const len=Math.hypot(dx,dy);
+    pt={x:p0.x+Math.cos(ang)*len/L.w,y:p0.y+Math.sin(ang)*len/L.h};
+  }
+  if(annoDraft.type==="pen"||annoDraft.type==="highlighter"){
+    const last=annoDraft.points[annoDraft.points.length-1];
+    const L=docLayout(doodle.width,doodle.height);
+    if(Math.hypot((pt.x-last.x)*L.w,(pt.y-last.y)*L.h)>2)annoDraft.points.push({x:pt.x,y:pt.y});
+  }else{
+    annoDraft.points[1]={x:pt.x,y:pt.y};
+  }
+  redrawAnnotations();
+});
+function finishAnnotation(e){
+  if(e&&annoPointerId!==null&&e.pointerId!==annoPointerId)return;
+  const wasTap=tapPending&&(!e||tapPending.pointerId===e.pointerId)?tapPending:null;
+  annoPointerId=null;
+  /* A pointer that was part of (or residual after) a two-finger gesture
+     must never commit. cancelInProgressAnnotation() already cleared the
+     pending work when the pinch started; this is the final check. */
+  if(pinchActive||activePointers.size>1||(e&&suppressedPointers.has(e.pointerId))){
+    cancelInProgressAnnotation();return;
+  }
+  if(wasTap){
+    tapPending=null;
+    if(e&&e.type==="pointercancel"){annoDraft=null;annoSnap=null;redrawAnnotations();return}
+    if(wasTap.tool==="text"){
+      openTextEditor(wasTap.clientX,wasTap.clientY,{x:wasTap.x,y:wasTap.y});return;
+    }
+    const draft=annoDraft,snap=annoSnap;
+    annoDraft=null;annoSnap=null;
+    if(draft&&draft.type==="number"&&snap){annotations.push(draft);commitHistory(snap)}
+    redrawAnnotations();return;
+  }
+  if(panning){panning=null;doodle.style.cursor="grab";return}
+  if(erasing){
+    erasing=false;
+    if(erasedAny)commitHistory(eraseSnap);
+    eraseSnap=null;erasedAny=false;return;
+  }
+  if(!annoDraft)return;
+  const draft=annoDraft,snap=annoSnap;
+  annoDraft=null;annoSnap=null;
+  const L=docLayout(doodle.width,doodle.height);
+  let valid=true;
+  if(draft.type!=="pen"&&draft.type!=="highlighter"){
+    if(!draft.points[1]){
+      if(draft.type==="cross"){
+        const c=draft.points[0],hw=0.016*L.h/L.w,hh=0.016;
+        draft.points=[{x:c.x-hw,y:c.y-hh},{x:c.x+hw,y:c.y+hh}];
+      }else valid=false;
+    }else{
+      const dx=(draft.points[1].x-draft.points[0].x)*L.w;
+      const dy=(draft.points[1].y-draft.points[0].y)*L.h;
+      if(Math.hypot(dx,dy)<5){
+        if(draft.type==="cross"){
+          const c=draft.points[0],hw=0.016*L.h/L.w,hh=0.016;
+          draft.points=[{x:c.x-hw,y:c.y-hh},{x:c.x+hw,y:c.y+hh}];
+        }else valid=false;
+      }
+    }
+  }
+  if(valid){annotations.push(draft);commitHistory(snap)}
+  redrawAnnotations();
+}
+["pointerup","pointercancel"].forEach(ev=>doodle.addEventListener(ev,finishAnnotation));
+
+/* Pinch zoom + wheel zoom on the stage.
+   Gesture rule: one pointer annotates; the moment a second pointer lands
+   on the stage, the gesture becomes zoom/pan only. This handler runs in
+   the capture phase, before the annotation canvas (or an overlay, or the
+   collage canvas) sees the pointer, so the second finger can never place
+   a symbol, start a stroke, or open the text editor — and whatever the
+   first finger had started is cancelled. The gesture stays in pinch mode
+   until every pointer is up, then a short cooldown ignores residual
+   touches so lifting fingers cannot drop a symbol. */
+const stageEl=$("#stage");
+function pinchBaseline(){
+  const pts=[...activePointers.values()];
+  if(pts.length<2){pinch=null;return}
+  pinch={
+    dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1,
+    cx:(pts[0].x+pts[1].x)/2,cy:(pts[0].y+pts[1].y)/2,
+    zoom:view.zoom,panX:view.panX,panY:view.panY,
+  };
+}
+stageEl.addEventListener("pointerdown",e=>{
+  if(e.target.closest&&e.target.closest(".text-editor"))return;
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(activePointers.size>=2){
+    if(!pinchActive){
+      pinchActive=true;
+      cancelInProgressAnnotation();
+    }
+    pinchBaseline();
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+  if(pinchActive||performance.now()<gestureCooldownUntil){
+    suppressedPointers.add(e.pointerId);
+    e.preventDefault();
+    e.stopPropagation();
+  }
+},true);
+stageEl.addEventListener("pointermove",e=>{
+  if(!activePointers.has(e.pointerId))return;
+  activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!pinchActive||!pinch||activePointers.size<2)return;
+  const pts=[...activePointers.values()];
+  const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)||1;
+  const cx=(pts[0].x+pts[1].x)/2,cy=(pts[0].y+pts[1].y)/2;
+  view.zoom=pinch.zoom;
+  view.panX=pinch.panX+(cx-pinch.cx);
+  view.panY=pinch.panY+(cy-pinch.cy);
+  applyZoom();
+  zoomAt(cx,cy,clamp(pinch.zoom*dist/pinch.dist,0.4,8)/pinch.zoom);
+});
+function endStagePointer(e){
+  const wasTracked=activePointers.delete(e.pointerId);
+  suppressedPointers.delete(e.pointerId);
+  if(!wasTracked&&!pinchActive)return;
+  if(activePointers.size>=2){pinchBaseline();return}
+  pinch=null;
+  if(pinchActive&&activePointers.size===0){
+    pinchActive=false;
+    gestureCooldownUntil=performance.now()+GESTURE_COOLDOWN_MS;
+  }
+}
+["pointerup","pointercancel"].forEach(ev=>{
+  stageEl.addEventListener(ev,endStagePointer);
+  /* Also on window, in case a pointer is released outside the stage;
+     endStagePointer is idempotent, so the double call is harmless. */
+  addEventListener(ev,endStagePointer);
+});
+stageEl.addEventListener("wheel",e=>{
+  if(mode!=="edit")return;
+  e.preventDefault();
+  zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*0.0016));
+},{passive:false});
+
+
+/* ---------- frames ---------- */
+Object.entries(FRAMES).forEach(([key,fr])=>{
+  const b=document.createElement("button");b.className="frame-item"+(key==="none"?" on":"");
+  const pad=fr.pad*100;
+  b.innerHTML=`<div class="frame-preview" style="border:${Math.max(0,pad*0.55)}px solid ${fr.color==="transparent"?"transparent":fr.color};border-bottom-width:${fr.bottom?26:Math.max(0,pad*0.55)}px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)"></div>${fr.label}`;
+  b.onclick=()=>{snapshot();edit.frame=key;$$("#frameGrid .frame-item").forEach(x=>x.classList.remove("on"));b.classList.add("on");render()};
+  $("#frameGrid").appendChild(b);
+});
+$("#cornerRadius").onfocus=()=>snapshot();
+$("#cornerRadius").oninput=e=>{edit.radius=+e.target.value;$("#cornerRadiusOut").textContent=e.target.value;render()};
+
+/* ---------- collage UI ---------- */
+function buildLayouts(){
+  ensureLayout();
+  const grid=$("#layoutGrid");grid.innerHTML="";
+  const opts=layoutsFor(collage.photos.length);
+  (opts.length?opts:LAYOUTS.filter(l=>l.n===4)).forEach(l=>{
+    const b=document.createElement("button");b.className="layout-item"+(collage.layout===l?" on":"");
+    const thumb=document.createElement("div");thumb.className="layout-thumb";
+    l.rects.forEach(([x,y,w,h])=>{
+      const i=document.createElement("i");
+      i.style.cssText=`left:calc(${x*100}% + 2px);top:calc(${y*100}% + 2px);width:calc(${w*100}% - 4px);height:calc(${h*100}% - 4px)`;
+      thumb.appendChild(i);
+    });
+    b.appendChild(thumb);
+    const s=document.createElement("span");s.textContent=l.name;b.appendChild(s);
+    b.onclick=()=>{collage.layout=l;buildLayouts();render()};
+    grid.appendChild(b);
+  });
+}
+const COLLAGE_RATIOS=[["1:1",1],["4:5",4/5],["3:4",3/4],["4:3",4/3],["16:9",16/9],["9:16",9/16]];
+COLLAGE_RATIOS.forEach(([label,val],i)=>{
+  const b=document.createElement("button");b.className="chip"+(i===0?" on":"");b.textContent=label;
+  b.onclick=()=>{collage.ratio=val;$$("#collageRatioChips .chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");render()};
+  $("#collageRatioChips").appendChild(b);
+});
+function buildThumbs(){
+  const strip=$("#thumbStrip");strip.innerHTML="";
+  collage.photos.forEach((p,i)=>{
+    const b=document.createElement("button");b.className="thumb"+(i===collage.selected?" on":"");
+    b.innerHTML=`<img alt="拼圖照片 ${i+1}">`;
+    b.querySelector("img").src=p.src;
+    const rm=document.createElement("span");rm.className="rm";rm.textContent="✕";rm.title="移除";
+    rm.onclick=e=>{e.stopPropagation();
+      if(collage.photos.length<=2){toast("拼圖至少保留 2 張");return}
+      collage.photos.splice(i,1);collage.selected=clamp(collage.selected,0,collage.photos.length-1);
+      ensureLayout();buildLayouts();buildThumbs();render()};
+    b.appendChild(rm);
+    b.onclick=()=>{collage.selected=i;syncCellZoom();buildThumbs();render()};
+    strip.appendChild(b);
+  });
+  if(collage.photos.length<9){
+    const add=document.createElement("button");add.className="add-thumb";add.textContent="＋";add.setAttribute("aria-label","加入照片");
+    add.onclick=()=>$("#multiFileInput").click();
+    strip.appendChild(add);
+  }
+}
+$("#addPhotos").onclick=()=>$("#multiFileInput").click();
+$("#shufflePhotos").onclick=()=>{collage.photos.sort(()=>Math.random()-0.5);buildThumbs();render();toast("已打亂順序")};
+function syncCellZoom(){const p=collage.photos[collage.selected];if(p){$("#cellZoom").value=p.scale*100;$("#cellZoomOut").textContent=Math.round(p.scale*100)+"%"}}
+$("#cellZoom").oninput=e=>{const p=collage.photos[collage.selected];if(p){p.scale=+e.target.value/100;$("#cellZoomOut").textContent=e.target.value+"%";render()}};
+let replaceTarget=null;
+$("#replaceCell").onclick=()=>{replaceTarget=collage.selected;$("#fileInput").click()};
+const origFileHandler=$("#fileInput").onchange;
+$("#fileInput").onchange=async e=>{
+  const files=e.target.files;
+  if(replaceTarget!==null&&mode==="collage"&&files.length){
+    const src=URL.createObjectURL(files[0]);
+    collage.photos[replaceTarget]={img:await loadImg(src),src,ox:0,oy:0,scale:1};
+    replaceTarget=null;buildThumbs();render();toast("已更換照片");
+  }else if(files.length)addFiles(files,"edit");
+  e.target.value="";
+};
+$("#swapCell").onclick=()=>{
+  const i=collage.selected,j=(i+1)%collage.photos.length;
+  [collage.photos[i],collage.photos[j]]=[collage.photos[j],collage.photos[i]];
+  collage.selected=j;buildThumbs();render();
+};
+[["collageGap","gap"],["collagePad","pad"],["collageRadius","radius"]].forEach(([id,key])=>{
+  $("#"+id).oninput=e=>{collage[key]=+e.target.value;$("#"+id+"Out").textContent=e.target.value;render()};
+});
+buildSwatches($("#collageBg"),["#ffffff","#141416","#ff6900","#f7e8d8","#dcefe4","#dbe7f7","#f7dbe4","#22304f"],c=>{collage.bg=c;render()},"#ffffff");
+[["原圖",""],["清新",FILTERS[1].css],["暖陽",FILTERS[2].css],["膠片",FILTERS[4].css],["黑白",FILTERS[5].css],["日系",FILTERS[10].css]].forEach(([label,css],i)=>{
+  const b=document.createElement("button");b.className="chip"+(i===0?" on":"");b.textContent=label;
+  b.onclick=()=>{collage.filter=css;$$("#collageFilterChips .chip").forEach(c=>c.classList.remove("on"));b.classList.add("on");render()};
+  $("#collageFilterChips").appendChild(b);
+});
+$("#collageTitle").oninput=e=>{collage.title=e.target.value.trim();render()};
+$("#collageTitleSize").oninput=e=>{collage.titleSize=+e.target.value;$("#collageTitleSizeOut").textContent=e.target.value;render()};
+$$("#collageTitlePos .chip").forEach(c=>c.onclick=()=>{collage.titlePos=c.dataset.pos;$$("#collageTitlePos .chip").forEach(x=>x.classList.toggle("on",x===c));render()});
+buildSwatches($("#collageTitleColors"),PALETTE,c=>{collage.titleColor=c;render()},"#ffffff");
+
+/* collage drag pan */
+let dragCell=null;
+canvas.addEventListener("pointerdown",e=>{
+  if(mode!=="collage")return;
+  const r=canvas.getBoundingClientRect();
+  const x=(e.clientX-r.left)/r.width*canvas.width,y=(e.clientY-r.top)/r.height*canvas.height;
+  const cells=cellRects(canvas.width,canvas.height);
+  const idx=cells.findIndex(c=>x>=c.x&&x<=c.x+c.w&&y>=c.y&&y<=c.y+c.h);
+  if(idx<0)return;
+  collage.selected=idx;syncCellZoom();buildThumbs();render();
+  const p=collage.photos[idx];if(!p)return;
+  dragCell={idx,pointerId:e.pointerId,startX:e.clientX,startY:e.clientY,ox:p.ox,oy:p.oy,cell:cells[idx],rect:r};
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove",e=>{
+  if(!dragCell||mode!=="collage")return;
+  if(pinchActive||suppressedPointers.has(e.pointerId)||e.pointerId!==dragCell.pointerId)return;
+  const p=collage.photos[dragCell.idx];
+  const dx=(e.clientX-dragCell.startX)/dragCell.rect.width*canvas.width;
+  const dy=(e.clientY-dragCell.startY)/dragCell.rect.height*canvas.height;
+  p.ox=clamp(dragCell.ox+dx/Math.max(60,dragCell.cell.w*0.7),-1,1);
+  p.oy=clamp(dragCell.oy+dy/Math.max(60,dragCell.cell.h*0.7),-1,1);
+  render();
+});
+["pointerup","pointercancel"].forEach(ev=>canvas.addEventListener(ev,()=>dragCell=null));
+canvas.addEventListener("wheel",e=>{
+  if(mode!=="collage")return;e.preventDefault();
+  const p=collage.photos[collage.selected];if(!p)return;
+  p.scale=clamp(p.scale+(e.deltaY<0?0.06:-0.06),1,2.8);syncCellZoom();render();
+},{passive:false});
+
+/* ---------- stage bar ---------- */
+function stageCenter(){const r=$("#stage").getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2}}
+$("#zoomIn").onclick=()=>{const c=stageCenter();zoomAt(c.x,c.y,1.3)};
+$("#zoomOut").onclick=()=>{const c=stageCenter();zoomAt(c.x,c.y,1/1.3)};
+$("#fitBtn").onclick=()=>fitView();
+const cmp=$("#compareBtn");
+["pointerdown"].forEach(ev=>cmp.addEventListener(ev,()=>{edit.compare=true;render()}));
+["pointerup","pointerleave","pointercancel"].forEach(ev=>cmp.addEventListener(ev,()=>{if(edit.compare){edit.compare=false;render()}}));
+
+/* ---------- fullscreen editing ----------
+   In-page full-viewport mode via .fs-mode; the native Fullscreen API is
+   used only in a top-level browser tab, never inside an embedded webview.
+   Annotations are vector data, so entering/leaving never touches them;
+   drawing coordinates come from getBoundingClientRect, so they stay exact
+   at any stage size. View refits on toggle so the plan fills the screen. */
+let fsMode=false, fsNative=false, fsToggleAt=0;
+/* Inside an embedded webview / iframe (the Muse app) the native Fullscreen
+   API is unreliable: the host may show a blank custom view, the request may
+   never settle, and the in-page exit button becomes unreachable. The same
+   applies to a top-level Android/iOS webview: requestFullscreen can fail
+   or be torn down by the host immediately, which used to cancel the
+   in-page mode too and look like the button did nothing. So on any
+   touch-primary device we use the in-page full-viewport mode only and
+   never call requestFullscreen; native fullscreen is kept solely for a
+   top-level desktop browser tab with a mouse. */
+function isEmbedded(){try{return window.self!==window.top}catch(e){return true}}
+function canUseNativeFullscreen(){
+  if(isEmbedded()||!document.fullscreenEnabled)return false;
+  if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||""))return false;
+  try{return window.matchMedia("(hover:hover) and (pointer:fine)").matches}catch(e){return false}
+}
+function syncAppHeight(){
+  const h=Math.round(window.innerHeight||document.documentElement.clientHeight||0);
+  if(h>0)document.documentElement.style.setProperty("--app-h",h+"px");
+}
+syncAppHeight();
+addEventListener("resize",syncAppHeight);
+addEventListener("orientationchange",()=>setTimeout(syncAppHeight,120));
+if(window.visualViewport)visualViewport.addEventListener("resize",syncAppHeight);
+function syncSymbolUI(){
+  $$("#symbolGrid .symbol-btn").forEach(x=>x.classList.toggle("on",x.dataset.symbol===selectedSymbol));
+  $$("#fsSymbols .fs-symbol").forEach(x=>x.classList.toggle("on",x.dataset.symbol===selectedSymbol));
+}
+function syncFsPdf(){
+  const has=!!pdfState.doc;
+  ["fsPdfPrev","fsPdfNext","fsPdfInfo"].forEach(id=>$("#"+id).classList.toggle("hidden",!has));
+  if(has)$("#fsPdfInfo").textContent=pdfState.page+" / "+pdfState.pages;
+  if(fsMode)requestAnimationFrame(()=>{syncFsBarHeight();applyZoom();drawOverlays()});
+}
+function syncFsBarHeight(){
+  if(!fsMode)return;
+  const bar=$("#fsToolbar");
+  if(bar&&bar.offsetHeight)document.documentElement.style.setProperty("--fs-bar-h",bar.offsetHeight+"px");
+}
+function fsLayoutRefresh(){
+  syncAppHeight();syncFsBarHeight();
+  requestAnimationFrame(()=>{syncAppHeight();syncFsBarHeight();fitView();drawOverlays();redrawAnnotations()});
+  setTimeout(()=>{syncAppHeight();syncFsBarHeight();applyZoom();drawOverlays();redrawAnnotations()},380);
+}
+/* Idempotent full cleanup: safe to call from any state, including a stale
+   fs-mode class restored by the webview (bfcache) with fsMode already false. */
+function resetFsState(){
+  fsMode=false;fsNative=false;
+  document.body.classList.remove("fs-mode","fs-tools-collapsed");
+  document.documentElement.style.removeProperty("--fs-bar-h");
+  const btn=$("#fullscreenBtn");if(btn)btn.textContent="⛶ 全螢幕編輯";
+  const col=$("#fsCollapse");
+  if(col){col.textContent="收合工具";col.setAttribute("aria-expanded","true")}
+  syncAppHeight();
+}
+async function enterFullscreen(){
+  /* Self-healing: only a live fs-mode class counts as "already in". If the
+     flag and the class ever diverge (host webview quirks), pressing the
+     button re-enters instead of doing nothing. */
+  if(fsMode&&document.body.classList.contains("fs-mode"))return;
+  /* Enter the in-page mode FIRST, synchronously, so the tap always has an
+     immediate visible effect; tool/UI syncing afterwards can never block
+     or undo it. */
+  fsMode=true;fsNative=false;
+  syncAppHeight();
+  document.body.classList.add("fs-mode");
+  $("#fullscreenBtn").textContent="⛶ 全螢幕編輯中";
+  toast("全螢幕編輯中，點左上角「退出全螢幕」離開");
+  try{
+    if(mode!=="edit"){setMode("edit");activateTool("annotate","pen")}
+    else if(currentTool!=="annotate")activateTool("annotate",annoTool);
+    syncFsPdf();updateUndoUI();syncSymbolUI();
+  }catch(err){console.error(err)}
+  fsLayoutRefresh();
+  /* Watchdog: if the exit button somehow ends up off-screen or the stage
+     collapses, first try to repair the layout and re-check; only bail
+     back to the normal layout if it is still broken, so a transient
+     measurement on Android cannot cancel fullscreen right after entry. */
+  const fsBroken=()=>{
+    const fab=$("#fsExitFab"),r=fab?fab.getBoundingClientRect():null;
+    const stage=$("#stage").getBoundingClientRect();
+    const fabVisible=r&&r.width>0&&r.height>0&&r.top>=-2&&r.left>=-2&&r.bottom<=window.innerHeight+2&&r.right<=window.innerWidth+2;
+    return !fabVisible||stage.height<80;
+  };
+  setTimeout(()=>{
+    if(!fsMode||!fsBroken())return;
+    syncAppHeight();fsLayoutRefresh();
+    setTimeout(()=>{
+      if(fsMode&&fsBroken()){
+        exitFullscreen();
+        toast("全螢幕顯示異常，已回到一般版面");
+      }
+    },600);
+  },900);
+  if(canUseNativeFullscreen()){
+    const el=document.documentElement;
+    const req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(req&&!document.fullscreenElement&&!document.webkitFullscreenElement){
+      try{
+        const pr=req.call(el);
+        if(pr&&pr.catch)await Promise.race([pr,new Promise(r=>setTimeout(r,1200))]);
+        fsNative=!!(document.fullscreenElement||document.webkitFullscreenElement);
+      }catch(err){fsNative=false}
+      if(fsMode)fsLayoutRefresh();
+    }
+  }
+}
+function exitFullscreen(){
+  const wasNative=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  resetFsState();               /* restore normal layout first, synchronously */
+  fsLayoutRefresh();
+  if(wasNative){                 /* native exit afterwards; never block layout on it */
+    try{
+      if(document.exitFullscreen){const pr=document.exitFullscreen();if(pr&&pr.catch)pr.catch(()=>{})}
+      else if(document.webkitExitFullscreen)document.webkitExitFullscreen();
+    }catch(err){}
+    setTimeout(fsLayoutRefresh,350);
+  }
+}
+function toggleFullscreen(){
+  /* Ignore a duplicate tap/click fired right after the first one (queued
+     input while a large imported image is still rendering), which would
+     otherwise enter and instantly exit again. The visible fs-mode class
+     is the source of truth, so a stale flag can never swallow a tap. */
+  const now=Date.now();
+  if(now-fsToggleAt<450)return;
+  fsToggleAt=now;
+  document.body.classList.contains("fs-mode")?exitFullscreen():enterFullscreen();
+}
+function onNativeFsChange(){
+  const native=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  if(native){fsNative=true;if(fsMode)fsLayoutRefresh();return}
+  /* Native fullscreen ended. Only leave the in-page mode if native
+     fullscreen had actually been entered (Esc / system gesture on
+     desktop). A failed or host-rejected request can also fire this
+     event without ever entering; tearing down fs-mode then made the
+     button look dead on Android, so ignore it and keep editing. */
+  if(!fsNative)return;
+  fsNative=false;
+  if(fsMode||document.body.classList.contains("fs-mode")){
+    resetFsState();fsLayoutRefresh();
+  }
+}
+document.addEventListener("fullscreenchange",onNativeFsChange);
+document.addEventListener("webkitfullscreenchange",onNativeFsChange);
+/* Reopening from the webview's page cache must never resurrect a stale
+   fullscreen state with the normal chrome hidden. */
+addEventListener("pageshow",e=>{
+  syncAppHeight();
+  if(e.persisted&&(fsMode||document.body.classList.contains("fs-mode"))){
+    exitFullscreen();
+  }else if(e.persisted){
+    resetFsState();fsLayoutRefresh();
+  }
+});
+resetFsState(); /* guarantee a normal layout on first load */
+$("#fullscreenBtn").onclick=toggleFullscreen;
+$("#fsExitBtn").onclick=exitFullscreen;
+$("#fsExitFab").onclick=exitFullscreen;
+$("#fsCollapse").onclick=()=>{
+  const collapsed=document.body.classList.toggle("fs-tools-collapsed");
+  $("#fsCollapse").textContent=collapsed?"展開工具":"收合工具";
+  $("#fsCollapse").setAttribute("aria-expanded",String(!collapsed));
+  syncFsBarHeight();
+  requestAnimationFrame(()=>{applyZoom();drawOverlays();redrawAnnotations()});
+};
+$("#fsUndo").onclick=()=>doUndo();
+$("#fsRedo").onclick=()=>doRedo();
+$("#fsFit").onclick=()=>fitView();
+$("#fsZoomIn").onclick=()=>{const c=stageCenter();zoomAt(c.x,c.y,1.3)};
+$("#fsZoomOut").onclick=()=>{const c=stageCenter();zoomAt(c.x,c.y,1/1.3)};
+$("#fsExport").onclick=()=>$("#exportBtn").click();
+$("#fsPdfPrev").onclick=()=>gotoPdfPage(pdfState.page-1);
+$("#fsPdfNext").onclick=()=>gotoPdfPage(pdfState.page+1);
+$$("#fsTools .fs-tool").forEach(b=>b.onclick=()=>{
+  if(currentTool!=="annotate")activateTool("annotate",b.dataset.fstool);
+  else setAnnoTool(b.dataset.fstool);
+});
+(function buildFsColors(){
+  const wrap=$("#fsColors");
+  QUICK_COLORS.forEach(([c,label])=>{
+    const b=document.createElement("button");
+    b.className="fs-color"+(c===brush.color?" on":"");
+    b.style.background=c;b.textContent=label;b.dataset.color=c;
+    b.setAttribute("aria-label","標註顏色 "+label);
+    b.onclick=()=>setBrushColor(c);
+    wrap.appendChild(b);
+  });
+})();
+(function buildFsSymbols(){
+  const wrap=$("#fsSymbols");
+  SYMBOLS.forEach(sym=>{
+    const b=document.createElement("button");
+    b.className="fs-symbol"+(sym.id===selectedSymbol?" on":"");
+    b.dataset.symbol=sym.id;
+    b.title=sym.label;
+    b.setAttribute("aria-label","放置符號 "+sym.label);
+    b.innerHTML=`<span class="glyph ${sym.shape}" style="background:${sym.color}">${sym.digit}</span><span class="fs-symbol-label">${sym.label}</span><span class="cnt" data-fs-symbol-count="${sym.id}">0</span>`;
+    b.onclick=()=>{
+      selectedSymbol=sym.id;
+      syncSymbolUI();
+      if(currentTool!=="annotate")activateTool("annotate","number");
+      else setAnnoTool("number");
+    };
+    wrap.appendChild(b);
+  });
+  updateSymbolCounts();
+})();
+$("#fsBrushSize").oninput=e=>{
+  brush.size=+e.target.value;
+  $("#brushSize").value=e.target.value;
+  $("#brushSizeOut").textContent=e.target.value;
+};
+addEventListener("keydown",e=>{
+  if((e.key==="f"||e.key==="F")&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+    e.preventDefault();toggleFullscreen();
+  }
+});
+
+function resetEditState(announce=true,clearHistory=false){
+  edit.filter=0;edit.strength=100;$("#filterStrength").value=100;$("#filterStrengthOut").textContent=100;
+  ADJUST_DEFS.forEach(d=>edit.adj[d.key]=0);syncAdjustUI();
+  edit.crop=null;edit.rotation=0;edit.flipX=1;edit.flipY=1;edit.tilt=0;$("#tilt").value=0;$("#tiltOut").textContent="0°";
+  edit.frame="none";edit.radius=0;$("#cornerRadius").value=0;$("#cornerRadiusOut").textContent=0;
+  edit.margin={top:0,right:0,bottom:0,left:0};
+  overlays=[];selectedOverlay=null;
+  annotations=[];annoCounter=1;annoDraft=null;
+  if(clearHistory){history=[];redoStack=[]}
+  fitView();drawOverlays();redrawAnnotations();updateUndoUI();
+  $$("#cropChips .chip").forEach((c,i)=>c.classList.toggle("on",i===0));
+  $$("#frameGrid .frame-item").forEach((c,i)=>c.classList.toggle("on",i===0));
+  buildFilterThumbs();
+  if(announce)toast("已重置所有編輯");
+}
+$("#resetBtn").onclick=()=>{
+  if(mode==="edit"){snapshot();resetEditState();render()}
+  else{collage.photos.forEach(p=>{p.ox=0;p.oy=0;p.scale=1});collage.title="";$("#collageTitle").value="";render();toast("拼圖位置已重置")}
+};
+$("#undoBtn").onclick=()=>doUndo();
+$("#redoBtn").onclick=()=>doRedo();
+addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="z"&&!e.shiftKey){e.preventDefault();doUndo()}
+  if(((e.metaKey||e.ctrlKey)&&e.shiftKey&&e.key.toLowerCase()==="z")||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="y")){e.preventDefault();doRedo()}
+  if(e.key==="Escape"){
+    if($("#textEditor").classList.contains("show"))closeTextEditor();
+    else if(fsMode)exitFullscreen();
+  }
+  if((e.key==="Delete"||e.key==="Backspace")&&selectedOverlay&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))deleteSelected();
+});
+addEventListener("resize",()=>{syncAppHeight();syncFsBarHeight();drawOverlays();applyZoom()});
+
+/* ---------- export ---------- */
+let exportFmt="png",exportScale=1,exportCanvas=null;
+function buildExportCanvas(){
+  const c=document.createElement("canvas");
+  if(mode==="edit"){
+    const geo=editGeometry(4200);
+    const fr=FRAMES[edit.frame];const base=Math.min(geo.w,geo.h);
+    const m=edit.margin||{top:0,right:0,bottom:0,left:0};
+    const baseW=geo.w*(1+m.left+m.right)+base*fr.pad*2;
+    const baseH=geo.h*(1+m.top+m.bottom)+base*(fr.pad+(fr.bottom||fr.pad));
+    const eff=Math.min(exportScale,6500/Math.max(baseW,baseH));
+    c.width=Math.round(baseW*eff);
+    c.height=Math.round(baseH*eff);
+    drawEdit(c.getContext("2d"),c.width,c.height,true);
+  }else{
+    const{W,H}=collageSize(2000);
+    c.width=Math.round(W*exportScale);c.height=Math.round(H*exportScale);
+    const g=c.getContext("2d");
+    // scale gap/pad/radius proportionally
+    const keep={gap:collage.gap,pad:collage.pad,radius:collage.radius};
+    const f=c.width/W;
+    collage.gap*=f;collage.pad*=f;collage.radius*=f;
+    drawCollage(g,c.width,c.height,false);
+    Object.assign(collage,keep);
+  }
+  return c;
+}
+function refreshExport(){
+  exportCanvas=buildExportCanvas();
+  $("#exportPreview").src=exportCanvas.toDataURL("image/png");
+  $("#exportMeta").textContent=`${mode==="edit"?"圖面標註":"拼圖"} · ${exportCanvas.width} × ${exportCanvas.height} px · ${exportFmt.toUpperCase()}`;
+}
+$("#exportBtn").onclick=()=>{savePdfAnnotation();$("#exportAllPdfBtn").classList.toggle("hidden",!pdfState.doc);refreshExport();$("#exportModal").classList.add("show")};
+$("#closeExport").onclick=()=>$("#exportModal").classList.remove("show");
+$("#exportModal").addEventListener("click",e=>{if(e.target.id==="exportModal")e.target.classList.remove("show")});
+$$("#formatSeg button").forEach(b=>b.onclick=()=>{exportFmt=b.dataset.fmt;$$("#formatSeg button").forEach(x=>x.classList.toggle("on",x===b));refreshExport()});
+$$("#sizeSeg button").forEach(b=>b.onclick=()=>{exportScale=+b.dataset.scale;$$("#sizeSeg button").forEach(x=>x.classList.toggle("on",x===b));refreshExport()});
+function canvasToPdfBlob(c){
+  const {jsPDF}=window.jspdf;
+  const landscape=c.width>c.height;
+  const doc=new jsPDF({orientation:landscape?"landscape":"portrait",unit:"px",format:[c.width,c.height],hotfix:"px_scaling"});
+  doc.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,c.width,c.height);
+  return doc.output("blob");
+}
+$("#downloadBtn").onclick=async()=>{
+  if(exportFmt==="pdf"){
+    if(!window.jspdf)toast("正在載入 PDF 匯出元件…");
+    if(!await ensureJsPdf()){toast("PDF 匯出元件載入失敗，請檢查網路後再試一次");return}
+    const blob=canvasToPdfBlob(exportCanvas);
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+    a.download=`${mode==="edit"?"圖面標註":"拼圖"}_${Date.now()}.pdf`;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    $("#exportModal").classList.remove("show");toast("PDF 已下載");return;
+  }
+  exportCanvas.toBlob(blob=>{
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download=`${mode==="edit"?"圖面標註":"拼圖"}_${Date.now()}.${exportFmt==="jpeg"?"jpg":exportFmt}`;
+    a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    $("#exportModal").classList.remove("show");toast("圖片已下載");
+  },"image/"+exportFmt,0.92);
+};
+$("#exportAllPdfBtn").onclick=async()=>{
+  if(!pdfState.doc){toast("尚未開啟 PDF");return}
+  if(!window.jspdf)toast("正在載入 PDF 匯出元件…");
+  if(!await ensureJsPdf()){toast("PDF 匯出元件載入失敗，請檢查網路後再試一次");return}
+  savePdfAnnotation();
+  toast("正在產生完整 PDF…");
+  const {jsPDF}=window.jspdf;
+  let doc=null;
+  const keep={img:edit.img,src:edit.src,name:edit.name,filter:edit.filter,adj:{...edit.adj},frame:edit.frame,radius:edit.radius,overlays,annotations,counter:annoCounter,margin:{...edit.margin}};
+  for(let i=1;i<=pdfState.pages;i++){
+    if(!pdfState.pageCache[i])pdfState.pageCache[i]=await renderPdfPageToDataUrl(i,4200);
+    edit.src=pdfState.pageCache[i];edit.img=await loadImg(edit.src);
+    const ann=pdfState.annotations[i];
+    edit.filter=ann?ann.filter||0:0;
+    ADJUST_DEFS.forEach(d=>edit.adj[d.key]=ann&&ann.adj?ann.adj[d.key]||0:0);
+    edit.frame=ann?ann.frame||"none":"none";edit.radius=ann?ann.radius||0:0;
+    edit.crop=null;edit.rotation=0;edit.flipX=1;edit.flipY=1;edit.tilt=0;edit.compare=false;
+    overlays=ann?ann.overlays||[]:[];
+    annotations=ann?ann.annotations||[]:[];
+    edit.margin=ann&&ann.margin?ann.margin:{top:0,right:0,bottom:0,left:0};
+    const geo=editGeometry(4200);
+    const mm=edit.margin;
+    const c=document.createElement("canvas");
+    c.width=Math.round(geo.w*(1+mm.left+mm.right));
+    c.height=Math.round(geo.h*(1+mm.top+mm.bottom));
+    drawEdit(c.getContext("2d"),c.width,c.height,true);
+    const landscape=c.width>c.height;
+    if(!doc)doc=new jsPDF({orientation:landscape?"landscape":"portrait",unit:"px",format:[c.width,c.height],hotfix:"px_scaling"});
+    else doc.addPage([c.width,c.height],landscape?"landscape":"portrait");
+    doc.addImage(c.toDataURL("image/jpeg",0.92),"JPEG",0,0,c.width,c.height);
+  }
+  Object.assign(edit,{img:keep.img,src:keep.src,name:keep.name,filter:keep.filter,frame:keep.frame,radius:keep.radius,margin:keep.margin});
+  edit.adj=keep.adj;overlays=keep.overlays;annotations=keep.annotations;annoCounter=keep.counter;
+  drawOverlays();render();updateUndoUI();
+  doc.save((pdfState.name.replace(/\.pdf$/i,"")||"文件")+"_已標註.pdf");
+  $("#exportModal").classList.remove("show");toast("完整 PDF 已下載");
+};
+$("#copyBtn").onclick=async()=>{
+  try{
+    const blob=await new Promise(r=>exportCanvas.toBlob(r,"image/png"));
+    await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+    toast("已複製到剪貼簿");
+  }catch(e){toast("此瀏覽器不支援複製，請改用下載")}
+};
+
+/* ---------- init with demo content ---------- */
+activateTool("annotate","pen");
+updateUndoUI();
+requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+  const demoSrc=makeDemo(1400,1050,PALETTES[0],1);
+  edit.src=demoSrc;edit.img=await loadImg(demoSrc);
+  buildFilterThumbs();renderEdit();drawOverlays();
+  for(let i=0;i<4;i++){
+    const src=makeDemo(1000,1000,PALETTES[i+1],i+2);
+    collage.photos.push({img:await loadImg(src),src,ox:0,oy:0,scale:1});
+  }
+  ensureLayout();
+}));
+</script>
+</body>
+</html>
