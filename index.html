@@ -113,10 +113,6 @@ input[type=color]{width:38px;height:38px;border:0;padding:0;background:none;curs
 .text-input:focus{border-color:var(--orange)}
 select.text-input{appearance:none}
 
-/* stickers */
-.sticker-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.sticker-btn{font-size:27px;padding:8px 0;border-radius:13px;background:var(--panel2);min-height:50px}
-.sticker-btn:hover{background:rgba(255,105,0,.1);transform:scale(1.08)}
 
 /* frames */
 .frame-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -223,6 +219,32 @@ body.fs-mode .anno-sel-bar{top:calc(62px + env(safe-area-inset-top,0px))}
 .door-dir-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .door-dir-grid button{background:var(--panel2);border:1.5px solid var(--line);border-radius:12px;padding:9px 2px;font-weight:800;font-size:12.5px;min-height:44px}
 .door-dir-grid button.on{border-color:#e11d1d;color:#e11d1d;background:rgba(225,29,29,.07)}
+/* furniture / equipment plan symbols */
+.furniture-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.furniture-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 2px 7px;background:var(--panel2);border:1.5px solid var(--line);border-radius:14px;font-size:12px;font-weight:700;color:var(--muted);min-height:66px}
+.furniture-btn svg{height:36px;width:auto;max-width:58px;color:var(--furniture-color,#263238);filter:drop-shadow(0 0 1px rgba(0,0,0,.4))}
+.furniture-btn.on{border-color:#e11d1d;color:#e11d1d;background:rgba(225,29,29,.07)}
+.furniture-actions{display:flex;gap:8px;margin-top:8px}
+.furniture-actions button{flex:1;background:var(--chip);border-radius:13px;padding:10px 4px;font-weight:800;font-size:13px;min-height:44px}
+.furniture-actions button:active{transform:scale(.97)}
+.fs-furniture-bar{display:none;border-top:1px solid rgba(255,255,255,.12);padding-top:8px}
+/* In furniture mode the panel-symbol row is irrelevant; hiding it gives
+   the plan more height on phones. */
+.fs-toolbar.furniture-active .fs-symbols,.fs-toolbar.furniture-active .fs-symbol-size{display:none}
+.fs-furniture-bar.show{display:block}
+.fs-furniture-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.fs-furniture-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 1px;border-radius:11px;background:rgba(255,255,255,.07);color:#e8e8ee;font-size:10.5px;font-weight:700;min-height:46px;border:1.5px solid transparent}
+.fs-furniture-btn svg{height:24px;width:auto;max-width:42px;color:#fff}
+.fs-furniture-btn svg [fill="#ffffff"]{fill:rgba(255,255,255,.10)}
+.fs-furniture-btn.on{border-color:#ff5a5a;background:rgba(225,29,29,.28);color:#fff}
+.fs-furniture-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:7px}
+.fs-furniture-row .fs-brush input[type=range]{width:96px}
+@media(max-width:760px){
+ .fs-furniture-btn{min-height:42px;font-size:10px}
+ .fs-furniture-btn svg{height:20px}
+ .fs-furniture-row{gap:7px}
+ .fs-furniture-row .fs-brush input[type=range]{width:64px}
+}
 
 /* signature */
 .stage-bar{gap:6px;padding:9px 10px}
@@ -329,7 +351,7 @@ body.fs-mode .toast{bottom:auto;top:calc(64px + env(safe-area-inset-top,0px))}
 #fsZoomLabel{font-size:12.5px;min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
 .fs-body{display:flex;flex-direction:column;gap:8px}
 body.fs-tools-collapsed .fs-body{display:none}
-.fs-tools{display:grid;grid-template-columns:repeat(13,1fr);gap:6px}
+.fs-tools{display:grid;grid-template-columns:repeat(14,1fr);gap:6px}
 .fs-tool{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px;border-radius:12px;background:rgba(255,255,255,.07);color:#e8e8ee;font-size:11.5px;font-weight:700;min-height:50px}
 .fs-tool svg{width:20px;height:20px}
 .fs-tool:hover{background:rgba(255,255,255,.15)}
@@ -550,6 +572,8 @@ body.fs-tools-collapsed .fs-body{display:none}
         <button type="button" data-doorquad="SW" title="門弧開向左下">↙ 左下</button>
         <button type="button" data-doorquad="SE" title="門弧開向右下">↘ 右下</button>
         <button type="button" data-doorflip title="左右手翻向">⇄ 翻向</button>
+        <button type="button" data-furniture-action="rotate" title="家具圖案旋轉 90°">⟳ 旋轉 90°</button>
+        <button type="button" data-furniture-action="flip" title="家具圖案左右翻向">⇄ 翻向</button>
         <button type="button" id="annoSelEdit">✎ 編輯文字</button>
         <button type="button" class="sel-delete" id="annoSelDelete">刪除</button>
         <button type="button" id="annoSelDone">完成</button>
@@ -606,6 +630,7 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button class="fs-tool" data-fstool="number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M10 9.5 12 8v8" stroke-linecap="round"/></svg>符號</button>
           <button class="fs-tool" data-fstool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
           <button class="fs-tool" data-fstool="door" title="90° 門弧：標示門的開啟方向與位置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V5"/><path d="M5 5a15 15 0 0 1 15 15"/><path d="M5 20h15" opacity=".45"/><circle cx="5" cy="20" r="1.5" fill="currentColor" stroke="none"/></svg>門弧</button>
+          <button class="fs-tool" data-fstool="furniture" title="家具/設備標識：L 型辦公桌、椅子、機櫃等"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 4h16v6H11v10H4Z"/><path d="M7 14h2.5M14.5 7h3"/></svg>家具</button>
           <button class="fs-tool sig-tool" data-fstool="signature" title="開啟簽名板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 17.5c3-6 5-9 6.5-9 1.2 0 .8 3.4-.4 5.6-.9 1.7-2.3 3-3.6 3.4 2.8.3 6.2-.6 8.5-2.5"/><path d="M3 21h18"/></svg>簽名</button>
           <button class="fs-tool" data-fstool="eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l3.9 3.9a2 2 0 0 1 0 2.8L11 20"/><path d="M7 20h13"/></svg>橡皮擦</button>
         </div>
@@ -621,6 +646,15 @@ body.fs-tools-collapsed .fs-body{display:none}
           <span id="fsPdfInfo" class="fs-pdf-info hidden"></span>
           <button class="fs-mini hidden" id="fsPdfNext">下一頁 ›</button>
         </div>
+        <div class="fs-furniture-bar" id="fsFurnitureBar" aria-label="家具/設備標識">
+          <div class="fs-furniture-grid" id="fsFurnitureGrid"></div>
+          <div class="fs-furniture-row">
+            <label class="fs-brush">家具大小 <input type="range" id="fsFurnitureSize" min="20" max="350" step="5" value="100" aria-label="全螢幕家具大小"><output id="fsFurnitureSizeOut">100%</output></label>
+            <button type="button" class="fs-mini" data-furniture-action="rotate">⟳ 旋轉 90°</button>
+            <button type="button" class="fs-mini" data-furniture-action="flip">⇄ 翻向</button>
+            <span style="font-size:12px;opacity:.8">選圖案後點圖面放置，壓住已放圖案可拖移</span>
+          </div>
+        </div>
       </div>
     </div>
     <button class="fs-exit-fab" id="fsExitFab" aria-label="退出全螢幕（左上角）">✕ 退出全螢幕</button>
@@ -634,7 +668,6 @@ body.fs-tools-collapsed .fs-body{display:none}
       <button class="tool-tab" data-tool="adjust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>調整</button>
       <button class="tool-tab" data-tool="crop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14"/></svg>裁剪</button>
       <button class="tool-tab" data-tool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
-      <button class="tool-tab" data-tool="sticker"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".6" fill="currentColor"/><circle cx="15" cy="9.5" r=".6" fill="currentColor"/></svg>貼紙</button>
       <button class="tool-tab" data-tool="frame"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7.5" y="7.5" width="9" height="9" rx="1"/></svg>相框</button>
     </div>
     <div class="panel-body">
@@ -695,18 +728,6 @@ body.fs-tools-collapsed .fs-body{display:none}
         </div>
         <p class="hint">這是可拖曳的浮動文字；要在圖面某個位置寫小字，用「標註」裡的文字工具點位置輸入。</p>
       </div>
-      <!-- sticker -->
-      <div class="pane" data-pane="sticker">
-        <h3>貼紙</h3>
-        <div class="sticker-grid" id="stickerGrid"></div>
-        <div id="stickerEditBox" class="hidden">
-          <h3>所選貼紙</h3>
-          <div class="slider-row"><label>大小</label><input type="range" id="selStickerSize" min="24" max="180" value="64"><output id="selStickerSizeOut">64</output></div>
-          <div class="slider-row"><label>旋轉</label><input type="range" id="selStickerRot" min="-60" max="60" value="0"><output id="selStickerRotOut">0°</output></div>
-          <button class="ghost-btn danger" id="deleteSticker">刪除所選貼紙</button>
-        </div>
-        <p class="hint">點貼紙加入畫面，拖曳可移動位置。</p>
-      </div>
       <!-- annotate -->
       <div class="pane on" data-pane="annotate">
         <h3>標註工具</h3>
@@ -722,6 +743,7 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button class="anno-tool" data-atool="number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M10 9.5 12 8v8" stroke-linecap="round"/></svg>符號</button>
           <button class="anno-tool" data-atool="text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg>文字</button>
           <button class="anno-tool" data-atool="door" title="90° 門弧：標示門的開啟方向與位置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 20V5"/><path d="M5 5a15 15 0 0 1 15 15"/><path d="M5 20h15" opacity=".45"/><circle cx="5" cy="20" r="1.5" fill="currentColor" stroke="none"/></svg>門弧</button>
+          <button class="anno-tool" data-atool="furniture" title="家具/設備標識：L 型辦公桌、椅子、機櫃等"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M4 4h16v6H11v10H4Z"/><path d="M7 14h2.5M14.5 7h3"/></svg>家具</button>
           <button class="anno-tool sig-tool" data-atool="signature" title="開啟簽名板"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 17.5c3-6 5-9 6.5-9 1.2 0 .8 3.4-.4 5.6-.9 1.7-2.3 3-3.6 3.4 2.8.3 6.2-.6 8.5-2.5"/><path d="M3 21h18"/></svg>簽名</button>
           <button class="anno-tool" data-atool="eraser"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l3.9 3.9a2 2 0 0 1 0 2.8L11 20"/><path d="M7 20h13"/></svg>橡皮擦</button>
         </div>
@@ -758,6 +780,17 @@ body.fs-tools-collapsed .fs-body{display:none}
         <p class="hint" style="margin-top:0">符號太遮住房間格局時往左調小（最小 25%）；調整時，已放置的符號會即時一起縮放。符號位置稍偏時，選符號工具後壓住已放置的符號拖動，就能移到正確位置（不會新增符號）。</p>
         <div class="symbol-grid" id="symbolGrid"></div>
         <div class="symbol-total" id="symbolTotal"></div>
+        <h3>家具 / 設備標識（選好後點圖面放置）</h3>
+        <div class="slider-row"><label>家具大小</label><input type="range" id="furnitureSize" min="20" max="350" step="5" value="100" aria-label="家具圖案大小"><output id="furnitureSizeOut">100%</output></div>
+        <div class="furniture-grid" id="furnitureGrid"></div>
+        <div class="furniture-actions">
+          <button type="button" data-furniture-action="rotate">⟳ 旋轉 90°</button>
+          <button type="button" data-furniture-action="flip">⇄ 左右翻向</button>
+        </div>
+        <div id="furnitureEditBox" class="hidden">
+          <button class="ghost-btn danger" id="deleteFurnitureBtn">刪除所選家具圖案</button>
+        </div>
+        <p class="hint">先選圖案（L 型辦公桌在第一個），再點圖面放置，可連續放多個。壓住已放圖案可拖移到正確位置，拖右下角橘色圓點或用大小滑桿調整大小；「旋轉 90°」可轉四個方向，「左右翻向」可換 L 角朝向。顏色跟隨上方快速顏色（預設深色線條），選取已放圖案後點顏色即可改色。</p>
         <h3>單位簽名</h3>
         <button class="primary-btn" id="addSignatureBtn" style="margin-top:0">✍ 新增簽名（開啟簽名板）</button>
         <div class="symbol-total" id="signatureCount">尚未放置簽名</div>
@@ -782,7 +815,7 @@ body.fs-tools-collapsed .fs-body{display:none}
           <button id="annoRedo">↪ 重做</button>
           <button id="clearDoodle" class="danger">清除標註</button>
         </div>
-        <p class="hint">圖面方向不對時，點圖面下方「↺ 向左轉 90°／↻ 向右轉 90°」轉向，已放置的符號、線條與文字會一起轉、位置不跑掉。放大看局部：滾輪或雙指捏合縮放，選「移動」拖曳圖面。雙指捏合只會放大縮小與移動圖面，不會誤放符號或畫到筆畫；放開雙指後，再用單指點圖面放置即可。文字工具點一下圖面位置即可輸入，壓住已放文字可拖移、點一下可改大小與內容；門弧工具按住門鉸鏈位置往外拉，放開即放置 90° 開門弧線，可再拖把手調大小與方向；符號只有上面固定 6 種，先選符號再點圖面放置，右邊數字是該符號已放置的數量。所有標註都能復原。點圖面下方「⛶ 全螢幕編輯」可讓圖面填滿螢幕，工具列會浮在下方並可收合。</p>
+        <p class="hint">圖面方向不對時，點圖面下方「↺ 向左轉 90°／↻ 向右轉 90°」轉向，已放置的符號、線條與文字會一起轉、位置不跑掉。放大看局部：滾輪或雙指捏合縮放，選「移動」拖曳圖面。雙指捏合只會放大縮小與移動圖面，不會誤放符號或畫到筆畫；放開雙指後，再用單指點圖面放置即可。文字工具點一下圖面位置即可輸入，壓住已放文字可拖移、點一下可改大小與內容；門弧工具按住門鉸鏈位置往外拉，放開即放置 90° 開門弧線，可再拖把手調大小與方向；家具工具可放置 L 型辦公桌、椅子、機櫃等標識，壓住可拖移、拖角落把手改大小，上方按鈕可旋轉 90° 與翻向；符號只有上面固定 6 種，先選符號再點圖面放置，右邊數字是該符號已放置的數量。所有標註都能復原。點圖面下方「⛶ 全螢幕編輯」可讓圖面填滿螢幕，工具列會浮在下方並可收合。</p>
       </div>
       <!-- frame -->
       <div class="pane" data-pane="frame">
@@ -1018,6 +1051,122 @@ function symbolRadius(L){return annoRef(L)*SYMBOL_BASE_R*symbolScale/100}
 function saveSymbolScale(){
   try{localStorage.setItem(SYMBOL_SIZE_KEY,String(symbolScale))}catch(err){}
 }
+/* ---------- furniture / equipment plan symbols ----------
+   Vector line symbols in architectural plan style, drawn from primitive
+   lists so the canvas rendering (screen + export) and the picker-button
+   SVG previews always match. Coordinates are in width units: x in
+   [-0.5, 0.5], y in [-0.5/aspect, 0.5/aspect]. `baseW` is the placed
+   width as a fraction of annoRef() at 100% size, sized so an office desk
+   sits at a believable proportion of a room layout. A placed item stores
+   kind, centre x/y, width w, rotation (0/90/180/270), horizontal flip
+   and colour; it is an ordinary annotation, so history, per-PDF-page
+   storage, plan rotation and export all carry it. */
+const FURNITURE=[
+ {id:"ldesk",label:"L 型辦公桌",short:"L型桌",aspect:1,baseW:0.085,shapes:[
+   {t:"poly",pts:[[-.5,-.5],[.5,-.5],[.5,-.1],[-.08,-.1],[-.08,.5],[-.5,.5]],fill:"bg"},
+   {t:"rect",x:.06,y:-.42,w:.32,h:.2,fill:"tint"},
+   {t:"rect",x:-.42,y:.06,w:.26,h:.36,fill:"none"},
+   {t:"line",x1:-.42,y1:.24,x2:-.16,y2:.24,thin:1},
+   {t:"line",x1:-.34,y1:-.38,x2:-.34,y2:-.2,thin:1}]},
+ {id:"desk",label:"辦公桌",short:"辦公桌",aspect:1.7,baseW:0.08,shapes:[
+   {t:"rect",x:-.5,y:-.294,w:1,h:.588,fill:"bg"},
+   {t:"rect",x:.24,y:-.21,w:.18,h:.42,fill:"none"},
+   {t:"line",x1:.24,y1:0,x2:.42,y2:0,thin:1},
+   {t:"rect",x:-.3,y:-.1,w:.36,h:.2,fill:"tint"},
+   {t:"circle",cx:-.4,cy:-.19,r:.035,fill:"none",thin:1}]},
+ {id:"chair",label:"椅子",short:"椅子",aspect:0.9,baseW:0.04,shapes:[
+   {t:"rect",x:-.38,y:-.55,w:.76,h:.24,r:.1,fill:"tint"},
+   {t:"rect",x:-.34,y:-.2,w:.68,h:.58,r:.08,fill:"bg"},
+   {t:"rect",x:-.5,y:-.24,w:.09,h:.46,r:.04,fill:"bg"},
+   {t:"rect",x:.41,y:-.24,w:.09,h:.46,r:.04,fill:"bg"},
+   {t:"line",x1:-.34,y1:.2,x2:.34,y2:.2,thin:1}]},
+ {id:"meeting",label:"會議桌",short:"會議桌",aspect:1.9,baseW:0.13,shapes:[
+   {t:"rect",x:-.34,y:-.263,w:.18,h:.085,r:.03,fill:"bg"},
+   {t:"rect",x:-.09,y:-.263,w:.18,h:.085,r:.03,fill:"bg"},
+   {t:"rect",x:.16,y:-.263,w:.18,h:.085,r:.03,fill:"bg"},
+   {t:"rect",x:-.34,y:.178,w:.18,h:.085,r:.03,fill:"bg"},
+   {t:"rect",x:-.09,y:.178,w:.18,h:.085,r:.03,fill:"bg"},
+   {t:"rect",x:.16,y:.178,w:.18,h:.085,r:.03,fill:"bg"},
+   {t:"rect",x:-.42,y:-.17,w:.84,h:.34,r:.04,fill:"bg"},
+   {t:"rect",x:-.33,y:-.085,w:.66,h:.17,fill:"tint"}]},
+ {id:"cabinet",label:"櫃子/檔案櫃",short:"櫃子",aspect:1.45,baseW:0.07,shapes:[
+   {t:"rect",x:-.5,y:-.345,w:1,h:.69,fill:"bg"},
+   {t:"line",x1:-.167,y1:-.345,x2:-.167,y2:.345,thin:1},
+   {t:"line",x1:.167,y1:-.345,x2:.167,y2:.345,thin:1},
+   {t:"line",x1:-.24,y1:-.06,x2:-.24,y2:.06},
+   {t:"line",x1:.09,y1:-.06,x2:.09,y2:.06},
+   {t:"line",x1:.24,y1:-.06,x2:.24,y2:.06}]},
+ {id:"rack",label:"機櫃",short:"機櫃",aspect:0.72,baseW:0.055,shapes:[
+   {t:"rect",x:-.5,y:-.694,w:1,h:1.389,fill:"bg"},
+   {t:"rect",x:-.38,y:-.58,w:.76,h:1.16,fill:"none",thin:1},
+   {t:"line",x1:-.38,y1:-.29,x2:.38,y2:-.29,thin:1},
+   {t:"line",x1:-.38,y1:0,x2:.38,y2:0,thin:1},
+   {t:"line",x1:-.38,y1:.29,x2:.38,y2:.29,thin:1},
+   {t:"circle",cx:-.27,cy:-.44,r:.032,fill:"solid"},
+   {t:"circle",cx:-.27,cy:-.145,r:.032,fill:"solid"},
+   {t:"circle",cx:-.27,cy:.145,r:.032,fill:"solid"},
+   {t:"circle",cx:-.27,cy:.44,r:.032,fill:"solid"},
+   {t:"line",x1:-.12,y1:-.44,x2:.27,y2:-.44,thin:1},
+   {t:"line",x1:-.12,y1:-.145,x2:.27,y2:-.145,thin:1},
+   {t:"line",x1:-.12,y1:.145,x2:.27,y2:.145,thin:1},
+   {t:"line",x1:-.12,y1:.44,x2:.27,y2:.44,thin:1}]},
+ {id:"printer",label:"印表機",short:"印表機",aspect:1.12,baseW:0.05,shapes:[
+   {t:"rect",x:-.3,y:-.446,w:.6,h:.25,fill:"bg"},
+   {t:"rect",x:-.5,y:-.22,w:1,h:.54,fill:"bg"},
+   {t:"rect",x:-.32,y:.2,w:.64,h:.246,fill:"bg"},
+   {t:"line",x1:-.5,y1:-.02,x2:.5,y2:-.02,thin:1},
+   {t:"circle",cx:.36,cy:-.12,r:.04,fill:"solid"},
+   {t:"line",x1:-.38,y1:-.12,x2:.12,y2:-.12,thin:1}]},
+ {id:"sofa",label:"沙發",short:"沙發",aspect:2.05,baseW:0.11,shapes:[
+   {t:"rect",x:-.5,y:-.244,w:1,h:.488,r:.06,fill:"bg"},
+   {t:"rect",x:-.5,y:-.244,w:1,h:.13,fill:"tint"},
+   {t:"rect",x:-.5,y:-.244,w:.14,h:.488,fill:"bg"},
+   {t:"rect",x:.36,y:-.244,w:.14,h:.488,fill:"bg"},
+   {t:"line",x1:-.12,y1:-.114,x2:-.12,y2:.2,thin:1},
+   {t:"line",x1:.12,y1:-.114,x2:.12,y2:.2,thin:1}]},
+ {id:"bed",label:"床",short:"床",aspect:0.74,baseW:0.1,shapes:[
+   {t:"rect",x:-.5,y:-.676,w:1,h:1.351,fill:"bg"},
+   {t:"rect",x:-.5,y:-.676,w:1,h:.16,fill:"tint"},
+   {t:"rect",x:-.42,y:-.46,w:.36,h:.28,r:.05,fill:"bg"},
+   {t:"rect",x:.06,y:-.46,w:.36,h:.28,r:.05,fill:"bg"},
+   {t:"rect",x:-.5,y:-.05,w:1,h:.14,fill:"tint"},
+   {t:"line",x1:-.5,y1:.42,x2:.5,y2:.42,thin:1}]},
+ {id:"toilet",label:"馬桶",short:"馬桶",aspect:0.6,baseW:0.045,shapes:[
+   {t:"rect",x:-.4,y:-.833,w:.8,h:.3,r:.05,fill:"bg"},
+   {t:"rect",x:-.18,y:-.533,w:.36,h:.18,fill:"bg"},
+   {t:"ellipse",cx:0,cy:.2,rx:.42,ry:.6,fill:"bg"},
+   {t:"ellipse",cx:0,cy:.23,rx:.27,ry:.42,fill:"none",thin:1}]},
+ {id:"sink",label:"洗手台",short:"洗手台",aspect:1.2,baseW:0.055,shapes:[
+   {t:"rect",x:-.5,y:-.417,w:1,h:.833,fill:"bg"},
+   {t:"rect",x:-.34,y:-.2,w:.68,h:.52,r:.12,fill:"none"},
+   {t:"ellipse",cx:0,cy:.06,rx:.23,ry:.17,fill:"none",thin:1},
+   {t:"circle",cx:0,cy:-.32,r:.055,fill:"solid"},
+   {t:"line",x1:0,y1:-.32,x2:0,y2:-.16},
+   {t:"circle",cx:0,cy:.06,r:.035,fill:"none",thin:1}]},
+ {id:"column",label:"柱子",short:"柱子",aspect:1,baseW:0.035,shapes:[
+   {t:"rect",x:-.5,y:-.5,w:1,h:1,fill:"solid"},
+   {t:"rect",x:-.31,y:-.31,w:.62,h:.62,fill:"none",stroke:"bg",thin:1}]},
+];
+function furnitureDef(id){return FURNITURE.find(x=>x.id===id)||FURNITURE[0]}
+const FURNITURE_KEY="plan-furniture-v1";
+let furnitureDefaults={kind:"ldesk",scale:100,color:"#263238",rot:0,flip:1};
+try{
+  const fd=JSON.parse(localStorage.getItem(FURNITURE_KEY)||"null");
+  if(fd){
+    furnitureDefaults={
+      kind:FURNITURE.some(x=>x.id===fd.kind)?fd.kind:"ldesk",
+      scale:clamp(Math.round((+fd.scale||100)/5)*5,20,350),
+      color:/^#[0-9a-f]{6}$/i.test(fd.color||"")?fd.color:"#263238",
+      rot:[0,90,180,270].includes(fd.rot)?fd.rot:0,
+      flip:fd.flip<0?-1:1,
+    };
+  }
+}catch(err){}
+function saveFurnitureDefaults(){
+  try{localStorage.setItem(FURNITURE_KEY,JSON.stringify(furnitureDefaults))}catch(err){}
+  document.documentElement.style.setProperty("--furniture-color",furnitureDefaults.color);
+}
+document.documentElement.style.setProperty("--furniture-color",furnitureDefaults.color);
 /* Annotation text size/colour and door-arc defaults are remembered, like
    the symbol size. Text defaults to a moderate size in near-black so it
    reads clearly on a white plan; the size range covers small notes (8)
@@ -1058,7 +1207,7 @@ function ensureAnnoId(a){
   return a?a.id:null;
 }
 function selectedAnno(){
-  return annotations.find(a=>a.id&&a.id===selectedAnnoId&&(a.type==="text"||a.type==="door"))||null;
+  return annotations.find(a=>a.id&&a.id===selectedAnnoId&&(a.type==="text"||a.type==="door"||a.type==="furniture"))||null;
 }
 let history=[], redoStack=[];
 const view={zoom:1,panX:0,panY:0};
@@ -1073,7 +1222,7 @@ const GESTURE_COOLDOWN_MS=300;
 
 function cloneState(){
   return JSON.parse(JSON.stringify({
-    annotations,overlays,counter:annoCounter,symbolScale,textSize:brush.textSize,textColor,doorDefaults:{...doorDefaults},
+    annotations,overlays,counter:annoCounter,symbolScale,textSize:brush.textSize,textColor,doorDefaults:{...doorDefaults},furnitureDefaults:{...furnitureDefaults},
     edit:{filter:edit.filter,strength:edit.strength,adj:edit.adj,crop:edit.crop,rotation:edit.rotation,flipX:edit.flipX,flipY:edit.flipY,tilt:edit.tilt,frame:edit.frame,radius:edit.radius,margin:edit.margin},
   }));
 }
@@ -1092,7 +1241,8 @@ function applyState(st){
   if(st.textSize!=null)brush.textSize=clamp(+st.textSize||22,8,120);
   if(st.textColor)textColor=st.textColor;
   if(st.doorDefaults&&isFinite(st.doorDefaults.r))doorDefaults={...st.doorDefaults};
-  saveTextPrefs();saveDoorDefaults();
+  if(st.furnitureDefaults&&FURNITURE.some(x=>x.id===st.furnitureDefaults.kind))furnitureDefaults={...st.furnitureDefaults};
+  saveTextPrefs();saveDoorDefaults();saveFurnitureDefaults();
   selectedAnnoId=null;annoDrag=null;doorPlace=null;
   if(typeof hideTextEditor==="function")hideTextEditor();
   Object.assign(edit,st.edit);
@@ -1104,18 +1254,18 @@ function applyState(st){
   $("#cornerRadius").value=edit.radius;$("#cornerRadiusOut").textContent=edit.radius;
   $$("#cropChips .chip").forEach((c,i)=>c.classList.toggle("on",CROPS[i]&&CROPS[i][1]===edit.crop));
   $$("#frameGrid .frame-item").forEach((c,i)=>c.classList.toggle("on",Object.keys(FRAMES)[i]===edit.frame));
-  $("#textEditBox").classList.add("hidden");$("#stickerEditBox").classList.add("hidden");
+  $("#textEditBox").classList.add("hidden");
   render();drawOverlays();updateUndoUI();
   if(typeof syncTextSizeUI==="function")syncTextSizeUI();
   if(typeof syncQuickColorUI==="function")syncQuickColorUI();
 }
 function doUndo(){
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof flushFurnitureSizeHistory==="function")flushFurnitureSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
   if(mode!=="edit"||!history.length){toast("沒有可復原的步驟");return}
   redoStack.push(cloneState());applyState(history.pop());toast("已復原");
 }
 function doRedo(){
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof flushFurnitureSizeHistory==="function")flushFurnitureSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
   if(mode!=="edit"||!redoStack.length){toast("沒有可重做的步驟");return}
   history.push(cloneState());applyState(redoStack.pop());toast("已重做");
 }
@@ -1656,7 +1806,7 @@ CROPS.forEach(([label,val],i)=>{
    only, so other pages keep their own direction and annotations. */
 function rotatePlan(dir){
   if(mode!=="edit"||!edit.img)return;
-  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
+  if(typeof flushSymbolSizeHistory==="function")flushSymbolSizeHistory();if(typeof flushSignatureSizeHistory==="function")flushSignatureSizeHistory();if(typeof flushTextSizeHistory==="function")flushTextSizeHistory();if(typeof flushDoorSizeHistory==="function")flushDoorSizeHistory();if(typeof flushFurnitureSizeHistory==="function")flushFurnitureSizeHistory();if(typeof closeTextEditor==="function")closeTextEditor();
   snapshot();
   const rotPt=pt=>dir>0?{x:1-pt.y,y:pt.x}:{x:pt.y,y:1-pt.x};
   annotations.forEach(a=>{
@@ -1668,6 +1818,8 @@ function rotatePlan(dir){
     /* A door arc is drawn on the plan: its swing direction turns too.
        Text stays upright (only its position rotates), like symbols. */
     if(a.type==="door")a.ang=((a.ang||0)+dir*Math.PI/2)%(Math.PI*2);
+    /* Furniture is drawn on the plan too: its facing turns with it. */
+    if(a.type==="furniture")a.rot=((a.rot||0)+dir*90+360)%360;
   });
   overlays.forEach(o=>{
     const q=rotPt({x:o.x/100,y:o.y/100});o.x=q.x*100;o.y=q.y*100;
@@ -1678,6 +1830,8 @@ function rotatePlan(dir){
     :{top:m.right,right:m.bottom,bottom:m.left,left:m.top};
   if(edit.crop)edit.crop=1/edit.crop;
   edit.rotation=(edit.rotation+dir*90+360)%360;
+  furnitureDefaults.rot=((furnitureDefaults.rot||0)+dir*90+360)%360;saveFurnitureDefaults();
+  if(typeof updateFurnitureUI==="function")updateFurnitureUI();
   fitView();render();
   if(pdfState.doc)savePdfAnnotation();
   if(fsMode){syncFsBarHeight();requestAnimationFrame(()=>{fitView();drawOverlays()})}
@@ -1715,7 +1869,7 @@ $$("#collagePanel .tool-tab").forEach(tab=>{
   };
 });
 
-/* ---------- overlays (text & stickers) ---------- */
+/* ---------- overlays (floating text; legacy placed stickers still render/export) ---------- */
 const PALETTE=["#e11d1d","#00a651","#2456e6","#111111","#ffffff","#ff6900","#ffd166","#9b5de5","#ff8fab"];
 function buildSwatches(el,colors,onPick,initial){
   el.innerHTML="";
@@ -1775,16 +1929,11 @@ function selectOverlay(id){
   const o=overlays.find(x=>x.id===id);
   drawOverlays();
   $("#textEditBox").classList.toggle("hidden",!(o&&o.type==="text"));
-  $("#stickerEditBox").classList.toggle("hidden",!(o&&o.type==="sticker"));
   if(o&&o.type==="text"){
     $("#selTextContent").value=o.text;
     $("#selTextSize").value=o.size;$("#selTextSizeOut").textContent=o.size;
     $$("#fontChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.font===(o.font||"sans")));
     $$("#textBgChips .chip").forEach(c=>c.classList.toggle("on",c.dataset.bg===(o.bg||"none")));
-  }
-  if(o&&o.type==="sticker"){
-    $("#selStickerSize").value=o.size;$("#selStickerSizeOut").textContent=o.size;
-    $("#selStickerRot").value=o.rot||0;$("#selStickerRotOut").textContent=(o.rot||0)+"°";
   }
 }
 function sel(){return overlays.find(x=>x.id===selectedOverlay)}
@@ -1800,18 +1949,9 @@ $("#selTextSize").oninput=e=>{const o=sel();if(o){o.size=+e.target.value;$("#sel
 buildSwatches($("#textColors"),PALETTE,c=>{const o=sel();if(o){o.color=c;drawOverlays()}},"#e11d1d");
 $$("#fontChips .chip").forEach(c=>c.onclick=()=>{const o=sel();if(o){o.font=c.dataset.font;$$("#fontChips .chip").forEach(x=>x.classList.toggle("on",x===c));drawOverlays()}});
 $$("#textBgChips .chip").forEach(c=>c.onclick=()=>{const o=sel();if(o){o.bg=c.dataset.bg;$$("#textBgChips .chip").forEach(x=>x.classList.toggle("on",x===c));drawOverlays()}});
-function deleteSelected(){if(!sel())return;snapshot();overlays=overlays.filter(o=>o.id!==selectedOverlay);selectedOverlay=null;drawOverlays();$("#textEditBox").classList.add("hidden");$("#stickerEditBox").classList.add("hidden");toast("已刪除")}
+function deleteSelected(){if(!sel())return;snapshot();overlays=overlays.filter(o=>o.id!==selectedOverlay);selectedOverlay=null;drawOverlays();$("#textEditBox").classList.add("hidden");toast("已刪除")}
 $("#deleteOverlay").onclick=deleteSelected;
-$("#deleteSticker").onclick=deleteSelected;
 
-const STICKERS=["❤️","⭐","🌸","☀️","🌈","🐱","🍓","🎈","🌿","🦋","🍰","☕","🎵","✨","🔥","💧","🌙","🍀","🐶","🍦","📷","✈️","🎁","💯"];
-STICKERS.forEach(s=>{
-  const b=document.createElement("button");b.className="sticker-btn";b.textContent=s;b.setAttribute("aria-label","貼紙 "+s);
-  b.onclick=()=>addOverlay({type:"sticker",text:s,size:64,x:30+Math.random()*40,y:30+Math.random()*35});
-  $("#stickerGrid").appendChild(b);
-});
-$("#selStickerSize").oninput=e=>{const o=sel();if(o){o.size=+e.target.value;$("#selStickerSizeOut").textContent=e.target.value;drawOverlays()}};
-$("#selStickerRot").oninput=e=>{const o=sel();if(o){o.rot=+e.target.value;$("#selStickerRotOut").textContent=e.target.value+"°";drawOverlays()}};
 
 /* ---------- annotation engine (vector, undoable, resolution-independent) ---------- */
 let annoTool="pen";
@@ -1844,12 +1984,18 @@ const QUICK_COLORS=[["#e11d1d","紅"],["#00a651","綠"],["#2456e6","藍"],["#111
 function syncQuickColorUI(){
   /* The quick-colour row edits the text colour while the text tool is
      active, and the pen/door colour otherwise; highlight accordingly. */
-  const effective=annoTool==="text"?textColor:brush.color;
+  const effective=annoTool==="text"?textColor:annoTool==="furniture"?furnitureDefaults.color:brush.color;
   $$("#quickColors .qcolor").forEach(b=>b.classList.toggle("on",b.dataset.color===effective));
   $$("#fsColors .fs-color").forEach(b=>b.classList.toggle("on",b.dataset.color===effective));
 }
 function setBrushColor(c,custom){
-  if(annoTool==="text"){
+  if(annoTool==="furniture"){
+    furnitureDefaults.color=c;saveFurnitureDefaults();
+    const a=selectedAnno();
+    if(a&&a.type==="furniture"&&a.color!==c){
+      const snap=cloneState();a.color=c;commitHistory(snap);redrawAnnotations();
+    }
+  }else if(annoTool==="text"){
     textColor=c;saveTextPrefs();
     const a=selectedAnno();
     if(a&&a.type==="text"&&a.color!==c){
@@ -1879,6 +2025,7 @@ $$("#annoTools .anno-tool").forEach(b=>b.onclick=()=>{
   else{
     setAnnoTool(b.dataset.atool);
     if(b.dataset.atool==="door")toast("門弧：按住門鉸鏈位置往外拉，決定大小與開門方向，放開放置");
+    if(b.dataset.atool==="furniture")toast("家具：選好圖案後點圖面放置，壓住已放圖案可拖移");
     if(b.dataset.atool==="text")toast("文字：點圖面輸入；壓住已放文字可拖移，點一下可編輯");
   }
 });
@@ -2075,6 +2222,36 @@ function drawOneAnnotation(g,a,W,H){
     g.lineWidth=Math.max(1.6,width*1.7);
     g.beginPath();g.moveTo(H.x,H.y);g.lineTo(B.x,B.y);g.stroke();
     g.beginPath();g.arc(H.x,H.y,Math.max(2,width*1.15),0,7);g.fill();
+  }else if(a.type==="furniture"){
+    const def=furnitureDef(a.kind),c=annoPx(a,L);
+    const wPx=Math.max(4,(a.w||def.baseW)*annoRef(L));
+    const lwPx=clamp(wPx*0.038,1.1,annoRef(L)*0.0045);
+    const baseAlpha=a.alpha==null?1:a.alpha;
+    g.translate(c.x,c.y);
+    g.rotate((a.rot||0)*Math.PI/180);
+    g.scale((a.flip<0?-1:1)*wPx,wPx);
+    g.lineWidth=lwPx/wPx;
+    def.shapes.forEach(sh=>{
+      g.beginPath();
+      if(sh.t==="rect"){
+        if(g.roundRect&&sh.r)g.roundRect(sh.x,sh.y,sh.w,sh.h,sh.r);else g.rect(sh.x,sh.y,sh.w,sh.h);
+      }else if(sh.t==="poly"){
+        sh.pts.forEach((pt,i)=>i?g.lineTo(pt[0],pt[1]):g.moveTo(pt[0],pt[1]));
+        g.closePath();
+      }else if(sh.t==="circle")g.arc(sh.cx,sh.cy,sh.r,0,7);
+      else if(sh.t==="ellipse")g.ellipse(sh.cx,sh.cy,sh.rx,sh.ry,0,0,7);
+      else if(sh.t==="line"){g.moveTo(sh.x1,sh.y1);g.lineTo(sh.x2,sh.y2)}
+      if(sh.fill&&sh.fill!=="none"){
+        if(sh.fill==="bg"){g.fillStyle="rgba(255,255,255,.94)";g.globalAlpha=baseAlpha}
+        else if(sh.fill==="tint"){g.fillStyle=a.color;g.globalAlpha=baseAlpha*0.16}
+        else{g.fillStyle=a.color;g.globalAlpha=baseAlpha}
+        g.fill();
+      }
+      g.globalAlpha=baseAlpha;
+      g.strokeStyle=sh.stroke==="bg"?"#ffffff":a.color;
+      g.lineWidth=(lwPx/wPx)*(sh.thin?0.62:1);
+      g.stroke();
+    });
   }else if(a.type==="text"){
     const p=annoPx(a,L);
     const px=(a.size||22)/1100*annoRef(L);
@@ -2147,6 +2324,16 @@ function drawAnnoSelection(){
     dctx.strokeRect(t.x-pad,t.y-pad,t.w+pad*2,t.h+pad*2);
     dctx.setLineDash([]);
     handle(t.x+t.w+pad,t.y+t.h+pad);
+  }else if(a.type==="furniture"){
+    const def=furnitureDef(a.kind),c=annoPx(a,L);
+    const wPx=Math.max(4,(a.w||def.baseW)*annoRef(L)),hPx=wPx/def.aspect;
+    dctx.translate(c.x,c.y);
+    dctx.rotate((a.rot||0)*Math.PI/180);
+    dctx.scale(a.flip<0?-1:1,1);
+    dctx.setLineDash([Math.max(6,wPx*0.07),Math.max(4,wPx*0.05)]);
+    dctx.strokeRect(-wPx/2,-hPx/2,wPx,hPx);
+    dctx.setLineDash([]);
+    handle(wPx/2,hPx/2);
   }else{
     const g=doorGeom(a,L);
     const ox=g.A.x+g.B.x-g.H.x,oy=g.A.y+g.B.y-g.H.y;
@@ -2191,6 +2378,34 @@ function doorAtPoint(e,sector){
   }
   return null;
 }
+function furnitureGeom(a,L){
+  const def=furnitureDef(a.kind);
+  const wPx=Math.max(4,(a.w||def.baseW)*annoRef(L));
+  return{def,c:annoPx(a,L),wPx,hPx:wPx/def.aspect,rot:(a.rot||0)*Math.PI/180,flip:a.flip<0?-1:1};
+}
+function furnitureLocalToPx(a,L,lx,ly){
+  const g=furnitureGeom(a,L),x=g.flip*lx*g.wPx,y=ly*g.wPx;
+  return{x:g.c.x+x*Math.cos(g.rot)-y*Math.sin(g.rot),
+         y:g.c.y+x*Math.sin(g.rot)+y*Math.cos(g.rot)};
+}
+function furnitureLocalPoint(a,e){
+  const pt=docPoint(e),L=docLayout(doodle.width,doodle.height),g=furnitureGeom(a,L);
+  const dx=pt.px-g.c.x,dy=pt.py-g.c.y;
+  const rx=dx*Math.cos(g.rot)+dy*Math.sin(g.rot);
+  const ry=-dx*Math.sin(g.rot)+dy*Math.cos(g.rot);
+  return{pt,L,g,lx:rx/(g.flip*g.wPx),ly:ry/g.wPx};
+}
+function furnitureAtPoint(e){
+  const rect=doodle.getBoundingClientRect();
+  const padPx=Math.max(10*doodle.width/Math.max(1,rect.width),6);
+  for(let i=annotations.length-1;i>=0;i--){
+    const a=annotations[i];
+    if(a.type!=="furniture")continue;
+    const s=furnitureLocalPoint(a,e),pad=padPx/s.g.wPx;
+    if(Math.abs(s.lx)<=0.5+pad&&Math.abs(s.ly)<=0.5/s.g.def.aspect+pad)return a;
+  }
+  return null;
+}
 function annoHandleAt(e){
   const a=selectedAnno();
   if(!a||a.type!==annoTool)return null;
@@ -2200,6 +2415,12 @@ function annoHandleAt(e){
   if(a.type==="text"){
     const t=textAnnoRect(a,L),pad=Math.max(5,t.px*0.16);
     if(Math.hypot(pt.px-(t.x+t.w+pad),pt.py-(t.y+t.h+pad))<=r)return"resize";
+    return null;
+  }
+  if(a.type==="furniture"){
+    const def=furnitureDef(a.kind);
+    const h=furnitureLocalToPx(a,L,0.5,0.5/def.aspect);
+    if(Math.hypot(pt.px-h.x,pt.py-h.y)<=r)return"resize";
     return null;
   }
   const g=doorGeom(a,L);
@@ -2232,8 +2453,9 @@ function updateAnnoSelUI(){
   if(bar){
     bar.classList.toggle("show",show);
     if(show){
-      $("#annoSelLabel").textContent=a.type==="door"?"門弧 90°":"文字";
+      $("#annoSelLabel").textContent=a.type==="door"?"門弧 90°":a.type==="furniture"?furnitureDef(a.kind).label:"文字";
       $$("#annoSelBar [data-doorquad],#annoSelBar [data-doorflip]").forEach(b=>b.classList.toggle("hidden",a.type!=="door"));
+      $$("#annoSelBar [data-furniture-action]").forEach(b=>b.classList.toggle("hidden",a.type!=="furniture"));
       $("#annoSelEdit").classList.toggle("hidden",a.type!=="text");
     }
   }
@@ -2253,6 +2475,7 @@ function updateAnnoSelUI(){
       slider.value=pct;$("#doorSizeOut").textContent=pct+"%";
     }
   }
+  if(typeof updateFurnitureUI==="function")updateFurnitureUI();
   const fsWrap=$("#fsTextSizeWrap");
   if(fsWrap)fsWrap.classList.toggle("hidden",!(annoTool==="text"||(a&&a.type==="text")));
   syncTextSizeUI();
@@ -2284,7 +2507,7 @@ function deleteSelectedAnno(){
   selectedAnnoId=null;
   commitHistory(snap);
   updateAnnoSelUI();redrawAnnotations();
-  toast(a.type==="door"?"門弧已刪除，可復原":"文字已刪除，可復原");
+  toast(a.type==="door"?"門弧已刪除，可復原":a.type==="furniture"?furnitureDef(a.kind).label+"已刪除，可復原":"文字已刪除，可復原");
 }
 $$("[data-doorquad]").forEach(b=>b.onclick=()=>setDoorQuadrant(b.dataset.doorquad));
 $$("[data-doorflip]").forEach(b=>b.onclick=flipSelectedDoor);
@@ -2381,6 +2604,134 @@ $("#doorSize").addEventListener("input",e=>{
 });
 $("#doorSize").addEventListener("change",flushDoorSizeHistory);
 
+/* Furniture picker previews are generated from the same primitive lists
+   the canvas draws, so buttons match what lands on the plan. */
+function furnitureSvg(def){
+  const H=100/def.aspect,X=x=>(x+0.5)*100,Y=y=>(y+0.5/def.aspect)*100;
+  const parts=def.shapes.map(sh=>{
+    const fill=sh.fill==="bg"?'fill="#ffffff"':sh.fill==="tint"?'fill="currentColor" fill-opacity=".16"':
+      sh.fill==="solid"?'fill="currentColor"':'fill="none"';
+    const stroke=sh.stroke==="bg"?'stroke="#ffffff"':'stroke="currentColor"';
+    const sw='stroke-width="'+(sh.thin?3:4.6)+'"';
+    if(sh.t==="rect")return `<rect x="${X(sh.x)}" y="${Y(sh.y)}" width="${sh.w*100}" height="${sh.h*100}"${sh.r?` rx="${sh.r*100}"`:""} ${fill} ${stroke} ${sw}/>`;
+    if(sh.t==="poly")return `<polygon points="${sh.pts.map(pt=>X(pt[0])+","+Y(pt[1])).join(" ")}" ${fill} ${stroke} ${sw} stroke-linejoin="round"/>`;
+    if(sh.t==="circle")return `<circle cx="${X(sh.cx)}" cy="${Y(sh.cy)}" r="${sh.r*100}" ${fill} ${stroke} ${sw}/>`;
+    if(sh.t==="ellipse")return `<ellipse cx="${X(sh.cx)}" cy="${Y(sh.cy)}" rx="${sh.rx*100}" ry="${sh.ry*100}" ${fill} ${stroke} ${sw}/>`;
+    return `<line x1="${X(sh.x1)}" y1="${Y(sh.y1)}" x2="${X(sh.x2)}" y2="${Y(sh.y2)}" ${stroke} ${sw} stroke-linecap="round"/>`;
+  }).join("");
+  return `<svg viewBox="-3 -3 106 ${H+6}" aria-hidden="true">${parts}</svg>`;
+}
+function selectedFurniture(){
+  const a=selectedAnno();
+  return a&&a.type==="furniture"?a:null;
+}
+function furnitureScaleOf(a){
+  return clamp(Math.round((a.w||furnitureDef(a.kind).baseW)/furnitureDef(a.kind).baseW*100/5)*5,20,350);
+}
+function updateFurnitureUI(){
+  $$("#furnitureGrid .furniture-btn").forEach(b=>b.classList.toggle("on",b.dataset.furniture===furnitureDefaults.kind));
+  $$("#fsFurnitureGrid .fs-furniture-btn").forEach(b=>b.classList.toggle("on",b.dataset.furniture===furnitureDefaults.kind));
+  const bar=$("#fsFurnitureBar");
+  if(bar)bar.classList.toggle("show",annoTool==="furniture");
+  const fsBar=$("#fsToolbar");
+  if(fsBar)fsBar.classList.toggle("furniture-active",annoTool==="furniture");
+  const a=selectedFurniture();
+  const box=$("#furnitureEditBox");
+  if(box)box.classList.toggle("hidden",!a);
+  const v=String(a?furnitureScaleOf(a):furnitureDefaults.scale);
+  [["#furnitureSize","#furnitureSizeOut"],["#fsFurnitureSize","#fsFurnitureSizeOut"]].forEach(([sel,out])=>{
+    const el=$(sel),o=$(out);
+    if(el&&document.activeElement!==el)el.value=v;
+    if(o)o.textContent=v+"%";
+  });
+}
+(function buildFurniturePickers(){
+  const panel=$("#furnitureGrid"),fs=$("#fsFurnitureGrid");
+  FURNITURE.forEach(def=>{
+    const b=document.createElement("button");
+    b.type="button";b.className="furniture-btn";b.dataset.furniture=def.id;
+    b.setAttribute("aria-label","放置"+def.label);
+    b.innerHTML=furnitureSvg(def)+"<span>"+def.label+"</span>";
+    b.onclick=()=>{
+      furnitureDefaults.kind=def.id;saveFurnitureDefaults();
+      setAnnoTool("furniture");updateFurnitureUI();
+    };
+    panel.appendChild(b);
+    const fb=document.createElement("button");
+    fb.type="button";fb.className="fs-furniture-btn";fb.dataset.furniture=def.id;
+    fb.title=def.label;fb.setAttribute("aria-label","放置"+def.label);
+    fb.innerHTML=furnitureSvg(def)+"<span>"+def.short+"</span>";
+    fb.onclick=()=>{
+      furnitureDefaults.kind=def.id;saveFurnitureDefaults();
+      if(currentTool!=="annotate")activateTool("annotate","furniture");
+      else setAnnoTool("furniture");
+      updateFurnitureUI();
+      if(fsMode)syncFsBarHeight();
+    };
+    fs.appendChild(fb);
+  });
+  updateFurnitureUI();
+})();
+/* Rotate / flip act on the selected item, or set the orientation of the
+   next item placed when nothing is selected (so an L-desk corner can be
+   aimed before placing). The choice is remembered for repeat placement. */
+function rotateFurniture(){
+  const a=selectedFurniture();
+  if(a){
+    const snap=cloneState();
+    a.rot=((a.rot||0)+90)%360;
+    furnitureDefaults.rot=a.rot;furnitureDefaults.flip=a.flip<0?-1:1;
+    commitHistory(snap);
+  }else{
+    furnitureDefaults.rot=((furnitureDefaults.rot||0)+90)%360;
+  }
+  saveFurnitureDefaults();updateFurnitureUI();redrawAnnotations();
+}
+function flipFurniture(){
+  const a=selectedFurniture();
+  if(a){
+    const snap=cloneState();
+    a.flip=(a.flip<0?1:-1);
+    furnitureDefaults.rot=a.rot||0;furnitureDefaults.flip=a.flip;
+    commitHistory(snap);
+  }else{
+    furnitureDefaults.flip=(furnitureDefaults.flip<0?1:-1);
+  }
+  saveFurnitureDefaults();updateFurnitureUI();redrawAnnotations();
+}
+$$("[data-furniture-action]").forEach(b=>b.onclick=()=>{
+  if(b.dataset.furnitureAction==="rotate")rotateFurniture();
+  else flipFurniture();
+});
+$("#deleteFurnitureBtn").onclick=deleteSelectedAnno;
+/* Furniture size sliders (panel + fullscreen): set the next item's size
+   and resize the selected item live; one undo step per adjustment. */
+let furnitureSizeSnap=null,furnitureSizeStart=null,furnitureSizeTimer=null;
+function flushFurnitureSizeHistory(){
+  clearTimeout(furnitureSizeTimer);furnitureSizeTimer=null;
+  const a=selectedFurniture();
+  if(furnitureSizeSnap&&a&&a.w!==furnitureSizeStart)commitHistory(furnitureSizeSnap);
+  furnitureSizeSnap=null;furnitureSizeStart=null;
+}
+function onFurnitureSizeInput(e){
+  const v=clamp(Math.round(+e.target.value/5)*5,20,350);
+  const a=selectedFurniture();
+  if(a&&!furnitureSizeSnap){furnitureSizeSnap=cloneState();furnitureSizeStart=a.w}
+  furnitureDefaults.scale=v;saveFurnitureDefaults();
+  if(a)a.w=furnitureDef(a.kind).baseW*v/100;
+  updateFurnitureUI();redrawAnnotations();
+  clearTimeout(furnitureSizeTimer);
+  furnitureSizeTimer=setTimeout(flushFurnitureSizeHistory,600);
+  if(fsMode)syncFsBarHeight();
+}
+["#furnitureSize","#fsFurnitureSize"].forEach(sel=>{
+  const el=$(sel);
+  if(!el)return;
+  el.addEventListener("input",onFurnitureSizeInput);
+  el.addEventListener("change",flushFurnitureSizeHistory);
+});
+updateFurnitureUI();
+
 function symbolAtPoint(e){
   const pt=docPoint(e);
   const L=docLayout(doodle.width,doodle.height);
@@ -2420,6 +2771,13 @@ function annotationHit(a,p,thr){
   if(a.type==="text"){
     const t=textAnnoRect(a,L);
     return p.x>=t.x-thr&&p.x<=t.x+t.w+thr&&p.y>=t.y-thr&&p.y<=t.y+t.h+thr;
+  }
+  if(a.type==="furniture"){
+    const L2=L,g=furnitureGeom(a,L2);
+    const dx=p.x-g.c.x,dy=p.y-g.c.y;
+    const rx=dx*Math.cos(g.rot)+dy*Math.sin(g.rot);
+    const ry=-dx*Math.sin(g.rot)+dy*Math.cos(g.rot);
+    return Math.abs(rx)<=g.wPx/2+thr&&Math.abs(ry)<=g.hPx/2+thr;
   }
   if(a.type==="door"){
     const g=doorGeom(a,L);
@@ -2600,6 +2958,7 @@ function cancelInProgressAnnotation(){
     a.x=annoDrag.origX;a.y=annoDrag.origY;
     if(a.type==="text")a.size=annoDrag.origSize;
     if(a.type==="door"){a.r=annoDrag.origR;a.ang=annoDrag.origAng;a.sweep=annoDrag.origSweep}
+    if(a.type==="furniture")a.w=annoDrag.origW;
     annoDrag=null;
   }
   doorPlace=null;
@@ -2737,6 +3096,41 @@ doodle.addEventListener("pointerdown",e=>{
     annoDraft={type:"number",symbol:sym.id,x:pt.x,y:pt.y,n:+sym.digit,color:sym.color,size:brush.size};
     redrawAnnotations();return;
   }
+  if(annoTool==="furniture"){
+    /* Corner handle of the selected item resizes it; pressing a placed
+       item grabs it for dragging (never adds a new one); empty plan
+       starts a tap-placement preview, committed on release so a second
+       finger (pinch zoom) can still cancel it. */
+    if(annoHandleAt(e)==="resize"){
+      const a=selectedAnno(),L=docLayout(doodle.width,doodle.height),c=annoPx(a,L);
+      annoDrag={anno:a,pointerId:e.pointerId,mode:"furniture-resize",
+        origX:a.x,origY:a.y,origW:a.w,
+        startDist:Math.max(10,Math.hypot(pt.px-c.x,pt.py-c.y)),
+        startClientX:e.clientX,startClientY:e.clientY,moved:false,snap:cloneState()};
+      doodle.style.cursor="nwse-resize";redrawAnnotations();return;
+    }
+    const hit=furnitureAtPoint(e);
+    if(hit){
+      ensureAnnoId(hit);selectAnno(hit.id);
+      furnitureDefaults.kind=hit.kind;
+      furnitureDefaults.rot=hit.rot||0;furnitureDefaults.flip=hit.flip<0?-1:1;
+      saveFurnitureDefaults();updateFurnitureUI();
+      annoDrag={anno:hit,pointerId:e.pointerId,mode:"move",
+        origX:hit.x,origY:hit.y,origW:hit.w,
+        offX:pt.x-hit.x,offY:pt.y-hit.y,
+        startClientX:e.clientX,startClientY:e.clientY,moved:false,snap:cloneState()};
+      doodle.style.cursor="grabbing";redrawAnnotations();return;
+    }
+    selectAnno(null);
+    const def=furnitureDef(furnitureDefaults.kind);
+    tapPending={pointerId:e.pointerId,tool:"furniture",x:pt.x,y:pt.y,clientX:e.clientX,clientY:e.clientY};
+    annoSnap=cloneState();
+    annoDraft={type:"furniture",kind:def.id,x:pt.x,y:pt.y,
+      w:def.baseW*furnitureDefaults.scale/100,
+      rot:furnitureDefaults.rot||0,flip:furnitureDefaults.flip<0?-1:1,
+      color:furnitureDefaults.color,alpha:brush.alpha};
+    redrawAnnotations();return;
+  }
   if(annoTool==="eraser"){
     erasing=true;eraseSnap=cloneState();erasedAny=eraseAt(e);redrawAnnotations();return;
   }
@@ -2785,6 +3179,13 @@ doodle.addEventListener("pointermove",e=>{
       a.size=clamp(Math.round(annoDrag.origSize*dist/annoDrag.startDist),8,140);
       brush.textSize=clamp(a.size,8,120);saveTextPrefs();syncTextSizeUI();
       if(a.size!==annoDrag.origSize)annoDrag.moved=true;
+    }else if(annoDrag.mode==="furniture-resize"){
+      const c=annoPx(a,L);
+      const dist=Math.hypot(pt.px-c.x,pt.py-c.y);
+      const def=furnitureDef(a.kind);
+      a.w=clamp(annoDrag.origW*dist/annoDrag.startDist,def.baseW*0.15,def.baseW*4);
+      furnitureDefaults.scale=furnitureScaleOf(a);saveFurnitureDefaults();updateFurnitureUI();
+      if(Math.abs(a.w-annoDrag.origW)>0.0005)annoDrag.moved=true;
     }else if(annoDrag.mode==="door-handle"){
       const H=annoPx(a,L);
       const dx=pt.px-H.x,dy=pt.py-H.y;
@@ -2819,7 +3220,7 @@ doodle.addEventListener("pointermove",e=>{
     const pt=docPoint(e);
     tapPending.x=pt.x;tapPending.y=pt.y;
     tapPending.clientX=e.clientX;tapPending.clientY=e.clientY;
-    if(annoDraft&&annoDraft.type==="number"){annoDraft.x=pt.x;annoDraft.y=pt.y;redrawAnnotations()}
+    if(annoDraft&&(annoDraft.type==="number"||annoDraft.type==="furniture")){annoDraft.x=pt.x;annoDraft.y=pt.y;redrawAnnotations()}
     return;
   }
   if(panning){
@@ -2887,6 +3288,7 @@ function finishAnnotation(e){
       a.x=drag.origX;a.y=drag.origY;
       if(a.type==="text")a.size=drag.origSize;
       if(a.type==="door"){a.r=drag.origR;a.ang=drag.origAng;a.sweep=drag.origSweep}
+      if(a.type==="furniture")a.w=drag.origW;
       redrawAnnotations();return;
     }
     if(drag.moved){
@@ -2930,6 +3332,11 @@ function finishAnnotation(e){
     const draft=annoDraft,snap=annoSnap;
     annoDraft=null;annoSnap=null;
     if(draft&&draft.type==="number"&&snap){annotations.push(draft);commitHistory(snap)}
+    if(draft&&draft.type==="furniture"&&snap){
+      ensureAnnoId(draft);
+      annotations.push(draft);commitHistory(snap);
+      selectAnno(draft.id);
+    }
     redrawAnnotations();return;
   }
   if(panning){panning=null;doodle.style.cursor="grab";return}
@@ -3651,6 +4058,7 @@ $$("#fsTools .fs-tool").forEach(b=>b.onclick=()=>{
   if(currentTool!=="annotate")activateTool("annotate",b.dataset.fstool);
   else setAnnoTool(b.dataset.fstool);
   if(b.dataset.fstool==="door")toast("門弧：按住門鉸鏈位置往外拉，決定大小與開門方向，放開放置");
+  if(b.dataset.fstool==="furniture")toast("家具：選好圖案後點圖面放置，壓住已放圖案可拖移");
   if(b.dataset.fstool==="text")toast("文字：點圖面輸入；壓住已放文字可拖移，點一下可編輯");
 });
 (function buildFsColors(){
